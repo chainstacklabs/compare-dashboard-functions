@@ -5,7 +5,7 @@ Python-based Vercel Functions that measure RPC node response times across multip
 ## Commands
 
 ```bash
-# Code quality (run before completing any task; all three must be clean)
+# Code quality (run before completing any task; all four must be clean)
 uv run ruff format .
 uv run ruff check .
 uv run ruff check . --fix
@@ -25,45 +25,11 @@ uv run scripts/vercel_build_check.py [--config vercel.<region>.json]
 
 Copy `endpoints.json.example` → `endpoints.json` (used by local tests; loaded into the `ENDPOINTS` env var by `tests/test_*.py`). In production, Vercel reads endpoints from the `ENDPOINTS` env var directly — see `common/metrics_handler.py` and `api/support/update_state.py`.
 
-Create `.env.local` (gitignored). See `.env.local.example` for the full list. Required vars:
-```
-GRAFANA_URL=...
-GRAFANA_USER=...
-GRAFANA_API_KEY=...
-CRON_SECRET=...
-SKIP_AUTH=FALSE
-VERCEL_BLOB_TOKEN=...
-STORE_ID=...
-SOLANA_PRIVATE_KEY=...   # only needed for Solana write/landing-rate
-# VERCEL_ENV: leave unset locally to get the "dev_" metric prefix and "dev-rpc-dashboard" blob folder
-```
-
-## Architecture
-
-```
-api/read/      # Vercel cron entry points — one file per chain (every 3 min)
-               # Plus test_blockchain.py (every 5 min) — sandbox for new metric work
-api/write/     # solana.py — Solana landing rate (every 15 min, fra1 only)
-api/support/   # update_state.py — fetches/caches blockchain state (every 15 min, fra1 only)
-common/        # base_metric.py (BaseMetric, mark_failure), factory.py (MetricFactory),
-               # metrics_handler.py (BaseVercelHandler, MetricsHandler),
-               # metric_types.py (HttpCallLatencyMetricBase etc.), metric_config.py,
-               # state/ (BlobStorageHandler, BlockchainDataFetcher, BlockchainState),
-               # hyperliquid_info_base.py
-metrics/       # Chain-specific metric implementations (one file per chain), plus
-               # solana_landing_rate.py and hyperliquid_info.py
-config/        # defaults.py — MetricsServiceConfig, BlobStorageConfig
-tests/         # Local test scripts (not unit tests) — load endpoints.json into ENDPOINTS env
-```
+Create `.env.local` (gitignored) from `.env.local.example`. Leave `VERCEL_ENV` unset locally (see Metric prefix below).
 
 ## Key Patterns
 
-**Adding a new chain metric:**
-1. Create `metrics/<chain>.py` subclassing `BaseMetric` (or `HttpCallLatencyMetricBase` from `common/metric_types.py`); implement `collect_metric()` and `process_data()`
-2. Register with `MetricFactory.register({<chain>: [(MetricClass, "metric_name")]})`
-3. Add `api/read/<chain>.py` entry point
-4. Add function config + cron to `vercel.json` AND each region-specific `vercel.<region>.json` file the chain should run in
-5. For new chains: also add to `SUPPORTED_BLOCKCHAINS` in `api/support/update_state.py` and to `BLOCK_OFFSET_RANGES` in `config/defaults.py`. EVM chains additionally need adding to the EVM tuple in `common/state/blockchain_fetcher.py:fetch_latest_data`
+**Adding a chain:** follow README.md → "Adding a chain" (all 7 steps, including `VERIFY_BLOCK_OFFSET_RANGES` / `PROBE_ADDRESSES` and every region's `ENDPOINTS`).
 
 **Metric prefix:** `METRIC_PREFIX = "dev_"` when `VERCEL_ENV != "production"`. All metric names must use this prefix to avoid polluting production Grafana.
 
@@ -84,10 +50,7 @@ tests/         # Local test scripts (not unit tests) — load endpoints.json int
 - **Do not deploy to Vercel during agent sessions** — crons run in production and could be disrupted.
 - `.vercelignore` is an allow-list: only `api/`, `common/`, `metrics/`, `config/`, `pyproject.toml`, `uv.lock` and `vercel*.json` are uploaded. A new top-level file or directory the functions need must be added there as `!/<path>`. Vercel installs dependencies from `uv.lock` (runtime group only), so `uv lock` is what changes production versions.
 - `endpoints.json` is gitignored; tests will fail without it.
-- Each chain has its own `vercel.<region>.json` for multi-region deployments — changes to function config in `vercel.json` usually need to be mirrored there.
-- `mypy` runs in strict mode (`strict = true`) — all new code needs full type annotations.
-- Max cyclomatic complexity is 10 (Ruff C rule) — keep functions small.
-- Python 3.10+ (`requires-python`); ruff and mypy target 3.10.
+- Each region (fra1, hnd1, pdx1, sin1) has its own `vercel.<region>.json` for multi-region deployments — changes to function config in `vercel.json` usually need to be mirrored there.
 - ruff and mypy are locked in the `dev` dependency group (`uv.lock`); run them with `uv run`, not `uvx`, so everyone gets the same versions and mypy sees the installed packages' types. Upgrade with `uv lock --upgrade-package ruff`.
 - `SUPPORTED_BLOCKCHAINS` in `api/support/update_state.py` is a completeness check, not a filter. If any listed chain has no Chainstack entry in a region's `ENDPOINTS` env var, `update_state` raises `MissingEndpointsError` and returns 500, so no chain in that region gets a state refresh. When adding a chain, add its endpoints to every region's `ENDPOINTS` before deploying the code. A correct local `endpoints.json` proves nothing about production.
 - A new chain's read cron emits nothing until `update_state` has written its state once (up to 15 minutes after deploy).
@@ -95,6 +58,4 @@ tests/         # Local test scripts (not unit tests) — load endpoints.json int
 
 ## Code Style
 
-- PEP 8, Google-style docstrings, type hints on all functions
-- Composition over inheritance for metric classes
 - Functional programming preferred for utilities

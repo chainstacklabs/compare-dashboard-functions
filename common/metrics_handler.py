@@ -261,7 +261,7 @@ class MetricsHandler:
         async with gate:
             await MetricsHandler._run_within_budget(metric, deadline)
 
-    def create_metrics(
+    def _create_provider_metrics(
         self,
         provider: dict[str, Any],
         config: dict[str, Any],
@@ -305,29 +305,34 @@ class MetricsHandler:
         """
         timed = [m for m in metrics if m.serialise_measurement]
         exempt = [m for m in metrics if not m.serialise_measurement]
-        for phase in (timed, exempt):
-            remaining = deadline - time.monotonic()
-            if (
-                phase is exempt
-                and exempt
-                and remaining < MetricsServiceConfig.EXEMPT_PHASE_MIN_SECONDS
-            ):
-                # Emit nothing rather than failures the providers didn't cause.
-                logging.warning(
-                    f"Skipping {len(exempt)} gate-exempt metrics: "
-                    f"{remaining:.1f}s of the budget left after the timed ones"
-                )
-                return
-            results = await asyncio.gather(
-                *(MetricsHandler._collect_one(m, gate, deadline) for m in phase),
-                return_exceptions=True,
+        await MetricsHandler._collect_all(timed, gate, deadline)
+        if not exempt:
+            return
+        remaining = deadline - time.monotonic()
+        if remaining < MetricsServiceConfig.EXEMPT_PHASE_MIN_SECONDS:
+            # Emit nothing rather than failures the providers didn't cause.
+            logging.warning(
+                f"Skipping {len(exempt)} gate-exempt metrics: "
+                f"{remaining:.1f}s of the budget left after the timed ones"
             )
-            for metric, result in zip(phase, results, strict=True):
-                if isinstance(result, BaseException):
-                    logging.error(
-                        f"Metric crashed: {metric.labels.get_prometheus_labels()}",
-                        exc_info=result,
-                    )
+            return
+        await MetricsHandler._collect_all(exempt, gate, deadline)
+
+    @staticmethod
+    async def _collect_all(
+        metrics: Sequence[BaseMetric], gate: asyncio.Semaphore, deadline: float
+    ) -> None:
+        """Run ``metrics`` together; log any that crash instead of losing them."""
+        results = await asyncio.gather(
+            *(MetricsHandler._collect_one(m, gate, deadline) for m in metrics),
+            return_exceptions=True,
+        )
+        for metric, result in zip(metrics, results, strict=True):
+            if isinstance(result, BaseException):
+                logging.error(
+                    f"Metric crashed: {metric.labels.get_prometheus_labels()}",
+                    exc_info=result,
+                )
 
     async def push_to_grafana(self, metrics_text: str) -> None:
         """Push metrics text to Grafana via HTTP with retry logic.
@@ -416,7 +421,9 @@ class MetricsHandler:
             for provider in rpc_providers:
                 # One provider's bad config must not cost the others the round.
                 try:
-                    metrics.extend(self.create_metrics(provider, config, state_data))
+                    metrics.extend(
+                        self._create_provider_metrics(provider, config, state_data)
+                    )
                 except Exception:
                     logging.error(
                         f"Could not create {self.blockchain} metrics for "

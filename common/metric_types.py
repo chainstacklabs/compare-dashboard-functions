@@ -24,10 +24,11 @@ MAX_RETRIES = 2
 # loading the system CA bundle each time blocks the event loop.
 WS_SSL_CONTEXT = ssl.create_default_context()
 
-# Cap on each WebSocket cleanup step (unsubscribe; close handshake). Cleanup is
-# a courtesy to the provider once the value is taken, but when the round budget
-# cancels a metric the round waits for it, and the Grafana push still has to
-# fit in the function's maxDuration after it.
+# Bounds WebSocket cleanup: unsubscribe is capped at this, and it is the
+# connection's close_timeout, with which websockets finishes close() within
+# 5x this for a client. Cleanup is a courtesy to the provider once the value
+# is taken, but when the round budget cancels a metric the round waits for it,
+# and the Grafana push still has to fit in the function's maxDuration after.
 WS_CLEANUP_TIMEOUT = 1.0
 
 
@@ -175,9 +176,11 @@ class WebSocketMetric(BaseMetric):
                 except Exception as e:
                     logging.debug(f"Unsubscribe attempt on closed connection: {e!s}")
 
-                # Close can be called even on closed connections (it's idempotent)
+                # Close can be called even on closed connections (it's idempotent).
+                # Not wrapped in a timeout: close_timeout bounds it, and cutting
+                # it short would leave its connection-closing task running.
                 try:
-                    await asyncio.wait_for(websocket.close(), WS_CLEANUP_TIMEOUT)
+                    await websocket.close()
                 except asyncio.CancelledError:
                     logging.info("WebSocket close interrupted by cancellation")
                 except Exception as e:

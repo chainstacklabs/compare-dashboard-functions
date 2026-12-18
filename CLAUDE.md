@@ -47,7 +47,8 @@ Create `.env.local` (gitignored) from `.env.local.example`. Leave `VERCEL_ENV` u
 
 ## Gotchas
 
-- **Do not deploy to Vercel during agent sessions** — crons run in production and could be disrupted.
+- **Deploy to Vercel only when the maintainer explicitly asks**, one region at a time as README.md → Deployment shows — crons run in production and could be disrupted.
+- **Never run `vercel link`, `vercel env` or `vercel pull`.** `vercel link --yes` pulls the project's environment variables into `.env.local`, replacing the local file, and appends `.env*` to `.gitignore`. Deploys pick the project with `--project`; the build check's `.vercel/project.json` is created as README.md → Development shows.
 - `.vercelignore` is an allow-list: only `api/`, `common/`, `metrics/`, `config/`, `pyproject.toml`, `uv.lock` and `vercel*.json` are uploaded. A new top-level file or directory the functions need must be added there as `!/<path>`. Vercel installs dependencies from `uv.lock` (runtime group only), so `uv lock` is what changes production versions.
 - `endpoints.json` is gitignored; tests will fail without it.
 - Each region (fra1, hnd1, pdx1, sin1) has its own `vercel.<region>.json` for multi-region deployments — changes to function config in `vercel.json` usually need to be mirrored there.

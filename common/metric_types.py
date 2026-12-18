@@ -24,6 +24,12 @@ MAX_RETRIES = 2
 # loading the system CA bundle each time blocks the event loop.
 WS_SSL_CONTEXT = ssl.create_default_context()
 
+# Cap on each WebSocket cleanup step (unsubscribe; close handshake). Cleanup is
+# a courtesy to the provider once the value is taken, but when the round budget
+# cancels a metric the round waits for it, and the Grafana push still has to
+# fit in the function's maxDuration after it.
+WS_CLEANUP_TIMEOUT = 1.0
+
 
 class PeerAddressRecorder:
     """Record the IP address a session's requests are connected to.
@@ -118,7 +124,7 @@ class WebSocketMetric(BaseMetric):
             ssl=WS_SSL_CONTEXT if secure else None,
             ping_timeout=10,  # self.config.timeout,
             open_timeout=10,  # self.config.timeout,
-            close_timeout=10,  # self.config.timeout,
+            close_timeout=WS_CLEANUP_TIMEOUT,
         )
         return websocket
 
@@ -161,17 +167,19 @@ class WebSocketMetric(BaseMetric):
             if websocket:
                 # Always attempt unsubscribe so provider knows to stop sending data
                 try:
-                    await asyncio.shield(self.unsubscribe(websocket))
+                    await asyncio.wait_for(
+                        self.unsubscribe(websocket), WS_CLEANUP_TIMEOUT
+                    )
                 except asyncio.CancelledError:
-                    logging.info("Unsubscribe completed despite cancellation")
+                    logging.info("Unsubscribe interrupted by cancellation")
                 except Exception as e:
                     logging.debug(f"Unsubscribe attempt on closed connection: {e!s}")
 
                 # Close can be called even on closed connections (it's idempotent)
                 try:
-                    await asyncio.shield(websocket.close())
+                    await asyncio.wait_for(websocket.close(), WS_CLEANUP_TIMEOUT)
                 except asyncio.CancelledError:
-                    logging.info("WebSocket close completed despite cancellation")
+                    logging.info("WebSocket close interrupted by cancellation")
                 except Exception as e:
                     logging.debug(f"WebSocket close attempt: {e!s}")
 

@@ -40,7 +40,9 @@ class BaseMetric(ABC):
     Metrics that measure a wall-clock event rather than a request — the
     WebSocket block-arrival metrics — set this to ``False``: they idle for
     seconds waiting on the chain, so ms-scale contention is irrelevant and
-    holding the gate would starve the timed metrics.
+    holding the gate would starve the timed metrics. They start only after
+    every timed metric of the round has finished, so their connection setup
+    never lands inside a timed window (see ``MetricsHandler._collect_round``).
     """
 
     serialise_measurement: ClassVar[bool] = True

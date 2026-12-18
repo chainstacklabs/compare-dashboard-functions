@@ -4,9 +4,11 @@ import asyncio
 import contextlib
 import logging
 import socket
+import ssl
 import time
 from abc import abstractmethod
 from typing import Any, ClassVar
+from urllib.parse import urlsplit
 
 import aiohttp
 import websockets
@@ -16,6 +18,11 @@ from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
 from common.metrics_handler import MetricsHandler
 
 MAX_RETRIES = 2
+
+# One TLS context for every secure WebSocket, built once per process like
+# aiohttp's. Left to itself, websockets builds a new one per connection, and
+# loading the system CA bundle each time blocks the event loop.
+WS_SSL_CONTEXT = ssl.create_default_context()
 
 
 class PeerAddressRecorder:
@@ -104,8 +111,11 @@ class WebSocketMetric(BaseMetric):
         """Creates WebSocket connection."""
         if self.ws_endpoint is None:
             raise ValueError("No WebSocket endpoint configured for this metric")
+        # websockets rejects an ssl argument for a plain ws:// URI.
+        secure = urlsplit(self.ws_endpoint).scheme == "wss"
         websocket: websockets.WebSocketClientProtocol = await websockets.connect(
             self.ws_endpoint,
+            ssl=WS_SSL_CONTEXT if secure else None,
             ping_timeout=10,  # self.config.timeout,
             open_timeout=10,  # self.config.timeout,
             close_timeout=10,  # self.config.timeout,

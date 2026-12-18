@@ -4,9 +4,11 @@ import asyncio
 import contextlib
 import logging
 import socket
+import ssl
 import time
 from abc import abstractmethod
 from typing import Any, ClassVar
+from urllib.parse import urlsplit
 
 import aiohttp
 import websockets
@@ -16,6 +18,18 @@ from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
 from common.metrics_handler import MetricsHandler
 
 MAX_RETRIES = 2
+
+# One TLS context for every secure WebSocket, built once per process like
+# aiohttp's. Left to itself, websockets builds a new one per connection, and
+# loading the system CA bundle each time blocks the event loop.
+WS_SSL_CONTEXT = ssl.create_default_context()
+
+# Bounds WebSocket cleanup: unsubscribe is capped at this, and it is the
+# connection's close_timeout, with which websockets finishes close() within
+# 5x this for a client. Cleanup is a courtesy to the provider once the value
+# is taken, but when the round budget cancels a metric the round waits for it,
+# and the Grafana push still has to fit in the function's maxDuration after.
+WS_CLEANUP_TIMEOUT = 1.0
 
 
 class PeerAddressRecorder:
@@ -104,11 +118,14 @@ class WebSocketMetric(BaseMetric):
         """Creates WebSocket connection."""
         if self.ws_endpoint is None:
             raise ValueError("No WebSocket endpoint configured for this metric")
+        # websockets rejects an ssl argument for a plain ws:// URI.
+        secure = urlsplit(self.ws_endpoint).scheme == "wss"
         websocket: websockets.WebSocketClientProtocol = await websockets.connect(
             self.ws_endpoint,
+            ssl=WS_SSL_CONTEXT if secure else None,
             ping_timeout=10,  # self.config.timeout,
             open_timeout=10,  # self.config.timeout,
-            close_timeout=10,  # self.config.timeout,
+            close_timeout=WS_CLEANUP_TIMEOUT,
         )
         return websocket
 
@@ -151,17 +168,21 @@ class WebSocketMetric(BaseMetric):
             if websocket:
                 # Always attempt unsubscribe so provider knows to stop sending data
                 try:
-                    await asyncio.shield(self.unsubscribe(websocket))
+                    await asyncio.wait_for(
+                        self.unsubscribe(websocket), WS_CLEANUP_TIMEOUT
+                    )
                 except asyncio.CancelledError:
-                    logging.info("Unsubscribe completed despite cancellation")
+                    logging.info("Unsubscribe interrupted by cancellation")
                 except Exception as e:
                     logging.debug(f"Unsubscribe attempt on closed connection: {e!s}")
 
-                # Close can be called even on closed connections (it's idempotent)
+                # Close can be called even on closed connections (it's idempotent).
+                # Not wrapped in a timeout: close_timeout bounds it, and cutting
+                # it short would leave its connection-closing task running.
                 try:
-                    await asyncio.shield(websocket.close())
+                    await websocket.close()
                 except asyncio.CancelledError:
-                    logging.info("WebSocket close completed despite cancellation")
+                    logging.info("WebSocket close interrupted by cancellation")
                 except Exception as e:
                     logging.debug(f"WebSocket close attempt: {e!s}")
 

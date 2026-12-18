@@ -261,15 +261,13 @@ class MetricsHandler:
         async with gate:
             await MetricsHandler._run_within_budget(metric, deadline)
 
-    async def collect_metrics(
+    def _create_provider_metrics(
         self,
         provider: dict[str, Any],
         config: dict[str, Any],
         state_data: dict[str, Any],
-        gate: asyncio.Semaphore,
-        deadline: float,
-    ) -> None:
-        """Create and run all metric instances for a single provider."""
+    ) -> list[BaseMetric]:
+        """Create all metric instances for a single provider."""
         metric_config = MetricConfig(
             timeout=self.grafana_config.metric_request_timeout,
             max_latency=self.grafana_config.metric_max_latency,
@@ -277,7 +275,7 @@ class MetricsHandler:
             extra_params={"tx_data": provider.get("data")},
         )
 
-        metrics: list[BaseMetric] = MetricFactory.create_metrics(
+        return MetricFactory.create_metrics(
             blockchain_name=self.blockchain,
             metrics_handler=self,
             config=metric_config,
@@ -290,7 +288,51 @@ class MetricsHandler:
             state_data=state_data,
         )
 
-        await asyncio.gather(*(self._collect_one(m, gate, deadline) for m in metrics))
+    @staticmethod
+    async def _collect_round(
+        metrics: Sequence[BaseMetric], gate: asyncio.Semaphore, deadline: float
+    ) -> None:
+        """Run every timed metric of the round, then every gate-exempt one.
+
+        Exempt metrics run after the timed ones, not alongside them. Opening a
+        secure WebSocket does CPU-bound setup that blocks the event loop, and a
+        timed request in flight at that moment would count the stall as
+        provider latency. Timed metrics are ordered by provider, so the first
+        provider's first timed request would absorb it every round.
+
+        If the timed metrics leave less than ``EXEMPT_PHASE_MIN_SECONDS`` of
+        the budget, the exempt ones are skipped for the round and emit nothing.
+        """
+        timed = [m for m in metrics if m.serialise_measurement]
+        exempt = [m for m in metrics if not m.serialise_measurement]
+        await MetricsHandler._collect_all(timed, gate, deadline)
+        if not exempt:
+            return
+        remaining = deadline - time.monotonic()
+        if remaining < MetricsServiceConfig.EXEMPT_PHASE_MIN_SECONDS:
+            # Emit nothing rather than failures the providers didn't cause.
+            logging.warning(
+                f"Skipping {len(exempt)} gate-exempt metrics: "
+                f"{remaining:.1f}s of the budget left after the timed ones"
+            )
+            return
+        await MetricsHandler._collect_all(exempt, gate, deadline)
+
+    @staticmethod
+    async def _collect_all(
+        metrics: Sequence[BaseMetric], gate: asyncio.Semaphore, deadline: float
+    ) -> None:
+        """Run ``metrics`` together; log any that crash instead of losing them."""
+        results = await asyncio.gather(
+            *(MetricsHandler._collect_one(m, gate, deadline) for m in metrics),
+            return_exceptions=True,
+        )
+        for metric, result in zip(metrics, results, strict=True):
+            if isinstance(result, BaseException):
+                logging.error(
+                    f"Metric crashed: {metric.labels.get_prometheus_labels()}",
+                    exc_info=result,
+                )
 
     async def push_to_grafana(self, metrics_text: str) -> None:
         """Push metrics text to Grafana via HTTP with retry logic.
@@ -375,11 +417,20 @@ class MetricsHandler:
             # method, so each measurement reflects the provider rather than how
             # many other requests happened to share the invocation.
             gate = asyncio.Semaphore(1)
-            collection_tasks = [
-                self.collect_metrics(provider, config, state_data, gate, deadline)
-                for provider in rpc_providers
-            ]
-            await asyncio.gather(*collection_tasks, return_exceptions=True)
+            metrics: list[BaseMetric] = []
+            for provider in rpc_providers:
+                # One provider's bad config must not cost the others the round.
+                try:
+                    metrics.extend(
+                        self._create_provider_metrics(provider, config, state_data)
+                    )
+                except Exception:
+                    logging.error(
+                        f"Could not create {self.blockchain} metrics for "
+                        f"{provider.get('name')}",
+                        exc_info=True,
+                    )
+            await self._collect_round(metrics, gate, deadline)
 
             self._emit_block_numbers()
             self._emit_observed_balances()

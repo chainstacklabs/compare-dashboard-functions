@@ -11,6 +11,11 @@ uv run ruff check .
 uv run ruff check . --fix
 uv run mypy .
 
+# Self-checks: offline, no endpoints.json or env needed; run after changing common/ or metrics/
+for t in measurement_gate round_order ws_connection peer_ip block_latency; do
+  uv run python tests/test_$t.py || break
+done
+
 # Local testing
 uv run python tests/test_api_read.py    # Read metrics (latency)
 uv run python tests/test_api_write.py   # Write metrics (Solana landing rate)

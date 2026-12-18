@@ -15,10 +15,6 @@
       "memory": 400,
       "maxDuration": 59
     },
-    "api/read/test_blockchain.py": {
-      "memory": 150,
-      "maxDuration": 59
-    },
     "api/read/robinhood.py": {
       "memory": 400,
       "maxDuration": 59
@@ -40,10 +36,6 @@
     {
       "path": "/api/read/bnbsc",
       "schedule": "*/3 * * * *"
-    },
-    {
-      "path": "/api/read/test_blockchain",
-      "schedule": "*/5 * * * *"
     },
     {
       "path": "/api/read/robinhood",

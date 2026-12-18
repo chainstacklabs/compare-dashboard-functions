@@ -103,7 +103,12 @@ uv run python tests/test_api_write.py
 
 Checks: `uv run ruff format .`, `uv run ruff check .`, `uv run mypy .` (strict). Requires Python 3.10+.
 
-Before a dependency or `vercel*.json` change, `uv run scripts/vercel_build_check.py [--config vercel.<region>.json]` copies the files a deploy would upload (`.vercelignore` is an allow-list) to a temporary directory, fails if any of them is not function code or deploy config, runs `vercel build` there and imports every function from the resulting bundle on Vercel's Python version. It deploys nothing, pulls no environment variables and makes no RPC calls; it needs the Vercel CLI and a linked `.vercel/project.json`.
+Before a dependency or `vercel*.json` change, `uv run scripts/vercel_build_check.py [--config vercel.<region>.json]` copies the files a deploy would upload (`.vercelignore` is an allow-list) to a temporary directory, fails if any of them is not function code or deploy config, runs `vercel build` there and imports every function from the resulting bundle on Vercel's Python version. It deploys nothing, pulls no environment variables and makes no RPC calls; it needs the Vercel CLI and a `.vercel/project.json` with any region project's IDs. To create that file without `vercel link` (see Deployment):
+
+```bash
+mkdir -p .vercel && vercel api /v9/projects/chainstack-rpc-dashboard-germany --scope chainstack \
+  | jq '{orgId: .accountId, projectId: .id, projectName: .name}' > .vercel/project.json
+```
 
 ### Adding a chain
 
@@ -121,15 +126,17 @@ A new chain emits nothing until `update_state` has run once, up to 15 minutes af
 
 Each region is a separate Vercel project with its own config file. Vercel runs every cron in `vercel.json` in every project, so per-region files keep each project's cron list to what it needs (Pro allows 40 crons).
 
-The Vercel CLI doesn't reliably honor `--local-config`, so copy the region file over `vercel.json` before deploying. Run the lines one at a time, since they share `vercel.json`. Both `link` and `--prod` take `--scope chainstack`: without it the CLI uses your default scope, which may hold a project with the same name.
+The Vercel CLI doesn't reliably honor `--local-config`, so copy the region file over `vercel.json` before deploying. Run the lines one at a time, since they share `vercel.json`. `--project` picks the project for that one deploy without linking the checkout. Keep `--scope chainstack`: without it the CLI uses your default scope, which may hold a project with the same name.
 
 ```bash
-vercel link --scope chainstack --project chainstack-rpc-dashboard-germany        && cp vercel.fra1.json vercel.json && vercel --prod --scope chainstack
-vercel link --scope chainstack --project chainstack-rpc-dashboard-us-west-pdx1   && cp vercel.pdx1.json vercel.json && vercel --prod --scope chainstack
-vercel link --scope chainstack --project chainstack-rpc-dashboard-singapore      && cp vercel.sin1.json vercel.json && vercel --prod --scope chainstack
-vercel link --scope chainstack --project chainstack-rpc-dashboard-japan          && cp vercel.hnd1.json vercel.json && vercel --prod --scope chainstack
+cp vercel.fra1.json vercel.json && vercel deploy --prod --scope chainstack --project chainstack-rpc-dashboard-germany
+cp vercel.pdx1.json vercel.json && vercel deploy --prod --scope chainstack --project chainstack-rpc-dashboard-us-west-pdx1
+cp vercel.sin1.json vercel.json && vercel deploy --prod --scope chainstack --project chainstack-rpc-dashboard-singapore
+cp vercel.hnd1.json vercel.json && vercel deploy --prod --scope chainstack --project chainstack-rpc-dashboard-japan
 git checkout vercel.json
 ```
+
+Don't switch projects with `vercel link`: `vercel link --yes` also pulls the project's environment variables into `.env.local`, replacing the local file, and appends `.env*` to `.gitignore`.
 
 After a deploy, check **Settings** > **Crons** in each project lists only the expected crons.
 

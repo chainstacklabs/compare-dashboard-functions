@@ -109,7 +109,10 @@ def link_project(dest: Path) -> None:
     """Reuse the local project link (IDs only) so ``vercel build`` needs no pull."""
     link = REPO / ".vercel" / "project.json"
     if not link.exists():
-        sys.exit("No .vercel/project.json: run `vercel link` in this repo first.")
+        sys.exit(
+            "No .vercel/project.json: create it as README.md shows "
+            "(Development), not with `vercel link`."
+        )
     project = json.loads(link.read_text())
     project["settings"] = {"framework": None}
     (dest / ".vercel").mkdir()

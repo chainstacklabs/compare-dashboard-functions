@@ -299,10 +299,25 @@ class MetricsHandler:
         timed request in flight at that moment would count the stall as
         provider latency. Timed metrics are ordered by provider, so the first
         provider's first timed request would absorb it every round.
+
+        If the timed metrics leave less than ``EXEMPT_PHASE_MIN_SECONDS`` of
+        the budget, the exempt ones are skipped for the round and emit nothing.
         """
         timed = [m for m in metrics if m.serialise_measurement]
         exempt = [m for m in metrics if not m.serialise_measurement]
         for phase in (timed, exempt):
+            remaining = deadline - time.monotonic()
+            if (
+                phase is exempt
+                and exempt
+                and remaining < MetricsServiceConfig.EXEMPT_PHASE_MIN_SECONDS
+            ):
+                # Emit nothing rather than failures the providers didn't cause.
+                logging.warning(
+                    f"Skipping {len(exempt)} gate-exempt metrics: "
+                    f"{remaining:.1f}s of the budget left after the timed ones"
+                )
+                return
             results = await asyncio.gather(
                 *(MetricsHandler._collect_one(m, gate, deadline) for m in phase),
                 return_exceptions=True,

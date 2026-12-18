@@ -33,6 +33,13 @@ class MetricsServiceConfig:
     # (METRIC_REQUEST_TIMEOUT) is larger than this budget.
     MEASUREMENT_BUDGET_SECONDS = 45
 
+    # Gate-exempt metrics (WebSocket block arrival) run after the timed ones.
+    # If less than this is left of the budget by then, they are skipped for
+    # the round: a probe cut off while waiting for the next block would be
+    # recorded as a provider failure caused by the round, not the provider.
+    # Covers Ethereum's 12s block time plus connect and subscribe.
+    EXEMPT_PHASE_MIN_SECONDS = 15
+
     # SOLANA TX SETTINGS
     SOLANA_CONFIRMATION_LEVEL = "confirmed"
     PRIORITY_FEE_MICROLAMPORTS = 200_000

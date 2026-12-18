@@ -3,8 +3,8 @@
 Fails if serialised metrics ever overlap, if exempt metrics get serialised,
 if a hung metric can consume the whole round, if a metric the budget
 starved before it started gets wrongly reported as a provider failure, if
-exempt metrics start before the timed ones finish, or if one crashing
-metric stops the rest of the round.
+exempt metrics start before the timed ones finish or start without enough
+budget left, or if one crashing metric stops the rest of the round.
 """
 
 import asyncio
@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.base_metric import BaseMetric
 from common.metric_config import MetricLabels
 from common.metrics_handler import MetricsHandler
+from config.defaults import MetricsServiceConfig
 
 WORK = 0.05
 
@@ -153,6 +154,20 @@ async def main() -> None:
         time.monotonic() + 30,
     )
     assert len(survivor_log) == 2, "a crashing metric stopped the others"
+
+    # 7. If the timed metrics leave too little budget, exempt metrics are
+    #    skipped, not started and cut off: a probe cut off while waiting for a
+    #    block would read as a provider failure the round caused.
+    timed_log = []
+    late_ws = FakeMetric([], serialise=False)
+    await MetricsHandler._collect_round(
+        cast(list[BaseMetric], [late_ws, FakeMetric(timed_log)]),
+        asyncio.Semaphore(1),
+        time.monotonic() + MetricsServiceConfig.EXEMPT_PHASE_MIN_SECONDS - 1,
+    )
+    assert len(timed_log) == 1, "timed metric did not run"
+    assert not late_ws.log, "exempt metric ran without enough budget left"
+    assert not late_ws.failed, "skipped exempt metric was marked as a failure"
 
     print(
         "OK: measurement gate serialises, exempts WS, honours the budget, "

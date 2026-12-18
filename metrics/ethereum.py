@@ -21,6 +21,39 @@ if TYPE_CHECKING:
 
 WS_DEFAULT_TIMEOUT = 20
 
+# How far ahead of its own header timestamp a block may reach the probe and
+# still count as on time. A sequencer can publish a block just before the
+# second its timestamp names, and the probe's clock and the chain's drift by
+# tens of milliseconds: Base blocks regularly arrive 0.03-0.08 s "early" by
+# the probe's clock. Within this tolerance the arrival is recorded as latency
+# 0; further ahead, the timestamp is treated as invalid.
+EARLY_BLOCK_TOLERANCE_SECONDS = 1.0
+
+
+def block_arrival_latency(block_timestamp: int, now: datetime) -> float:
+    """Return the seconds between a block's header timestamp and its arrival.
+
+    Args:
+        block_timestamp: Header timestamp in Unix seconds.
+        now: Arrival time, timezone-aware.
+
+    Returns:
+        Seconds from the timestamp to ``now``. Negative, down to
+        ``-EARLY_BLOCK_TOLERANCE_SECONDS``, when the block arrived early.
+
+    Raises:
+        ValueError: If the block arrived further ahead of its timestamp.
+    """
+    block_time = datetime.fromtimestamp(block_timestamp, timezone.utc)
+    latency: float = (now - block_time).total_seconds()
+    if latency < -EARLY_BLOCK_TOLERANCE_SECONDS:
+        raise ValueError(
+            f"Negative block latency: {latency:.3f}s "
+            f"(block_time={block_time.isoformat()}, "
+            f"current_time={now.isoformat()})"
+        )
+    return latency
+
 
 class HTTPEthCallLatencyMetric(HttpCallLatencyMetricBase):
     """Collects transaction latency for eth_call simulation."""
@@ -292,20 +325,20 @@ class WSBlockLatencyMetric(WebSocketMetric):
             block (dict): Block data containing timestamp
 
         Returns:
-            float: Latency in seconds between block timestamp and current time
+            float: Latency in seconds between block timestamp and current time;
+            0 for a block that arrived slightly ahead of its timestamp (see
+            ``EARLY_BLOCK_TOLERANCE_SECONDS``).
 
         Raises:
-            ValueError: If block timestamp is invalid, missing, or in the future
+            ValueError: If block timestamp is invalid, missing, or too far in
+                the future
         """
-        block_timestamp_hex = block.get("timestamp", "0x0")
-        block_timestamp = int(block_timestamp_hex, 16)
-        block_time: datetime = datetime.fromtimestamp(block_timestamp, timezone.utc)
-        current_time: datetime = datetime.now(timezone.utc)
-        latency: float = (current_time - block_time).total_seconds()
+        block_timestamp = int(block.get("timestamp", "0x0"), 16)
+        latency = block_arrival_latency(block_timestamp, datetime.now(timezone.utc))
         if latency < 0:
-            raise ValueError(
-                f"Negative block latency: {latency:.3f}s "
-                f"(block_time={block_time.isoformat()}, "
-                f"current_time={current_time.isoformat()})"
+            logging.info(
+                f"Block arrived {-latency:.3f}s before its timestamp, "
+                f"recorded as 0: {self.labels.get_prometheus_labels()}"
             )
+            return 0.0
         return latency

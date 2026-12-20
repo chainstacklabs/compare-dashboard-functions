@@ -1158,7 +1158,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Per provider, did this provider's eth_getBalance at VERIFY_BLOCK match the proof-anchored truth (balance_verified) at the same block. Green - matched. Red - mismatched. Grey - no sample.",
+          "description": "Whether each provider's eth_getBalance answer matched the verified balance for the same block. Green: matched. Red: mismatched. Grey: no sample. Checked from EU every 15 minutes for all regions, so this row is the same on every Ethereum dashboard.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1295,7 +1295,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Per provider, the percentage of samples whose hashed balance at VERIFY_BLOCK matched the proof-anchored truth (balance_verified) over the chosen time range. 100% means always verified. Sorted highest first.",
+          "description": "Share of samples in the selected time range where the provider's balance matched the verified balance. 100% means it always matched.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1469,7 +1469,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "State-root verifier health. Each round queries all configured providers for the block's stateRoot \u2014 requires unanimous agreement \u2014 then runs eth_getProof via Chainstack and locally MPT-verifies it to derive the canonical eth_getBalance at PROBE_ADDRESS (= balance_verified). Codes: 0 OK \u00b7 1 stateRoot disagreement \u00b7 2 proof math invalid \u00b7 3 anchor unavailable \u00b7 4 proof unavailable. Non-zero \u2192 no balance_verified this round.",
+          "description": "How the verified balance is produced. Each round, every provider must report the same state root for a block a few hundred blocks back. The service then gets a Merkle proof of the balance from Chainstack (eth_getProof) and checks it against that state root. Any status other than OK means no verified balance for that round.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1499,22 +1499,22 @@
                     "1": {
                       "color": "red",
                       "index": 1,
-                      "text": "stateRoot disagreement"
+                      "text": "State roots disagree"
                     },
                     "2": {
                       "color": "red",
                       "index": 2,
-                      "text": "proof math invalid"
+                      "text": "Invalid proof"
                     },
                     "3": {
                       "color": "yellow",
                       "index": 3,
-                      "text": "anchor unavailable"
+                      "text": "State root unavailable"
                     },
                     "4": {
                       "color": "yellow",
                       "index": 4,
-                      "text": "proof unavailable"
+                      "text": "Proof unavailable"
                     }
                   },
                   "type": "value"
@@ -1539,7 +1539,8 @@
                     "value": null
                   }
                 ]
-              }
+              },
+              "displayName": "Verifier"
             },
             "overrides": []
           },

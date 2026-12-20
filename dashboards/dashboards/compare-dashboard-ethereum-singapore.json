@@ -97,7 +97,7 @@
       "type": "text"
     },
     {
-      "description": "We evaluate RPC providers based on their speed (response time) and reliability (success rate) as measured from the Singapore region.\n\nScore = 1 / ((1/ResponseTime) \u00d7 (SuccessRate\u00b3))",
+      "description": "Combines speed (p95 response time) and reliability (success rate), measured from Singapore. Lower is better.\n\nScore = ResponseTime / SuccessRate\u00b3",
       "gridPos": {
         "h": 1,
         "w": 5,

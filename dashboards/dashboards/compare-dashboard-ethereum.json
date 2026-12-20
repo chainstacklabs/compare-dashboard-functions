@@ -244,7 +244,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "p95 response time across all metrics per provider, segmented by request origin region.",
+      "description": "p95 response time per provider in each region, across all methods except eth_subscribe.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -618,7 +618,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "p95 response time per API method for each provider, aggregated across all regions. Block timestamp delay in eth_subscribe(\"newHeads\")  represents the difference between block timestamp and its reception time.",
+      "description": "p95 response time per method for each provider, across all regions. For eth_subscribe (newHeads), the value is the delay between a block's timestamp and its arrival from the provider.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -825,7 +825,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "p95 response time per provider-region pair, showing response times between each collection location and provider endpoint.",
+      "description": "p95 response time for each provider, measured from each region.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -990,7 +990,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "p95 response time per provider-region pair, showing response times between each collection location and provider endpoint.",
+      "description": "p95 response time for each provider, measured from each region.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1166,7 +1166,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "p95 response time per provider-region pair, showing response times between each collection location and provider endpoint.",
+      "description": "p95 response time for each provider, measured from each region.",
       "fieldConfig": {
         "defaults": {
           "color": {

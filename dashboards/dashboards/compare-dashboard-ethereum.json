@@ -280,7 +280,8 @@
                 "value": 0
               }
             ]
-          }
+          },
+          "unit": "s"
         },
         "overrides": [
           {
@@ -665,7 +666,8 @@
                 "value": 0
               }
             ]
-          }
+          },
+          "unit": "s"
         },
         "overrides": [
           {
@@ -871,7 +873,8 @@
                 "value": 0
               }
             ]
-          }
+          },
+          "unit": "s"
         }
       },
       "gridPos": {
@@ -1046,7 +1049,8 @@
                 "value": 0
               }
             ]
-          }
+          },
+          "unit": "s"
         }
       },
       "gridPos": {
@@ -1210,7 +1214,8 @@
                 "value": 0
               }
             ]
-          }
+          },
+          "unit": "s"
         }
       },
       "gridPos": {

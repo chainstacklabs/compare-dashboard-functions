@@ -1,6 +1,7 @@
 """Vercel cron entry point for Solana metrics collection."""
 
 from common.factory import MetricSpec
+from common.head_snapshot import SOLANA_HEAD
 from common.metrics_handler import BaseVercelHandler, MetricsHandler
 from config.defaults import MetricsServiceConfig
 from metrics.solana import (
@@ -29,4 +30,4 @@ METRICS: list[MetricSpec] = [
 class handler(BaseVercelHandler):
     """Vercel HTTP handler for Solana metric collection."""
 
-    metrics_handler = MetricsHandler("Solana", METRICS)
+    metrics_handler = MetricsHandler("Solana", METRICS, head_query=SOLANA_HEAD)

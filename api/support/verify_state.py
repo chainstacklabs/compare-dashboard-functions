@@ -47,6 +47,12 @@ from config.defaults import MetricsServiceConfig
 
 ALLOWED_REGIONS: set[str] = {"fra1"}
 
+# Cap on one chain's round. Its steps run in sequence with up to 15 s each, so
+# without a cap one slow chain can run past the 59 s function limit and cost
+# every chain its round. 40 s plus the Grafana push (at most 3 tries of 3 s
+# with 1 s between) stays under 59 s.
+_CHAIN_DEADLINE_S = 40
+
 # Probe addresses: canonical wrap contracts on each chain (WETH / WBNB).
 # Held balances are high and change on every wrap/unwrap, so successive
 # rounds sample meaningfully different values at VERIFY_BLOCK.
@@ -270,14 +276,18 @@ async def _verify_all() -> str:
     """Run the verifier across all in-scope chains. Returns Influx text.
 
     If a per-chain task raises an unexpected exception (i.e. something not
-    handled inside ``_verify_chain``), emit ``verifier_status=4`` for that
-    chain so the failure is visible in dashboards rather than silently dropped.
+    handled inside ``_verify_chain``) or runs past ``_CHAIN_DEADLINE_S``, emit
+    ``verifier_status=4`` for that chain so the failure is visible in
+    dashboards rather than silently dropped.
     """
     chains = list(PROBE_ADDRESSES)
 
     async with aiohttp.ClientSession() as session:
         results = await asyncio.gather(
-            *[_verify_chain(session, chain) for chain in chains],
+            *[
+                asyncio.wait_for(_verify_chain(session, chain), _CHAIN_DEADLINE_S)
+                for chain in chains
+            ],
             return_exceptions=True,
         )
 

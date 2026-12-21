@@ -826,6 +826,17 @@
             },
             "renameByName": {}
           }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "api_method"
+              }
+            ]
+          }
         }
       ],
       "type": "barchart"

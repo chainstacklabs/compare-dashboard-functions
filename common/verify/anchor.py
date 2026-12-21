@@ -14,11 +14,11 @@ from typing import Any
 import aiohttp
 
 _RPC_TIMEOUT = aiohttp.ClientTimeout(total=15)
-# Ethereum eth_getProof at ~8000-block depth on Chainstack mainstream nodes
-# takes ~45-50s empirically (large MPT walk on the server). The previous 25s
-# limit was the silent reason production Ethereum verifier rounds were
-# timing out and reporting empty errors.
-_PROOF_TIMEOUT = aiohttp.ClientTimeout(total=55)
+# Every chain's VERIFY_BLOCK sits inside the node's 128-block proof window,
+# where eth_getProof answers in ~0.1-0.5 s. All chains share one 59 s
+# function run, so a stuck proof must fail its own chain's round, not run
+# into the limit and cost every chain its round.
+_PROOF_TIMEOUT = aiohttp.ClientTimeout(total=15)
 
 
 class AnchorError(Exception):

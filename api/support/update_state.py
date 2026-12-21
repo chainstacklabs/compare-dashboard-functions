@@ -156,14 +156,6 @@ class StateUpdateManager:
                 chainstack_endpoints, previous_data
             )
 
-            # If we didn't get any data, use previous data
-            if not blockchain_data:
-                if previous_data:
-                    self.logger.warning("Using complete previous state as fallback")
-                    blockchain_data = previous_data
-                else:
-                    return "No blockchain data collected and no previous data available"
-
             blob_handler = BlobStorageHandler(self.blob_config)
             await blob_handler.update_data(blockchain_data)
 

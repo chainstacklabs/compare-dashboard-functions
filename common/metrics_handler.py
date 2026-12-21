@@ -286,7 +286,6 @@ class MetricsHandler:
         metric_config = MetricConfig(
             timeout=self.grafana_config.metric_request_timeout,
             endpoints=None,  # Will be set in factory
-            extra_params={"tx_data": provider.get("data")},
         )
 
         return MetricFactory.create_metrics(

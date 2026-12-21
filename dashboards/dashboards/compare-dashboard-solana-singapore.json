@@ -698,7 +698,15 @@
               "target_region 6": true
             },
             "includeByName": {},
-            "indexByName": {},
+            "indexByName": {
+              "provider": 0,
+              "Value #getBalance": 1,
+              "Value #getBlock": 2,
+              "Value #getLatestBlockhash": 3,
+              "Value #getProgramAccounts": 4,
+              "Value #getTransaction": 5,
+              "Value #simulateTransaction": 6
+            },
             "renameByName": {
               "Value #eth_gasPrice": "",
               "Value #eth_subscribe": "",

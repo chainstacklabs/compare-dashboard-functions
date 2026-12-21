@@ -757,7 +757,17 @@
               "target_region 8": true
             },
             "includeByName": {},
-            "indexByName": {},
+            "indexByName": {
+              "provider": 0,
+              "Value #debug_traceBlockByNumber": 1,
+              "Value #debug_traceTransaction": 2,
+              "Value #eth_blockNumber": 3,
+              "Value #eth_call": 4,
+              "Value #eth_getBalance": 5,
+              "Value #eth_getLogs": 6,
+              "Value #eth_getTransactionReceipt": 7,
+              "Value #eth_subscribe": 8
+            },
             "renameByName": {
               "Value #eth_getBalance": "",
               "Value #eth_getLogs": "eth_getLogs",

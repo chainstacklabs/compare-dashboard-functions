@@ -127,7 +127,5 @@ class BlobStorageConfig:
 
     BLOB_BASE_URL = "https://blob.vercel-storage.com"
     BLOB_FILENAME = "blockchain-data.json"
-    RETRY_ATTEMPTS = 3
-    RETRY_DELAY = 1
     FOLDER_PREFIX = "dev-" if os.getenv("VERCEL_ENV") != "production" else "prod-"
     BLOB_FOLDER = f"{FOLDER_PREFIX}rpc-dashboard"

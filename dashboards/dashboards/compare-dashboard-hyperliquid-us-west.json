@@ -978,7 +978,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "",
+          "description": "% at tip: share of minutes the provider was within 2 blocks of the best provider in US West. SR: success rate of all requests from US West.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -1040,7 +1040,7 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "% at Tip"
+                  "options": "% at tip"
                 },
                 "properties": [
                   {
@@ -1122,7 +1122,7 @@
             "sortBy": [
               {
                 "desc": true,
-                "displayName": "% at Tip"
+                "displayName": "% at tip"
               }
             ]
           },
@@ -1171,7 +1171,7 @@
                   "provider": 0
                 },
                 "renameByName": {
-                  "Value #A": "% at Tip",
+                  "Value #A": "% at tip",
                   "Value #B": "SR",
                   "provider": "Provider"
                 }
@@ -1184,7 +1184,7 @@
                 "sort": [
                   {
                     "desc": true,
-                    "field": "% at Tip"
+                    "field": "% at tip"
                   }
                 ]
               }

@@ -248,7 +248,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+      "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1801,7 +1801,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -2080,7 +2080,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -2359,7 +2359,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -2634,7 +2634,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -2909,7 +2909,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3188,7 +3188,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3463,7 +3463,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3738,7 +3738,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {

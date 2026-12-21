@@ -15,7 +15,6 @@ from common.verify.anchor import (
 from common.verify.proof import ProofError, verify_account_proof
 from common.verify.providers import (
     all_provider_entries_for,
-    all_providers_for,
     chainstack_endpoint_for,
 )
 
@@ -25,7 +24,6 @@ __all__ = [
     "AnchorPartialResponseError",
     "ProofError",
     "all_provider_entries_for",
-    "all_providers_for",
     "chainstack_endpoint_for",
     "fetch_account_proof",
     "fetch_agreed_anchor",

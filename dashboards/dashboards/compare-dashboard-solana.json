@@ -265,13 +265,13 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "type": "log",
+              "log": 2
             },
             "thresholdsStyle": {
               "mode": "off"
             }
           },
-          "max": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -666,13 +666,13 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "type": "log",
+              "log": 2
             },
             "thresholdsStyle": {
               "mode": "off"
             }
           },
-          "max": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -888,7 +888,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "type": "log",
+              "log": 2
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1101,7 +1102,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "type": "log",
+              "log": 2
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1314,13 +1316,13 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "type": "log",
+              "log": 2
             },
             "thresholdsStyle": {
               "mode": "off"
             }
           },
-          "max": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [

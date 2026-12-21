@@ -390,16 +390,15 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "type": "log",
+              "log": 2
             },
             "thresholdsStyle": {
               "mode": "off"
             }
           },
-          "decimals": 0,
           "fieldMinMax": false,
           "mappings": [],
-          "max": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [

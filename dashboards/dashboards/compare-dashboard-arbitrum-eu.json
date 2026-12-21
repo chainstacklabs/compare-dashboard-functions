@@ -406,14 +406,13 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "type": "log",
+              "log": 2
             },
             "thresholdsStyle": {
               "mode": "off"
             }
           },
-          "decimals": 0,
-          "max": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [

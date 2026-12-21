@@ -89,7 +89,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "#### Description\n\nThis dashboard provides real-time and historical performance analytics for RPC nodes across major providers.\n\n* Click region buttons to view metrics from different locations\n* Adjust time range for historical analysis\n* Hover over info icons for detailed metric descriptions\n\n&nbsp;\n\n#### Data collection\n\nResponse times are measured by our Python service on [Vercel serverless functions](https://github.com/chainstacklabs/compare-dashboard-functions), sending requests every 1-3 minutes from three regions.\n\nResponse times exceeding 55 seconds are considered failures and excluded from charts.\n\nAll requests use latest blocks except \"archive\" methods (\u231b), which query historical blocks (1-2 days ago).\n\n\u2139\ufe0f If not specified, the first paid RPC provider plan (named Growth as a rule) is used for monitoring.\n\n&nbsp;\n\n#### How we rank providers\n\nWe evaluate RPC providers based on their **speed** (response time) and **reliability** (success rate) as measured from the EU region.\n\n* The **lower** the score, the **better** the provider\n* Even small success rate drops (99% vs 97%) significantly impact the final score\n\n```plaintext\nScore = 1 / ((1/ResponseTime) \u00d7 (SuccessRate\u00b3))\n```\n\nEach method's p95 is combined as an **arithmetic mean**. `getAccountInfo` is excluded from the score entirely \u2014 it is a data-agreement probe pinned to a historical slot, with its own panel \u2014 and does not count toward latency or success rate. Methods are weighted equally in the latency aggregation; the success-rate factor uses sample counts.",
+        "content": "#### About this dashboard\n\nReal-time and historical performance of Solana RPC endpoints from major providers.\n\n* Use the region buttons to see results from one location\n* Change the time range to look further back\n* Hover over the info icons to see how each metric is measured\n\n#### Data collection\n\nOur Python service on [Vercel serverless functions](https://github.com/chainstacklabs/compare-dashboard-functions) sends requests every 3 minutes from three regions: US West, EU, and Singapore.\n\nRequests that take longer than 55 seconds count as failures. They lower the success rate and are left out of the response-time charts.\n\nMost requests use a recent slot. `getBlock` (\u231b) queries an older slot, 432,000\u2013648,000 slots behind the latest.\n\n\u2139\ufe0f Each provider is monitored on its first paid plan, usually called Growth.\n\n#### How we rank providers\n\nThe score combines **speed** (p95 response time) and **reliability** (success rate), measured from EU. The **lower** the score, the **better**.\n\n```plaintext\nScore = ResponseTime / SuccessRate\u00b3\n```\n\n* **ResponseTime** is the average of each method's p95, every method weighted equally.\n* **SuccessRate** is the share of all requests that succeeded.\n* `getAccountInfo` is left out of both: it checks data agreement and has its own panel.\n* The success rate is cubed: a drop from 99% to 97% raises the score by about 6%.",
         "mode": "markdown"
       },
       "pluginVersion": "12.4.0-19938312174",
@@ -97,7 +97,7 @@
       "type": "text"
     },
     {
-      "description": "We evaluate RPC providers based on their speed (response time) and reliability (success rate) as measured from the EU region.\n\nScore = 1 / ((1/ResponseTime) \u00d7 (SuccessRate\u00b3))",
+      "description": "Combines speed (p95 response time) and reliability (success rate), measured from EU. Lower is better.\n\nScore = ResponseTime / SuccessRate\u00b3",
       "gridPos": {
         "h": 1,
         "w": 5,
@@ -137,7 +137,7 @@
         "mode": "markdown"
       },
       "pluginVersion": "12.4.0-19938312174",
-      "title": "What is the overall success rate of all requests sent from the region?",
+      "title": "Success rate",
       "transparent": true,
       "type": "text"
     },
@@ -247,11 +247,11 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response. Excludes getAccountInfo \u2014 a data-agreement probe with its own panel.",
+      "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures. getAccountInfo is left out: it checks data agreement and has its own panel.",
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "super-light-blue",
+            "fixedColor": "#61bbfb",
             "mode": "continuous-YlBl"
           },
           "decimals": 2,
@@ -344,7 +344,7 @@
     {
       "gridPos": {
         "h": 1,
-        "w": 11,
+        "w": 14,
         "x": 10,
         "y": 12
       },
@@ -359,7 +359,7 @@
         "mode": "markdown"
       },
       "pluginVersion": "12.4.0-19938312174",
-      "title": "What is the p95 response time?",
+      "title": "p95 response time",
       "transparent": true,
       "type": "text"
     },
@@ -368,7 +368,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "Displays the p95 response time for each provider.",
+      "description": "p95 response time per method for each provider, measured from EU.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -390,14 +390,14 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
             }
           },
-          "decimals": 0,
-          "fieldMinMax": true,
+          "fieldMinMax": false,
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
@@ -698,7 +698,15 @@
               "target_region 6": true
             },
             "includeByName": {},
-            "indexByName": {},
+            "indexByName": {
+              "Value #getBalance": 1,
+              "Value #getBlock": 2,
+              "Value #getLatestBlockhash": 3,
+              "Value #getProgramAccounts": 4,
+              "Value #getTransaction": 5,
+              "Value #simulateTransaction": 6,
+              "provider": 0
+            },
             "renameByName": {
               "Value #eth_gasPrice": "",
               "Value #eth_subscribe": "",
@@ -731,7 +739,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Each row is a provider. Color shows lag severity over time: green = at tip (\u22642 slots), yellow = slightly behind (3-10), orange = behind (10-20), red = significantly behind (>20). Slot lag. 0 = at the tip, grey = no data.",
+          "description": "How many slots each provider is behind the best provider in EU. Green: at tip (0\u20132 slots). Yellow: 3\u20139 behind. Orange: 10\u201319. Red: 20 or more. Grey: no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -813,10 +821,10 @@
             ]
           },
           "gridPos": {
-            "h": 14,
+            "h": 8,
             "w": 18,
             "x": 0,
-            "y": 30
+            "y": 26
           },
           "id": 1008,
           "options": {
@@ -861,7 +869,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "",
+          "description": "% at tip: share of minutes the provider was within 2 slots of the best provider in EU. SR: success rate of all requests from EU.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -916,14 +924,14 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 108
+                    "value": 155
                   }
                 ]
               },
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "% at Tip"
+                  "options": "% at tip"
                 },
                 "properties": [
                   {
@@ -966,7 +974,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 85
+                    "value": 112
                   }
                 ]
               },
@@ -986,17 +994,17 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 68
+                    "value": 75
                   }
                 ]
               }
             ]
           },
           "gridPos": {
-            "h": 14,
+            "h": 8,
             "w": 6,
             "x": 18,
-            "y": 30
+            "y": 26
           },
           "id": 1009,
           "options": {
@@ -1005,7 +1013,7 @@
             "sortBy": [
               {
                 "desc": true,
-                "displayName": "% at Tip"
+                "displayName": "% at tip"
               }
             ]
           },
@@ -1054,7 +1062,7 @@
                   "provider": 0
                 },
                 "renameByName": {
-                  "Value #A": "% at Tip",
+                  "Value #A": "% at tip",
                   "Value #B": "SR",
                   "provider": "Provider"
                 }
@@ -1067,7 +1075,7 @@
                 "sort": [
                   {
                     "desc": true,
-                    "field": "% at Tip"
+                    "field": "% at tip"
                   }
                 ]
               }
@@ -1098,7 +1106,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Per provider in this region (EU), did this provider's getAccountInfo for the USDC mint, pinned to the probe slot via minContextSlot match the majority answer for the same block at this moment. Green - matched the majority. Red - was an outlier. Grey - no data captured.",
+          "description": "Whether each provider's getAccountInfo answer for the USDC mint matched the most common answer among providers in EU. Green: matched. Red: differed. Grey: no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1175,7 +1183,7 @@
             "h": 8,
             "w": 18,
             "x": 0,
-            "y": 28
+            "y": 27
           },
           "id": 721,
           "options": {
@@ -1220,7 +1228,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "For each provider in this region (EU), the percentage of samples (getAccountInfo for the USDC mint, pinned to the probe slot via minContextSlot) that matched the majority answer for the same block, over the chosen time range. 100% means always agreed with the majority. Sorted highest first.",
+          "description": "Share of samples in the selected time range where the provider's answer matched the most common answer in EU. 100% means it always matched.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1254,7 +1262,7 @@
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 130
+                    "value": 150
                   },
                   {
                     "id": "mappings",
@@ -1332,7 +1340,7 @@
             "h": 8,
             "w": 6,
             "x": 18,
-            "y": 28
+            "y": 27
           },
           "id": 722,
           "options": {
@@ -1399,7 +1407,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 43
+        "y": 27
       },
       "id": 7,
       "panels": [
@@ -1408,7 +1416,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of simulateTransaction has changed over time.",
+          "description": "Response time of each simulateTransaction request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1495,7 +1503,7 @@
             "h": 12,
             "w": 18,
             "x": 0,
-            "y": 41
+            "y": 28
           },
           "id": 3,
           "options": {
@@ -1542,7 +1550,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -1627,7 +1635,7 @@
             "h": 12,
             "w": 6,
             "x": 18,
-            "y": 41
+            "y": 28
           },
           "id": 33,
           "options": {
@@ -1688,7 +1696,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of getBalance has changed over time.",
+          "description": "Response time of each getBalance request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1775,7 +1783,7 @@
             "h": 12,
             "w": 18,
             "x": 0,
-            "y": 74
+            "y": 40
           },
           "id": 20,
           "options": {
@@ -1822,7 +1830,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -1907,7 +1915,7 @@
             "h": 12,
             "w": 6,
             "x": 18,
-            "y": 74
+            "y": 40
           },
           "id": 34,
           "options": {
@@ -1968,7 +1976,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of getTransaction has changed over time.",
+          "description": "Response time of each getTransaction request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2055,7 +2063,7 @@
             "h": 12,
             "w": 18,
             "x": 0,
-            "y": 82
+            "y": 52
           },
           "id": 52,
           "options": {
@@ -2102,7 +2110,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -2187,7 +2195,7 @@
             "h": 12,
             "w": 6,
             "x": 18,
-            "y": 82
+            "y": 52
           },
           "id": 53,
           "options": {
@@ -2248,7 +2256,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of getLatestBlockhash has changed over time.",
+          "description": "Response time of each getLatestBlockhash request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2335,7 +2343,7 @@
             "h": 12,
             "w": 18,
             "x": 0,
-            "y": 90
+            "y": 64
           },
           "id": 21,
           "options": {
@@ -2382,7 +2390,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -2467,7 +2475,7 @@
             "h": 12,
             "w": 6,
             "x": 18,
-            "y": 90
+            "y": 64
           },
           "id": 60,
           "options": {
@@ -2528,7 +2536,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of getProgramAccounts has changed over time.",
+          "description": "Response time of each getProgramAccounts request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2615,7 +2623,7 @@
             "h": 12,
             "w": 18,
             "x": 0,
-            "y": 98
+            "y": 76
           },
           "id": 63,
           "options": {
@@ -2662,7 +2670,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -2747,7 +2755,7 @@
             "h": 12,
             "w": 6,
             "x": 18,
-            "y": 98
+            "y": 76
           },
           "id": 64,
           "options": {
@@ -2808,7 +2816,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of getBlock has changed over time.",
+          "description": "Response time of each getBlock request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2895,7 +2903,7 @@
             "h": 12,
             "w": 18,
             "x": 0,
-            "y": 106
+            "y": 88
           },
           "id": 50,
           "options": {
@@ -2942,7 +2950,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3027,7 +3035,7 @@
             "h": 12,
             "w": 6,
             "x": 18,
-            "y": 106
+            "y": 88
           },
           "id": 51,
           "options": {
@@ -3093,7 +3101,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 44
+        "y": 28
       },
       "id": 69,
       "panels": [
@@ -3102,7 +3110,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Number of slots between transaction submission and confirmation, both using confirmed commitment level. Lower values indicate faster transaction landing on chain.\n\nTransactions are sent every 15 minutes. Compute unit price (priority fee) fixed at 200,000 microlamports per compute unit.\n\nChainstack-Default means a default Solana RPC endpoint (not bloXroute) under Growth plan.\n\nChainstack-Warp means a Solana Trader Node (bloXroute) under Growth plan.\n\nHelius-Default means a default Solana RPC endpoint (staked) under Developer plan.",
+          "description": "Slots between sending a transaction and seeing it confirmed, both at the confirmed commitment level. Lower is faster.\n\nA transaction is sent every 15 minutes from EU, with the priority fee fixed at 200,000 microlamports per compute unit.\n\nChainstack-Default: a standard Chainstack Solana endpoint, without bloXroute, on the Growth plan.\n\nChainstack-Warp: a Chainstack Solana Trader Node (bloXroute) on the Growth plan.\n\nHelius-Default: a standard Helius Solana endpoint (staked) on the Developer plan.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3214,7 +3222,7 @@
             "h": 12,
             "w": 18,
             "x": 0,
-            "y": 42
+            "y": 29
           },
           "id": 70,
           "options": {
@@ -3267,7 +3275,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "The success rate of transaction landing, calculated by dividing successful confirmations by total attempts over the selected time range. Data grouped by provider and displayed as a percentage.\n\nFailed attempts where the fee wallet had \u2264 0.0002 SOL at probe time are excluded from the denominator, so wallet drain doesn't penalize providers.\n\nChainstack-Default means a default Solana RPC endpoint (not bloXroute) under Growth plan.\n\nChainstack-Warp means a Solana Trader Node (bloXroute) under Growth plan.\n\nHelius-Default means a default Solana RPC endpoint (staked) under Developer plan.",
+          "description": "Share of sent transactions that were confirmed in the selected time range.\n\nFailed attempts made while the fee wallet held 0.0002 SOL or less are left out, so an empty wallet doesn't count against providers.\n\nChainstack-Default: a standard Chainstack Solana endpoint, without bloXroute, on the Growth plan.\n\nChainstack-Warp: a Chainstack Solana Trader Node (bloXroute) on the Growth plan.\n\nHelius-Default: a standard Helius Solana endpoint (staked) on the Developer plan.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3360,7 +3368,7 @@
             "h": 12,
             "w": 6,
             "x": 18,
-            "y": 38
+            "y": 29
           },
           "id": 72,
           "options": {
@@ -3425,7 +3433,7 @@
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 50
+            "y": 41
           },
           "id": 78,
           "options": {
@@ -3469,19 +3477,19 @@
                     },
                     "Value #2-3": {
                       "index": 1,
-                      "text": "Slots 2-3"
+                      "text": "Slots 2\u20133"
                     },
                     "Value #4-5": {
                       "index": 2,
-                      "text": "Slots 4-5"
+                      "text": "Slots 4\u20135"
                     },
                     "Value #6-10": {
                       "index": 3,
-                      "text": "Slots 6-10"
+                      "text": "Slots 6\u201310"
                     },
                     "Value #>11": {
                       "index": 4,
-                      "text": "Slots >11"
+                      "text": "Slots 11+"
                     }
                   },
                   "type": "value"
@@ -3495,7 +3503,7 @@
             "h": 8,
             "w": 6,
             "x": 0,
-            "y": 51
+            "y": 42
           },
           "id": 83,
           "options": {
@@ -3657,7 +3665,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Transactions are sent through a Solana Trader Node (bloXroute) under Growth plan",
+          "description": "Sent through a Chainstack Solana Trader Node (bloXroute) on the Growth plan.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3680,19 +3688,19 @@
                     },
                     "Value #2-3": {
                       "index": 1,
-                      "text": "Slots 2-3"
+                      "text": "Slots 2\u20133"
                     },
                     "Value #4-5": {
                       "index": 2,
-                      "text": "Slots 4-5"
+                      "text": "Slots 4\u20135"
                     },
                     "Value #6-10": {
                       "index": 3,
-                      "text": "Slots 6-10"
+                      "text": "Slots 6\u201310"
                     },
                     "Value #>11": {
                       "index": 4,
-                      "text": "Slots >11"
+                      "text": "Slots 11+"
                     }
                   },
                   "type": "value"
@@ -3706,7 +3714,7 @@
             "h": 8,
             "w": 6,
             "x": 6,
-            "y": 51
+            "y": 42
           },
           "id": 86,
           "options": {
@@ -3868,7 +3876,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Transactions are sent through a default Solana RPC endpoint (staked) under Developer plan",
+          "description": "Sent through a standard Helius Solana endpoint (staked) on the Developer plan.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3891,19 +3899,19 @@
                     },
                     "Value #2-3": {
                       "index": 1,
-                      "text": "Slots 2-3"
+                      "text": "Slots 2\u20133"
                     },
                     "Value #4-5": {
                       "index": 2,
-                      "text": "Slots 4-5"
+                      "text": "Slots 4\u20135"
                     },
                     "Value #6-10": {
                       "index": 3,
-                      "text": "Slots 6-10"
+                      "text": "Slots 6\u201310"
                     },
                     "Value #>11": {
                       "index": 4,
-                      "text": "Slots >11"
+                      "text": "Slots 11+"
                     }
                   },
                   "type": "value"
@@ -3917,7 +3925,7 @@
             "h": 8,
             "w": 6,
             "x": 12,
-            "y": 51
+            "y": 42
           },
           "id": 80,
           "options": {
@@ -4101,19 +4109,19 @@
                     },
                     "Value #2-3": {
                       "index": 1,
-                      "text": "Slots 2-3"
+                      "text": "Slots 2\u20133"
                     },
                     "Value #4-5": {
                       "index": 2,
-                      "text": "Slots 4-5"
+                      "text": "Slots 4\u20135"
                     },
                     "Value #6-10": {
                       "index": 3,
-                      "text": "Slots 6-10"
+                      "text": "Slots 6\u201310"
                     },
                     "Value #>11": {
                       "index": 4,
-                      "text": "Slots >11"
+                      "text": "Slots 11+"
                     }
                   },
                   "type": "value"
@@ -4127,7 +4135,7 @@
             "h": 8,
             "w": 6,
             "x": 18,
-            "y": 51
+            "y": 42
           },
           "id": 81,
           "options": {
@@ -4289,7 +4297,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Transactions are sent through a default Solana RPC endpoint (not bloXroute) under Growth plan",
+          "description": "Sent through a standard Chainstack Solana endpoint, without bloXroute, on the Growth plan.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4312,19 +4320,19 @@
                     },
                     "Value #2-3": {
                       "index": 1,
-                      "text": "Slots 2-3"
+                      "text": "Slots 2\u20133"
                     },
                     "Value #4-5": {
                       "index": 2,
-                      "text": "Slots 4-5"
+                      "text": "Slots 4\u20135"
                     },
                     "Value #6-10": {
                       "index": 3,
-                      "text": "Slots 6-10"
+                      "text": "Slots 6\u201310"
                     },
                     "Value #>11": {
                       "index": 4,
-                      "text": "Slots >11"
+                      "text": "Slots 11+"
                     }
                   },
                   "type": "value"
@@ -4338,7 +4346,7 @@
             "h": 8,
             "w": 6,
             "x": 6,
-            "y": 59
+            "y": 50
           },
           "id": 79,
           "options": {
@@ -4522,19 +4530,19 @@
                     },
                     "Value #2-3": {
                       "index": 1,
-                      "text": "Slots 2-3"
+                      "text": "Slots 2\u20133"
                     },
                     "Value #4-5": {
                       "index": 2,
-                      "text": "Slots 4-5"
+                      "text": "Slots 4\u20135"
                     },
                     "Value #6-10": {
                       "index": 3,
-                      "text": "Slots 6-10"
+                      "text": "Slots 6\u201310"
                     },
                     "Value #>11": {
                       "index": 4,
-                      "text": "Slots >11"
+                      "text": "Slots 11+"
                     }
                   },
                   "type": "value"
@@ -4547,7 +4555,7 @@
             "h": 8,
             "w": 6,
             "x": 0,
-            "y": 59
+            "y": 50
           },
           "id": 1011,
           "options": {
@@ -4717,7 +4725,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 45
+        "y": 29
       },
       "id": 23,
       "panels": [
@@ -4726,7 +4734,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4740,6 +4748,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -4770,8 +4780,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4806,7 +4814,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 39
+            "y": 30
           },
           "id": 24,
           "options": {
@@ -4875,7 +4883,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4889,6 +4897,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -4919,8 +4929,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4955,7 +4963,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 39
+            "y": 30
           },
           "id": 25,
           "options": {
@@ -5024,7 +5032,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5038,6 +5046,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5068,8 +5078,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5104,7 +5112,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 44
+            "y": 35
           },
           "id": 26,
           "options": {
@@ -5173,7 +5181,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5187,6 +5195,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5217,8 +5227,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5253,7 +5261,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 44
+            "y": 35
           },
           "id": 54,
           "options": {
@@ -5322,7 +5330,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5336,6 +5344,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5366,8 +5376,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5402,7 +5410,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 49
+            "y": 40
           },
           "id": 65,
           "options": {
@@ -5471,7 +5479,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5485,6 +5493,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5515,8 +5525,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5551,7 +5559,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 49
+            "y": 40
           },
           "id": 55,
           "options": {
@@ -5625,7 +5633,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 46
+        "y": 30
       },
       "id": 999,
       "panels": [
@@ -5634,7 +5642,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5648,6 +5656,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5678,8 +5688,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5714,7 +5722,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 39
+            "y": 31
           },
           "id": 1000,
           "options": {
@@ -5783,7 +5791,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5797,6 +5805,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5827,8 +5837,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5863,7 +5871,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 39
+            "y": 31
           },
           "id": 1001,
           "options": {
@@ -5932,7 +5940,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5946,6 +5954,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5976,8 +5986,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6012,7 +6020,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 44
+            "y": 36
           },
           "id": 1002,
           "options": {
@@ -6081,7 +6089,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6095,6 +6103,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6125,8 +6135,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6161,7 +6169,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 44
+            "y": 36
           },
           "id": 1003,
           "options": {
@@ -6230,7 +6238,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6244,6 +6252,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6274,8 +6284,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6310,7 +6318,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 49
+            "y": 41
           },
           "id": 1004,
           "options": {
@@ -6379,7 +6387,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6393,6 +6401,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6423,8 +6433,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6459,7 +6467,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 49
+            "y": 41
           },
           "id": 1005,
           "options": {
@@ -6533,7 +6541,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 47
+        "y": 31
       },
       "id": 43,
       "panels": [
@@ -6542,7 +6550,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Helius response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6556,6 +6564,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6586,8 +6596,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6622,7 +6630,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 40
+            "y": 32
           },
           "id": 44,
           "options": {
@@ -6691,7 +6699,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Helius response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6705,6 +6713,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6735,8 +6745,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6771,7 +6779,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 40
+            "y": 32
           },
           "id": 45,
           "options": {
@@ -6840,7 +6848,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Helius response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6854,6 +6862,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6884,8 +6894,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6920,7 +6928,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 45
+            "y": 37
           },
           "id": 58,
           "options": {
@@ -6989,7 +6997,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Helius response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7003,6 +7011,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7033,8 +7043,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7069,7 +7077,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 45
+            "y": 37
           },
           "id": 46,
           "options": {
@@ -7138,7 +7146,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Helius response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7152,6 +7160,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7182,8 +7192,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7218,7 +7226,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 50
+            "y": 42
           },
           "id": 66,
           "options": {
@@ -7287,7 +7295,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Helius response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7301,6 +7309,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7331,8 +7341,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7367,7 +7375,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 50
+            "y": 42
           },
           "id": 56,
           "options": {
@@ -7441,7 +7449,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 48
+        "y": 32
       },
       "id": 32,
       "panels": [
@@ -7450,7 +7458,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7464,6 +7472,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7494,8 +7504,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7530,7 +7538,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 387
+            "y": 33
           },
           "id": 47,
           "options": {
@@ -7599,7 +7607,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7613,6 +7621,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7643,8 +7653,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7679,7 +7687,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 387
+            "y": 33
           },
           "id": 49,
           "options": {
@@ -7748,7 +7756,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7762,6 +7770,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7792,8 +7802,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7828,7 +7836,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 392
+            "y": 38
           },
           "id": 59,
           "options": {
@@ -7897,7 +7905,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7911,6 +7919,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7941,8 +7951,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7977,7 +7985,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 392
+            "y": 38
           },
           "id": 48,
           "options": {
@@ -8046,7 +8054,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8060,6 +8068,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -8090,8 +8100,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -8126,7 +8134,7 @@
             "h": 5,
             "w": 12,
             "x": 0,
-            "y": 397
+            "y": 43
           },
           "id": 67,
           "options": {
@@ -8195,7 +8203,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8209,6 +8217,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -8239,8 +8249,6 @@
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -8275,7 +8283,7 @@
             "h": 5,
             "w": 12,
             "x": 12,
-            "y": 397
+            "y": 43
           },
           "id": 57,
           "options": {
@@ -8375,6 +8383,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Solana (EU)",
   "uid": "be82wni0bhukgd",
-  "version": 121,
+  "version": 122,
   "weekStart": "monday"
 }

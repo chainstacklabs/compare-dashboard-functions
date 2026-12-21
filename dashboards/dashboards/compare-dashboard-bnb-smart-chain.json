@@ -69,7 +69,7 @@
     },
     {
       "gridPos": {
-        "h": 21,
+        "h": 22,
         "w": 9,
         "x": 0,
         "y": 3
@@ -81,7 +81,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "#### Description\n\nThis dashboard provides real-time and historical performance analytics for RPC nodes across major providers.\n\n* Click region buttons to view metrics from different locations\n* Adjust time range for historical analysis\n* Hover over info icons for detailed metric descriptions\n\n&nbsp;\n\n#### Data collection\n\nResponse times are measured by our Python service on [Vercel serverless functions](https://github.com/chainstacklabs/compare-dashboard-functions), sending requests every 1-3 minutes from three regions.\n\nResponse times exceeding 55 seconds are considered failures and excluded from charts.\n\nAll requests use latest blocks except \"archive\" methods (\u231b), which query historical blocks (1-2 days ago).\n\n\u2139\ufe0f If not specified, the first paid RPC provider plan (named Growth as a rule) is used for monitoring.\n\n&nbsp;\n\n#### How we rank providers\n\nWe evaluate RPC providers based on their **speed** (response time) and **reliability** (success rate) across three regions.\n\n* The **lower** the score, the **better** the provider\n* Even small success rate drops (99% vs 97%) significantly impact the final score\n* Performance is measured equally across all regions\n\n```plaintext\nScore = 1 / ((1/ResponseTime) \u00d7 (SuccessRate\u00b3))\n```\n\nEach method's p95 is combined as an **arithmetic mean**. `eth_subscribe` is excluded from this average \u2014 its latency reflects chain block cadence, not provider speed \u2014 but still counts toward the success-rate factor. Methods are weighted equally in the latency aggregation; the success-rate factor uses sample counts. The score is computed per region (response time / SuccessRate\u00b3) and averaged across regions as an **arithmetic mean**, so one slow region cannot be hidden by fast ones.",
+        "content": "#### About this dashboard\n\nReal-time and historical performance of BNB Smart Chain RPC endpoints from major providers.\n\n* Use the region buttons to see results from one location\n* Change the time range to look further back\n* Hover over the info icons to see how each metric is measured\n\n#### Data collection\n\nOur Python service on [Vercel serverless functions](https://github.com/chainstacklabs/compare-dashboard-functions) sends requests every 3 minutes from three regions: US West, EU, and Singapore.\n\nRequests that take longer than 55 seconds count as failures. They lower the success rate and are left out of the response-time charts.\n\nMost requests use a recent block. `eth_getBalance` (\u231b) and `eth_getLogs` query older blocks, 7,200\u201310,000 blocks behind the latest.\n\n\u2139\ufe0f Each provider is monitored on its first paid plan, usually called Growth.\n\n#### How we rank providers\n\nThe score combines **speed** (p95 response time) and **reliability** (success rate) across three regions. The **lower** the score, the **better**.\n\n```plaintext\nScore = ResponseTime / SuccessRate\u00b3\n```\n\n* **ResponseTime** is the average of each method's p95, every method weighted equally. `eth_subscribe` is left out: its timing follows BNB Smart Chain's block cadence, not provider speed.\n* **SuccessRate** is the share of all requests that succeeded, `eth_subscribe` included.\n* The success rate is cubed: a drop from 99% to 97% raises the score by about 6%.\n* The score is computed for each region, then averaged with every region weighted equally, so one slow region can't be hidden by fast ones.",
         "mode": "markdown"
       },
       "pluginVersion": "13.0.0-23605486576",
@@ -91,7 +91,7 @@
       "type": "text"
     },
     {
-      "description": "We evaluate RPC providers based on their speed (response time) and reliability (success rate) across three regions.\n\nScore = 1 / ((1/ResponseTime) \u00d7 (SuccessRate\u00b3))\n\nRegional scores are combined as an arithmetic mean.",
+      "description": "Combines speed (p95 response time) and reliability (success rate). Lower is better.\n\nScore = ResponseTime / SuccessRate\u00b3\n\nComputed for each region, then averaged with every region weighted equally.",
       "gridPos": {
         "h": 1,
         "w": 14,
@@ -235,7 +235,7 @@
       },
       "pluginVersion": "13.0.0-23605486576",
       "targets": [],
-      "title": "What is the p95 response time and overall success rate?",
+      "title": "p95 response time and success rate",
       "transparent": true,
       "type": "text"
     },
@@ -244,7 +244,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "p95 response time across all metrics per provider, segmented by request origin region.",
+      "description": "p95 response time per provider in each region, across all methods except eth_subscribe.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -265,7 +265,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -279,7 +280,8 @@
                 "value": 0
               }
             ]
-          }
+          },
+          "unit": "s"
         },
         "overrides": [
           {
@@ -426,7 +428,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+      "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -445,19 +447,7 @@
             "wrapHeaderText": false
           },
           "decimals": 2,
-          "mappings": [
-            {
-              "options": {
-                "from": 0.99995,
-                "result": {
-                  "index": 0,
-                  "text": "100.0%"
-                },
-                "to": 1
-              },
-              "type": "range"
-            }
-          ],
+          "mappings": [],
           "max": 1,
           "min": 0,
           "thresholds": {
@@ -498,7 +488,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 150
               }
             ]
           },
@@ -532,7 +522,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 80
+                "value": 70
               }
             ]
           },
@@ -551,7 +541,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 100
               }
             ]
           }
@@ -628,7 +618,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "p95 response time per API method for each provider, aggregated across all regions. Block timestamp delay in eth_subscribe(\"newHeads\")  represents the difference between block timestamp and its reception time.",
+      "description": "p95 response time per method for each provider, across all regions. For eth_subscribe (newHeads), the value is the delay between a block's timestamp and its arrival from the provider.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -650,14 +640,13 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
             }
           },
-          "decimals": 0,
-          "max": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -826,6 +815,17 @@
             "byField": "api_method",
             "mode": "outer"
           }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "api_method"
+              }
+            ]
+          }
         }
       ],
       "type": "barchart"
@@ -835,7 +835,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 24
+        "y": 25
       },
       "id": 70,
       "options": {
@@ -849,7 +849,7 @@
       },
       "pluginVersion": "13.0.0-23605486576",
       "targets": [],
-      "title": "What is the p95 response time in each region?",
+      "title": "p95 response time per region",
       "transparent": true,
       "type": "text"
     },
@@ -858,7 +858,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "p95 response time per provider-region pair, showing response times between each collection location and provider endpoint.",
+      "description": "p95 response time for each provider, measured from each region.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -879,7 +879,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -893,14 +894,15 @@
                 "value": 0
               }
             ]
-          }
+          },
+          "unit": "s"
         }
       },
       "gridPos": {
         "h": 8,
         "w": 7,
         "x": 0,
-        "y": 25
+        "y": 26
       },
       "id": 84,
       "options": {
@@ -1021,7 +1023,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "p95 response time per provider-region pair, showing response times between each collection location and provider endpoint.",
+      "description": "p95 response time for each provider, measured from each region.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1042,7 +1044,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1067,14 +1070,15 @@
                 "value": 0
               }
             ]
-          }
+          },
+          "unit": "s"
         }
       },
       "gridPos": {
         "h": 8,
         "w": 7,
         "x": 7,
-        "y": 25
+        "y": 26
       },
       "id": 85,
       "options": {
@@ -1195,7 +1199,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "p95 response time per provider-region pair, showing response times between each collection location and provider endpoint.",
+      "description": "p95 response time for each provider, measured from each region.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1216,13 +1220,13 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "linear"
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
             }
           },
-          "max": 1,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -1231,14 +1235,15 @@
                 "value": 0
               }
             ]
-          }
+          },
+          "unit": "s"
         }
       },
       "gridPos": {
         "h": 8,
         "w": 10,
         "x": 14,
-        "y": 25
+        "y": 26
       },
       "id": 67,
       "options": {
@@ -1360,7 +1365,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 33
+        "y": 34
       },
       "id": 200,
       "panels": [
@@ -1369,7 +1374,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Each row is a provider, aggregated across regions by worst region at each moment (most behind = shown). Lag is relative to the best provider in the same region. Color shows severity: green = at tip (\u22642 blocks), yellow = slightly behind (3-10), orange = behind (10-20), red = significantly behind (>20), grey = no data.",
+          "description": "How many blocks each provider is behind the best provider in the same region. When regions differ, the worst one is shown. Green: at tip (0\u20132 blocks). Yellow: 3\u20139 behind. Orange: 10\u201319. Red: 20 or more. Grey: no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1454,7 +1459,7 @@
             "h": 8,
             "w": 18,
             "x": 0,
-            "y": 36
+            "y": 35
           },
           "id": 201,
           "options": {
@@ -1499,7 +1504,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Block lag tracking summary, aggregated across regions (weighted). % at Tip = share of region\u00d7minute samples where provider's lag \u2264 2 blocks vs best-in-region tip. SR = overall RPC success rate across all regional samples.",
+          "description": "% at tip: share of minutes the provider was within 2 blocks of the best provider in its region, averaged across regions. SR: success rate of all requests from all regions.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -1554,14 +1559,14 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 108
+                    "value": 155
                   }
                 ]
               },
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "% at Tip"
+                  "options": "% at tip"
                 },
                 "properties": [
                   {
@@ -1604,7 +1609,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 85
+                    "value": 112
                   }
                 ]
               },
@@ -1624,7 +1629,7 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 68
+                    "value": 75
                   }
                 ]
               }
@@ -1634,7 +1639,7 @@
             "h": 8,
             "w": 6,
             "x": 18,
-            "y": 36
+            "y": 35
           },
           "id": 202,
           "options": {
@@ -1643,7 +1648,7 @@
             "sortBy": [
               {
                 "desc": true,
-                "displayName": "% at Tip"
+                "displayName": "% at tip"
               }
             ]
           },
@@ -1692,7 +1697,7 @@
                   "provider": 0
                 },
                 "renameByName": {
-                  "Value #A": "% at Tip",
+                  "Value #A": "% at tip",
                   "Value #B": "SR",
                   "provider": "Provider"
                 }
@@ -1705,7 +1710,7 @@
                 "sort": [
                   {
                     "desc": true,
-                    "field": "% at Tip"
+                    "field": "% at tip"
                   }
                 ]
               }
@@ -1727,7 +1732,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 34
+        "y": 35
       },
       "id": 300,
       "panels": [
@@ -1736,7 +1741,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Per provider, did this provider's eth_getBalance at VERIFY_BLOCK match the proof-anchored truth (balance_verified) at the same block. Green - matched. Red - mismatched. Grey - no sample.",
+          "description": "Whether each provider's eth_getBalance answer matched the verified balance for the same block. Green: matched. Red: mismatched. Grey: no sample.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1873,7 +1878,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Per provider, the percentage of samples whose hashed balance at VERIFY_BLOCK matched the proof-anchored truth (balance_verified) over the chosen time range. 100% means always verified. Sorted highest first.",
+          "description": "Share of samples in the selected time range where the provider's balance matched the verified balance. 100% means it always matched.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1907,7 +1912,7 @@
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 130
+                    "value": 170
                   },
                   {
                     "id": "mappings",
@@ -2047,7 +2052,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "State-root verifier health. Each round queries all configured providers for the block's stateRoot \u2014 requires unanimous agreement \u2014 then runs eth_getProof via Chainstack and locally MPT-verifies it to derive the canonical eth_getBalance at PROBE_ADDRESS (= balance_verified). Codes: 0 OK \u00b7 1 stateRoot disagreement \u00b7 2 proof math invalid \u00b7 3 anchor unavailable \u00b7 4 proof unavailable. Non-zero \u2192 no balance_verified this round.",
+          "description": "How the verified balance is produced. Each round, every provider must report the same state root for a block a few dozen blocks back. The service then gets a Merkle proof of the balance from Chainstack (eth_getProof) and checks it against that state root. Any status other than OK means no verified balance for that round.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2066,6 +2071,7 @@
                 "spanNulls": false
               },
               "decimals": 0,
+              "displayName": "Verifier",
               "mappings": [
                 {
                   "options": {
@@ -2077,22 +2083,22 @@
                     "1": {
                       "color": "red",
                       "index": 1,
-                      "text": "stateRoot disagreement"
+                      "text": "State roots disagree"
                     },
                     "2": {
                       "color": "red",
                       "index": 2,
-                      "text": "proof math invalid"
+                      "text": "Invalid proof"
                     },
                     "3": {
                       "color": "yellow",
                       "index": 3,
-                      "text": "anchor unavailable"
+                      "text": "State root unavailable"
                     },
                     "4": {
                       "color": "yellow",
                       "index": 4,
-                      "text": "proof unavailable"
+                      "text": "Proof unavailable"
                     }
                   },
                   "type": "value"
@@ -2175,7 +2181,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 36
       },
       "id": 99,
       "panels": [
@@ -2184,7 +2190,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_call requests.",
+          "description": "Response time of each eth_call request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2242,10 +2248,10 @@
             }
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 18,
             "x": 0,
-            "y": 34
+            "y": 37
           },
           "id": 3,
           "options": {
@@ -2335,7 +2341,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -2415,7 +2421,7 @@
                           },
                           "us-west": {
                             "index": 2,
-                            "text": "US"
+                            "text": "US West"
                           }
                         },
                         "type": "value"
@@ -2451,10 +2457,10 @@
             ]
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 6,
             "x": 18,
-            "y": 34
+            "y": 37
           },
           "id": 83,
           "options": {
@@ -2517,7 +2523,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_getBalance requests.",
+          "description": "Response time of each eth_getBalance request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2575,10 +2581,10 @@
             }
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 18,
             "x": 0,
-            "y": 46
+            "y": 50
           },
           "id": 71,
           "options": {
@@ -2668,7 +2674,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -2748,7 +2754,7 @@
                           },
                           "us-west": {
                             "index": 2,
-                            "text": "US"
+                            "text": "US West"
                           }
                         },
                         "type": "value"
@@ -2784,10 +2790,10 @@
             ]
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 6,
             "x": 18,
-            "y": 46
+            "y": 50
           },
           "id": 72,
           "options": {
@@ -2850,7 +2856,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_getLogs requests.",
+          "description": "Response time of each eth_getLogs request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2908,10 +2914,10 @@
             }
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 18,
             "x": 0,
-            "y": 58
+            "y": 63
           },
           "id": 97,
           "options": {
@@ -3001,7 +3007,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3081,7 +3087,7 @@
                           },
                           "us-west": {
                             "index": 2,
-                            "text": "US"
+                            "text": "US West"
                           }
                         },
                         "type": "value"
@@ -3117,10 +3123,10 @@
             ]
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 6,
             "x": 18,
-            "y": 58
+            "y": 63
           },
           "id": 98,
           "options": {
@@ -3183,7 +3189,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_getTransactionReceipt requests.",
+          "description": "Response time of each eth_getTransactionReceipt request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3241,10 +3247,10 @@
             }
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 18,
             "x": 0,
-            "y": 70
+            "y": 76
           },
           "id": 73,
           "options": {
@@ -3334,7 +3340,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3414,7 +3420,7 @@
                           },
                           "us-west": {
                             "index": 2,
-                            "text": "US"
+                            "text": "US West"
                           }
                         },
                         "type": "value"
@@ -3450,10 +3456,10 @@
             ]
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 6,
             "x": 18,
-            "y": 70
+            "y": 76
           },
           "id": 74,
           "options": {
@@ -3516,7 +3522,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in debug_traceTransaction requests.",
+          "description": "Response time of each debug_traceTransaction request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3574,10 +3580,10 @@
             }
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 18,
             "x": 0,
-            "y": 82
+            "y": 89
           },
           "id": 75,
           "options": {
@@ -3667,7 +3673,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3747,7 +3753,7 @@
                           },
                           "us-west": {
                             "index": 2,
-                            "text": "US"
+                            "text": "US West"
                           }
                         },
                         "type": "value"
@@ -3783,10 +3789,10 @@
             ]
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 6,
             "x": 18,
-            "y": 82
+            "y": 89
           },
           "id": 76,
           "options": {
@@ -3849,7 +3855,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_blockNumber requests.",
+          "description": "Response time of each eth_blockNumber request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3907,10 +3913,10 @@
             }
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 18,
             "x": 0,
-            "y": 94
+            "y": 102
           },
           "id": 77,
           "options": {
@@ -4002,7 +4008,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -4082,7 +4088,7 @@
                           },
                           "us-west": {
                             "index": 2,
-                            "text": "US"
+                            "text": "US West"
                           }
                         },
                         "type": "value"
@@ -4118,10 +4124,10 @@
             ]
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 6,
             "x": 18,
-            "y": 94
+            "y": 102
           },
           "id": 78,
           "options": {
@@ -4184,7 +4190,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in debug_traceBlockByNumber requests.",
+          "description": "Response time of each debug_traceBlockByNumber request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4242,10 +4248,10 @@
             }
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 18,
             "x": 0,
-            "y": 106
+            "y": 115
           },
           "id": 79,
           "options": {
@@ -4332,7 +4338,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -4412,7 +4418,7 @@
                           },
                           "us-west": {
                             "index": 2,
-                            "text": "US"
+                            "text": "US West"
                           }
                         },
                         "type": "value"
@@ -4448,10 +4454,10 @@
             ]
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 6,
             "x": 18,
-            "y": 106
+            "y": 115
           },
           "id": 80,
           "options": {
@@ -4514,7 +4520,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_subscribe(\"newHeads\") - block timestamp delay represents the difference between block timestamp and its reception time.",
+          "description": "Delay between each block's timestamp and its arrival from the provider over eth_subscribe (newHeads), per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4572,10 +4578,10 @@
             }
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 18,
             "x": 0,
-            "y": 118
+            "y": 128
           },
           "id": 81,
           "options": {
@@ -4666,7 +4672,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Success rate of requests where response has 200 status code and contains no error field in JSON RPC response.",
+          "description": "Share of requests that returned HTTP 200 with no error in the JSON-RPC response. Requests slower than 55 seconds count as failures.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -4746,7 +4752,7 @@
                           },
                           "us-west": {
                             "index": 2,
-                            "text": "US"
+                            "text": "US West"
                           }
                         },
                         "type": "value"
@@ -4782,10 +4788,10 @@
             ]
           },
           "gridPos": {
-            "h": 12,
+            "h": 13,
             "w": 6,
             "x": 18,
-            "y": 118
+            "y": 128
           },
           "id": 82,
           "options": {
@@ -4892,6 +4898,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: BNB Smart Chain",
   "uid": "bnbsc-global-1",
-  "version": 66,
+  "version": 68,
   "weekStart": "monday"
 }

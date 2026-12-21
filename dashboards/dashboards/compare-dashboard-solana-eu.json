@@ -3102,7 +3102,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Number of slots between transaction submission and confirmation, both using confirmed commitment level. Lower values indicate faster transaction landing on chain.\n\nTransactions are sent every 15 minutes. Compute unit price (priority fee) fixed at 200,000 microlamports per compute unit.\n\nChainstack-Default means a default Solana RPC endpoint (not bloXroute) under Growth plan.\n\nChainstack-Warp means a Solana Trader Node (bloXroute) under Growth plan.\n\nHelius-Default means a default Solana RPC endpoint (staked) under Developer plan.",
+          "description": "Slots between sending a transaction and seeing it confirmed, both at the confirmed commitment level. Lower is faster.\n\nA transaction is sent every 15 minutes from EU, with the priority fee fixed at 200,000 microlamports per compute unit.\n\nChainstack-Default: a standard Chainstack Solana endpoint, without bloXroute, on the Growth plan.\n\nChainstack-Warp: a Chainstack Solana Trader Node (bloXroute) on the Growth plan.\n\nHelius-Default: a standard Helius Solana endpoint (staked) on the Developer plan.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3267,7 +3267,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "The success rate of transaction landing, calculated by dividing successful confirmations by total attempts over the selected time range. Data grouped by provider and displayed as a percentage.\n\nFailed attempts where the fee wallet had \u2264 0.0002 SOL at probe time are excluded from the denominator, so wallet drain doesn't penalize providers.\n\nChainstack-Default means a default Solana RPC endpoint (not bloXroute) under Growth plan.\n\nChainstack-Warp means a Solana Trader Node (bloXroute) under Growth plan.\n\nHelius-Default means a default Solana RPC endpoint (staked) under Developer plan.",
+          "description": "Share of sent transactions that were confirmed in the selected time range.\n\nFailed attempts made while the fee wallet held 0.0002 SOL or less are left out, so an empty wallet doesn't count against providers.\n\nChainstack-Default: a standard Chainstack Solana endpoint, without bloXroute, on the Growth plan.\n\nChainstack-Warp: a Chainstack Solana Trader Node (bloXroute) on the Growth plan.\n\nHelius-Default: a standard Helius Solana endpoint (staked) on the Developer plan.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -3657,7 +3657,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Transactions are sent through a Solana Trader Node (bloXroute) under Growth plan",
+          "description": "Sent through a Chainstack Solana Trader Node (bloXroute) on the Growth plan.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3868,7 +3868,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Transactions are sent through a default Solana RPC endpoint (staked) under Developer plan",
+          "description": "Sent through a standard Helius Solana endpoint (staked) on the Developer plan.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4289,7 +4289,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Transactions are sent through a default Solana RPC endpoint (not bloXroute) under Growth plan",
+          "description": "Sent through a standard Chainstack Solana endpoint, without bloXroute, on the Growth plan.",
           "fieldConfig": {
             "defaults": {
               "color": {

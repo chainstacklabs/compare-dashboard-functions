@@ -1,7 +1,4 @@
-"""Verifier package: multi-provider stateRoot quorum + MPT proof verification.
-
-See ``spec-verified-correctness-v2.md`` (local design doc) for the full design.
-"""
+"""Verifier package: multi-provider stateRoot quorum + MPT proof verification."""
 
 from common.verify.anchor import (
     AnchorDisagreementError,

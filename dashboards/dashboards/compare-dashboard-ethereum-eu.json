@@ -1509,7 +1509,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "How the verified balance is produced. Each round, every provider must report the same state root for a block a few hundred blocks back. The service then gets a Merkle proof of the balance from Chainstack (eth_getProof) and checks it against that state root. Any status other than OK means no verified balance for that round.",
+          "description": "How the verified balance is produced. Each round, every provider must report the same state root for a block about 100 blocks back. The service then gets a Merkle proof of the balance from Chainstack (eth_getProof) and checks it against that state root. Any status other than OK means no verified balance for that round.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7438,6 +7438,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Ethereum (EU)",
   "uid": "fe3mtxna6483ke-eu",
-  "version": 102,
+  "version": 103,
   "weekStart": "monday"
 }

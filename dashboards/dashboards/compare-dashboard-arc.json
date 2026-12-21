@@ -1726,7 +1726,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Per provider, did this provider's eth_getBalance for the probe account at the probe block match the majority answer in every region it participated in at this moment. Green - matched the majority everywhere. Red - was an outlier in at least one region. Grey - no data captured.",
+          "description": "Whether each provider's eth_getBalance answer for a fixed account at an older block matched the most common answer among providers in the same region. Green: matched in every region. Red: differed in at least one region. Grey: no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1848,7 +1848,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "For each provider in each region, the percentage of samples (eth_getBalance for the probe account at the probe block) that matched the majority answer for the same block, over the chosen time range. 100% means always agreed with the majority. Sorted highest first.",
+          "description": "Share of samples in the selected time range where the provider's answer matched the most common answer in its region. 100% means it always matched.",
           "fieldConfig": {
             "defaults": {
               "color": {

@@ -1215,7 +1215,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Per provider in this region (US West), did this provider's eth_getBalance for the WHYPE token contract at the probe block match the majority answer for the same block at this moment. Green - matched the majority. Red - was an outlier. Grey - no data captured.",
+          "description": "Whether each provider's eth_getBalance answer for the Wrapped HYPE contract at an older block matched the most common answer among providers in US West. Green: matched. Red: differed. Grey: no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1337,7 +1337,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "For each provider in this region (US West), the percentage of samples (eth_getBalance for the WHYPE token contract at the probe block) that matched the majority answer for the same block, over the chosen time range. 100% means always agreed with the majority. Sorted highest first.",
+          "description": "Share of samples in the selected time range where the provider's answer matched the most common answer in US West. 100% means it always matched.",
           "fieldConfig": {
             "defaults": {
               "color": {

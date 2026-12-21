@@ -1098,7 +1098,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Per provider in this region (EU), did this provider's getAccountInfo for the USDC mint, pinned to the probe slot via minContextSlot match the majority answer for the same block at this moment. Green - matched the majority. Red - was an outlier. Grey - no data captured.",
+          "description": "Whether each provider's getAccountInfo answer for the USDC mint matched the most common answer among providers in EU. Green: matched. Red: differed. Grey: no data.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1220,7 +1220,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "For each provider in this region (EU), the percentage of samples (getAccountInfo for the USDC mint, pinned to the probe slot via minContextSlot) that matched the majority answer for the same block, over the chosen time range. 100% means always agreed with the majority. Sorted highest first.",
+          "description": "Share of samples in the selected time range where the provider's answer matched the most common answer in EU. 100% means it always matched.",
           "fieldConfig": {
             "defaults": {
               "color": {

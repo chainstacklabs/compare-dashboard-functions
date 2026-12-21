@@ -3901,7 +3901,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4047,7 +4047,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4191,7 +4191,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4335,7 +4335,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4479,7 +4479,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4623,7 +4623,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4767,7 +4767,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "eth_subscribe(\"newHeads\"). <0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy block arrival delay (eth_subscribe newHeads). Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4912,7 +4912,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Alchemy response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5070,7 +5070,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5216,7 +5216,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5360,7 +5360,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5504,7 +5504,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5648,7 +5648,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5792,7 +5792,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5936,7 +5936,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "eth_subscribe(\"newHeads\"). <0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC block arrival delay (eth_subscribe newHeads). Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6081,7 +6081,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus dRPC response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6239,7 +6239,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6383,7 +6383,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6527,7 +6527,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6671,7 +6671,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6815,7 +6815,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6959,7 +6959,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7103,7 +7103,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "eth_subscribe(\"newHeads\"). <0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode block arrival delay (eth_subscribe newHeads). Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7247,7 +7247,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "<0 means Chainstack node is faster.",
+          "description": "Chainstack minus Quicknode response time for each request round. Below zero: Chainstack was faster.",
           "fieldConfig": {
             "defaults": {
               "color": {

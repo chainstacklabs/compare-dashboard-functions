@@ -265,8 +265,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -628,6 +628,7 @@
             "axisBorderShow": false,
             "axisCenteredZero": false,
             "axisColorMode": "text",
+            "axisGridShow": true,
             "axisLabel": "",
             "axisPlacement": "left",
             "fillOpacity": 80,
@@ -639,13 +640,12 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
-            },
-            "axisGridShow": true
+            }
           },
           "thresholds": {
             "mode": "absolute",
@@ -858,8 +858,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1023,8 +1023,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1199,8 +1199,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -2050,6 +2050,7 @@
                 "spanNulls": false
               },
               "decimals": 0,
+              "displayName": "Verifier",
               "mappings": [
                 {
                   "options": {
@@ -2101,8 +2102,7 @@
                     "value": null
                   }
                 ]
-              },
-              "displayName": "Verifier"
+              }
             },
             "overrides": []
           },
@@ -4888,6 +4888,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Ethereum",
   "uid": "fe3mtxna6483ke-global",
-  "version": 134,
+  "version": 136,
   "weekStart": "monday"
 }

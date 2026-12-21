@@ -265,8 +265,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -640,8 +640,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -879,8 +879,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1044,8 +1044,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1220,8 +1220,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -4753,6 +4753,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Arc",
   "uid": "arc-global-1",
-  "version": 5,
+  "version": 8,
   "weekStart": "monday"
 }

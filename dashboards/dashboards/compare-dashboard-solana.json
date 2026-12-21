@@ -265,8 +265,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -644,6 +644,7 @@
             "axisBorderShow": false,
             "axisCenteredZero": false,
             "axisColorMode": "text",
+            "axisGridShow": true,
             "axisLabel": "",
             "axisPlacement": "left",
             "fillOpacity": 80,
@@ -655,13 +656,12 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
-            },
-            "axisGridShow": true
+            }
           },
           "thresholds": {
             "mode": "absolute",
@@ -890,8 +890,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1105,8 +1105,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1320,8 +1320,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -5970,6 +5970,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Solana",
   "uid": "fe3mtxna6483ke-solana-global",
-  "version": 140,
+  "version": 143,
   "weekStart": "monday"
 }

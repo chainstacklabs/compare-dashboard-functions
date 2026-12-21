@@ -390,8 +390,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -699,13 +699,13 @@
             },
             "includeByName": {},
             "indexByName": {
-              "provider": 0,
               "Value #getBalance": 1,
               "Value #getBlock": 2,
               "Value #getLatestBlockhash": 3,
               "Value #getProgramAccounts": 4,
               "Value #getTransaction": 5,
-              "Value #simulateTransaction": 6
+              "Value #simulateTransaction": 6,
+              "provider": 0
             },
             "renameByName": {
               "Value #eth_gasPrice": "",
@@ -4748,6 +4748,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -4774,9 +4776,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -4897,6 +4897,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -4923,9 +4925,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -5046,6 +5046,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5072,9 +5074,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -5195,6 +5195,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5221,9 +5223,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -5344,6 +5344,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5370,9 +5372,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -5493,6 +5493,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5519,9 +5521,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -5656,6 +5656,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5682,9 +5684,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -5805,6 +5805,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5831,9 +5833,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -5954,6 +5954,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -5980,9 +5982,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -6103,6 +6103,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6129,9 +6131,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -6252,6 +6252,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6278,9 +6280,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -6401,6 +6401,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6427,9 +6429,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -6564,6 +6564,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6590,9 +6592,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -6713,6 +6713,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6739,9 +6741,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -6862,6 +6862,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -6888,9 +6890,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -7011,6 +7011,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7037,9 +7039,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -7160,6 +7160,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7186,9 +7188,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -7309,6 +7309,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7335,9 +7337,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -7472,6 +7472,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7498,9 +7500,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -7621,6 +7621,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7647,9 +7649,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -7770,6 +7770,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7796,9 +7798,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -7919,6 +7919,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -7945,9 +7947,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -8068,6 +8068,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -8094,9 +8096,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -8217,6 +8217,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -8243,9 +8245,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -8383,6 +8383,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Solana (EU)",
   "uid": "be82wni0bhukgd",
-  "version": 121,
+  "version": 122,
   "weekStart": "monday"
 }

@@ -254,6 +254,7 @@
             "fixedColor": "#61bbfb",
             "mode": "continuous-YlBl"
           },
+          "decimals": 2,
           "mappings": [],
           "max": 1,
           "min": 0,
@@ -266,8 +267,7 @@
               }
             ]
           },
-          "unit": "percentunit",
-          "decimals": 2
+          "unit": "percentunit"
         },
         "overrides": [
           {
@@ -390,8 +390,8 @@
             },
             "lineWidth": 0,
             "scaleDistribution": {
-              "type": "log",
-              "log": 2
+              "log": 2,
+              "type": "log"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -739,14 +739,14 @@
             },
             "includeByName": {},
             "indexByName": {
-              "provider": 0,
               "Value #clearinghouseState": 1,
               "Value #eth_blockNumber": 2,
               "Value #eth_call": 3,
               "Value #eth_getBalance": 4,
               "Value #eth_getLogs": 5,
               "Value #eth_getTransactionReceipt": 6,
-              "Value #openOrders": 7
+              "Value #openOrders": 7,
+              "provider": 0
             },
             "renameByName": {
               "Value #clearinghouseState": "clearinghouseState",
@@ -3448,6 +3448,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -3474,9 +3476,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -3607,6 +3607,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -3633,9 +3635,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "mappings": [],
               "thresholds": {
@@ -3765,6 +3765,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -3791,9 +3793,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -3924,6 +3924,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -3950,9 +3952,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -4083,6 +4083,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -4109,9 +4111,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "mappings": [],
               "thresholds": {
@@ -4255,6 +4255,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -4280,9 +4282,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "mappings": [],
               "thresholds": {
@@ -4412,6 +4412,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -4437,9 +4439,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -4570,6 +4570,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -4595,9 +4597,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -4728,6 +4728,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -4753,9 +4755,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "fieldMinMax": false,
               "mappings": [],
@@ -4886,6 +4886,8 @@
                 "axisColorMode": "text",
                 "axisLabel": "",
                 "axisPlacement": "auto",
+                "axisSoftMax": 0.5,
+                "axisSoftMin": -0.5,
                 "barAlignment": 0,
                 "barWidthFactor": 0.6,
                 "drawStyle": "line",
@@ -4911,9 +4913,7 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                },
-                "axisSoftMin": -0.5,
-                "axisSoftMax": 0.5
+                }
               },
               "mappings": [],
               "thresholds": {
@@ -5062,6 +5062,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Hyperliquid (US West)",
   "uid": "Hyperliquid-us-west-1",
-  "version": 68,
+  "version": 69,
   "weekStart": "monday"
 }

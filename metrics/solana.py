@@ -120,25 +120,28 @@ class HTTPGetBlockLatencyMetric(HttpCallLatencyMetricBase):
         ]
 
 
-# USDC mint: an SPL token mint with a moving but deterministic ``supply``
-# field embedded in the account ``data`` (changes with mints/burns). Pinning
-# ``getAccountInfo`` to a finalized slot via ``minContextSlot`` makes every
-# healthy provider return identical bytes, so the canonical hash diverges
-# only when a provider serves stale or non-canonical state.
+# USDC mint: an SPL token mint whose ``supply`` field in the account ``data``
+# changes with mints and burns. Solana RPC serves account state only at the
+# provider's current slot, so in one round every provider answers with its
+# latest finalized state, read at about the same moment. The hash differs when
+# a provider serves stale or non-canonical state, or, rarely, when the supply
+# changes between two providers' reads. ``minContextSlot`` is only a floor: a
+# provider that has not reached that slot returns an error instead.
 _AGREEMENT_PROBE_ACCOUNT: str = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 
 
 class HTTPAccountAgreementMetric(HttpCallLatencyMetricBase):
     """Cross-provider Data agreement for Solana account state.
 
-    Pins ``getAccountInfo`` to the same historical slot across providers via
-    ``minContextSlot`` so each provider returns identical bytes. The slot is
-    taken verbatim from ``state_data["old_block"]`` (already populated by the
-    state-update cron, same field the v1 balance probes use). The captured
+    Reads ``getAccountInfo`` for the USDC mint at finalized commitment. Solana
+    RPC has no historical account reads, so each provider answers from its
+    current finalized slot; ``minContextSlot`` (``state_data["old_block"]``,
+    the same field the v1 balance probes use) is only a floor. The captured
     fields (owner, lamports, executable, rentEpoch, base64 data) are
     canonicalised and hashed to a 52-bit float, then emitted as
-    ``metric_type=account_observed`` with ``block_number=<slot_hex>`` so the
-    follow-up Grafana panel can join on the slot.
+    ``metric_type=account_observed`` with ``block_number`` set to the round's
+    old slot, which groups one round's answers so the Grafana panel compares
+    providers within a round.
     """
 
     @property
@@ -148,12 +151,12 @@ class HTTPAccountAgreementMetric(HttpCallLatencyMetricBase):
 
     @staticmethod
     def validate_state(state_data: dict[str, Any]) -> bool:
-        """Require the historical-slot anchor in state data."""
+        """Require the round's old slot in state data."""
         return bool(state_data and state_data.get("old_block"))
 
     @staticmethod
     def get_params_from_state(state_data: dict[str, Any]) -> list[Any]:
-        """Build getAccountInfo params pinned to the historical slot."""
+        """Build getAccountInfo params with the old slot as minContextSlot."""
         anchor_slot = int(state_data["old_block"])
         return [
             _AGREEMENT_PROBE_ACCOUNT,

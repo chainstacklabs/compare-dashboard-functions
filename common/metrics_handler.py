@@ -128,12 +128,12 @@ class MetricsHandler:
         """Emit hashed observed account states (Solana Data agreement).
 
         Structurally identical to ``_emit_observed_balances`` but for non-EVM
-        chains: Solana's ``getAccountInfo`` at a pinned finalised slot. The
+        chains: Solana's ``getAccountInfo`` at the latest finalized slot. The
         captured hash already lives on the instance as
         ``_captured_account_hash`` (pre-hashed to a 52-bit float by
         ``common.balance_hash.hash_bytes_to_float``). The per-value
-        ``block_number`` label carries the anchor hex (the pinned slot) so the
-        follow-up Grafana panel joins on the same string across providers.
+        ``block_number`` label carries the round's old slot, which groups one
+        round's answers so the Grafana panel compares providers within it.
 
         Returns:
             None

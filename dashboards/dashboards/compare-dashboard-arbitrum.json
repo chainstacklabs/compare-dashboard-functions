@@ -246,7 +246,7 @@
       },
       "pluginVersion": "13.0.0-23605486576",
       "targets": [],
-      "title": "What is the p95 response time and overall success rate?",
+      "title": "p95 response time and success rate",
       "transparent": true,
       "type": "text"
     },
@@ -849,7 +849,7 @@
       },
       "pluginVersion": "13.0.0-23605486576",
       "targets": [],
-      "title": "What is the p95 response time in each region?",
+      "title": "p95 response time per region",
       "transparent": true,
       "type": "text"
     },

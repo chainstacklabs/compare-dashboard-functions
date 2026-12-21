@@ -133,7 +133,7 @@
       },
       "pluginVersion": "13.0.0-23173728269",
       "targets": [],
-      "title": "What is the overall success rate of all requests sent from the region?",
+      "title": "Success rate",
       "transparent": true,
       "type": "text"
     },
@@ -375,7 +375,7 @@
       },
       "pluginVersion": "13.0.0-23173728269",
       "targets": [],
-      "title": "What is the p95 response time?",
+      "title": "p95 response time",
       "transparent": true,
       "type": "text"
     },

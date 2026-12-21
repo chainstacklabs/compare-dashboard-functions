@@ -1,6 +1,5 @@
 """Base class for Hyperliquid /info endpoint metrics."""
 
-from abc import abstractmethod
 from typing import Any
 
 import aiohttp
@@ -16,12 +15,6 @@ class HyperliquidInfoMetricBase(HttpCallLatencyMetricBase):
     Handles request configuration, state validation, and response time
     measurement for Hyperliquid info API endpoints.
     """
-
-    @property
-    @abstractmethod
-    def method(self) -> str:
-        """Info API method to be implemented by subclasses."""
-        pass
 
     def __init__(
         self,
@@ -51,11 +44,6 @@ class HyperliquidInfoMetricBase(HttpCallLatencyMetricBase):
     def _build_base_request(self) -> dict[str, Any]:
         """Override to build Hyperliquid-specific request payload."""
         return {"type": self.method, "user": self.user_address}
-
-    @staticmethod
-    def validate_state(state_data: dict[str, Any]) -> bool:
-        """Validate state data. Override in subclasses if needed."""
-        return True
 
     @staticmethod
     def get_params_from_state(state_data: dict[str, Any]) -> dict[str, str]:

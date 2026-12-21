@@ -1579,6 +1579,14 @@
                   {
                     "color": "green",
                     "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 3
                   }
                 ]
               }
@@ -7450,6 +7458,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Arbitrum (US West)",
   "uid": "arbitrum-us-west-1",
-  "version": 66,
+  "version": 67,
   "weekStart": "monday"
 }

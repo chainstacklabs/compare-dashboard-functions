@@ -2151,6 +2151,14 @@
                   {
                     "color": "green",
                     "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 3
                   }
                 ]
               }
@@ -4928,6 +4936,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: BNB Smart Chain",
   "uid": "bnbsc-global-1",
-  "version": 69,
+  "version": 70,
   "weekStart": "monday"
 }

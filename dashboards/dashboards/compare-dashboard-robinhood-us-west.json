@@ -1573,6 +1573,14 @@
                   {
                     "color": "green",
                     "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 3
                   }
                 ]
               }
@@ -7401,6 +7409,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Robinhood (US West)",
   "uid": "robinhood-us-west-1",
-  "version": 11,
+  "version": 12,
   "weekStart": "monday"
 }

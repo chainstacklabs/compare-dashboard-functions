@@ -1574,6 +1574,14 @@
                   {
                     "color": "green",
                     "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 3
                   }
                 ]
               }
@@ -7402,6 +7410,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Robinhood (EU)",
   "uid": "robinhood-eu-1",
-  "version": 10,
+  "version": 11,
   "weekStart": "monday"
 }

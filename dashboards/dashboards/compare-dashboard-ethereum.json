@@ -2130,6 +2130,14 @@
                   {
                     "color": "green",
                     "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 3
                   }
                 ]
               }
@@ -4918,6 +4926,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Ethereum",
   "uid": "fe3mtxna6483ke-global",
-  "version": 138,
+  "version": 139,
   "weekStart": "monday"
 }

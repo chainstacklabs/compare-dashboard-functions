@@ -1573,6 +1573,14 @@
                   {
                     "color": "green",
                     "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 3
                   }
                 ]
               }
@@ -7405,6 +7413,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Robinhood (Singapore)",
   "uid": "robinhood-japan-1",
-  "version": 13,
+  "version": 14,
   "weekStart": "monday"
 }

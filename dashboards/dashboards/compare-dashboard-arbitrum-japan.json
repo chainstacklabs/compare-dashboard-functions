@@ -1581,6 +1581,14 @@
                   {
                     "color": "green",
                     "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 3
                   }
                 ]
               }
@@ -7452,6 +7460,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Arbitrum (Japan)",
   "uid": "arbitrum-sing-1",
-  "version": 67,
+  "version": 68,
   "weekStart": "monday"
 }

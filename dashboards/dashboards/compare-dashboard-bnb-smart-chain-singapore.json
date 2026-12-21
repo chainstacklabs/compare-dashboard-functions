@@ -1578,6 +1578,14 @@
                   {
                     "color": "green",
                     "value": null
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 3
                   }
                 ]
               }
@@ -7437,6 +7445,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: BNB Smart Chain (Singapore)",
   "uid": "bnbsc-sing-1",
-  "version": 50,
+  "version": 51,
   "weekStart": "monday"
 }

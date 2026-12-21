@@ -447,19 +447,7 @@
             "wrapHeaderText": false
           },
           "decimals": 2,
-          "mappings": [
-            {
-              "options": {
-                "from": 0.99995,
-                "result": {
-                  "index": 0,
-                  "text": "100.0%"
-                },
-                "to": 1
-              },
-              "type": "range"
-            }
-          ],
+          "mappings": [],
           "max": 1,
           "min": 0,
           "thresholds": {

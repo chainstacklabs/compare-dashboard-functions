@@ -1,6 +1,7 @@
 """Vercel cron entry point for Arbitrum metrics collection."""
 
 from common.factory import MetricSpec
+from common.head_snapshot import EVM_HEAD
 from common.metrics_handler import BaseVercelHandler, MetricsHandler
 from config.defaults import MetricsServiceConfig
 from metrics.arbitrum import (
@@ -33,4 +34,4 @@ METRICS: list[MetricSpec] = [
 class handler(BaseVercelHandler):
     """Vercel HTTP handler for Arbitrum metric collection."""
 
-    metrics_handler = MetricsHandler("Arbitrum", METRICS)
+    metrics_handler = MetricsHandler("Arbitrum", METRICS, head_query=EVM_HEAD)

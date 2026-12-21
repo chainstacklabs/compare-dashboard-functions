@@ -1,6 +1,7 @@
 """Vercel cron entry point for Arc metrics collection."""
 
 from common.factory import MetricSpec
+from common.head_snapshot import EVM_HEAD
 from common.metrics_handler import BaseVercelHandler, MetricsHandler
 from config.defaults import MetricsServiceConfig
 from metrics.arc import (
@@ -33,4 +34,4 @@ METRICS: list[MetricSpec] = [
 class handler(BaseVercelHandler):
     """Vercel HTTP handler for Arc metric collection."""
 
-    metrics_handler = MetricsHandler("Arc", METRICS)
+    metrics_handler = MetricsHandler("Arc", METRICS, head_query=EVM_HEAD)

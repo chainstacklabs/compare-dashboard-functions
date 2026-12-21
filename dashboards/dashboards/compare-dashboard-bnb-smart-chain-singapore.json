@@ -3949,12 +3949,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4095,11 +4095,11 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4240,12 +4240,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4386,12 +4386,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4532,11 +4532,11 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4677,12 +4677,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4824,11 +4824,11 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4969,12 +4969,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5131,12 +5131,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5277,11 +5277,11 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5422,12 +5422,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5568,12 +5568,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5714,11 +5714,11 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5859,12 +5859,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6006,11 +6006,11 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6151,12 +6151,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6311,11 +6311,11 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6456,12 +6456,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6602,12 +6602,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6748,12 +6748,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6894,11 +6894,11 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7039,12 +7039,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7185,11 +7185,11 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7330,12 +7330,12 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
               "fieldMinMax": false,
               "mappings": [],
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [

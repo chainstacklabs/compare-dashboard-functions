@@ -3971,10 +3971,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4116,10 +4116,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4261,10 +4261,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4406,10 +4406,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4551,10 +4551,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4696,10 +4696,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4842,10 +4842,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4987,10 +4987,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5148,10 +5148,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5293,10 +5293,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5438,10 +5438,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5583,10 +5583,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5728,10 +5728,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -5873,10 +5873,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6019,10 +6019,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6164,10 +6164,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6323,10 +6323,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6468,10 +6468,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6613,10 +6613,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6758,10 +6758,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -6903,10 +6903,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7048,10 +7048,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7193,10 +7193,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7338,10 +7338,10 @@
                 },
                 "thresholdsStyle": {
                   "mode": "area"
-                }
+                },
+                "axisSoftMin": -0.5,
+                "axisSoftMax": 0.5
               },
-              "max": 0.5,
-              "min": -0.5,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [

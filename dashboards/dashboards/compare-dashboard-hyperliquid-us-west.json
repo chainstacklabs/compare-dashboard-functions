@@ -1929,7 +1929,7 @@
               "refId": "C"
             }
           ],
-          "title": "eth_getBalance",
+          "title": "eth_getBalance \u231b",
           "type": "timeseries"
         },
         {

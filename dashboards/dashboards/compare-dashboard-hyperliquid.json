@@ -503,7 +503,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 150
               }
             ]
           },
@@ -537,7 +537,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 80
+                "value": 70
               }
             ]
           },
@@ -556,7 +556,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 120
+                "value": 100
               }
             ]
           }

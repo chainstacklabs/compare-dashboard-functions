@@ -15,6 +15,7 @@ reported as such, never as lag.
 """
 
 import asyncio
+import collections
 import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -68,8 +69,12 @@ SOLANA_HEAD = HeadQuery("getSlot", ({"commitment": "confirmed"},))
 
 async def _read_head(
     session: aiohttp.ClientSession, endpoint: str, query: HeadQuery, timeout: float
-) -> int | None:
-    """Return one provider's head, or None on any failure."""
+) -> tuple[int | None, str | None]:
+    """Return one provider's head, or None and the reason it failed.
+
+    The reason names the kind of failure only (HTTP status, JSON-RPC error,
+    exception class), never the endpoint, which carries the provider's key.
+    """
     try:
         async with session.post(
             endpoint,
@@ -78,13 +83,18 @@ async def _read_head(
             timeout=aiohttp.ClientTimeout(total=timeout),
         ) as response:
             if response.status != 200:
-                return None
+                return None, f"HTTP {response.status}"
             body = await response.json(content_type=None)
-    except Exception:
-        return None
-    if not isinstance(body, dict) or "error" in body:
-        return None
-    return query.parse(body.get("result"))
+    except asyncio.TimeoutError:
+        return None, "timeout"
+    except Exception as e:
+        return None, type(e).__name__
+    if not isinstance(body, dict):
+        return None, "not a JSON object"
+    if "error" in body:
+        return None, "JSON-RPC error"
+    head = query.parse(body.get("result"))
+    return (head, None) if head is not None else (None, "unexpected result")
 
 
 async def read_heads(
@@ -93,11 +103,14 @@ async def read_heads(
     samples: int,
     interval: float,
     timeout: float,
+    failures: dict[str, collections.Counter[str]] | None = None,
 ) -> dict[str, list[int | None]]:
     """Read every provider's head ``samples`` times, all providers at once.
 
     One warm-up round opens the connections first and is discarded, so the
     readings that count are not skewed by each provider's TCP and TLS setup.
+    If ``failures`` is given, it collects each provider's failure reasons in
+    the counted readings.
     """
     names = list(endpoints)
     readings: dict[str, list[int | None]] = {name: [] for name in names}
@@ -105,7 +118,7 @@ async def read_heads(
         connector=aiohttp.TCPConnector(limit=0)
     ) as session:
 
-        async def read_all() -> list[int | None]:
+        async def read_all() -> list[tuple[int | None, str | None]]:
             return await asyncio.gather(
                 *(_read_head(session, endpoints[n], query, timeout) for n in names)
             )
@@ -114,8 +127,10 @@ async def read_heads(
         for i in range(samples):
             if i:
                 await asyncio.sleep(interval)
-            for name, head in zip(names, await read_all(), strict=True):
+            for name, (head, reason) in zip(names, await read_all(), strict=True):
                 readings[name].append(head)
+                if reason is not None and failures is not None:
+                    failures.setdefault(name, collections.Counter())[reason] += 1
     return readings
 
 

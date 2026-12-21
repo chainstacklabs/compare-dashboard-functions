@@ -1,6 +1,7 @@
 """Handlers for serverless metric collection and pushing."""
 
 import asyncio
+import collections
 import json
 import logging
 import os
@@ -325,6 +326,7 @@ class MetricsHandler:
         if deadline - time.monotonic() < cfg.HEAD_SNAPSHOT_MAX_SECONDS:
             logging.warning("Skipping the head snapshot: not enough budget left")
             return
+        failures: dict[str, collections.Counter[str]] = {}
         try:
             readings = await asyncio.wait_for(
                 read_heads(
@@ -333,12 +335,21 @@ class MetricsHandler:
                     samples=cfg.HEAD_SNAPSHOT_SAMPLES,
                     interval=cfg.HEAD_SNAPSHOT_INTERVAL,
                     timeout=cfg.HEAD_SNAPSHOT_REQUEST_TIMEOUT,
+                    failures=failures,
                 ),
                 timeout=cfg.HEAD_SNAPSHOT_MAX_SECONDS,
             )
         except asyncio.TimeoutError:
             logging.warning("Head snapshot ran out of time; no block lag this round")
             return
+        if failures:
+            logging.warning(
+                f"Head snapshot misses for {self.blockchain}: "
+                + "; ".join(
+                    f"{name}: " + ", ".join(f"{r} x{n}" for r, n in c.items())
+                    for name, c in failures.items()
+                )
+            )
         lags = block_lags(readings, cfg.HEAD_SNAPSHOT_MIN_ANSWERS)
         metric_config = MetricConfig(
             timeout=self.grafana_config.metric_request_timeout,

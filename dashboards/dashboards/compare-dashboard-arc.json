@@ -1881,7 +1881,7 @@
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 130
+                    "value": 150
                   },
                   {
                     "id": "mappings",
@@ -1911,7 +1911,7 @@
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 70
+                    "value": 80
                   },
                   {
                     "id": "mappings",

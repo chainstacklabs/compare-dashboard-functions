@@ -41,6 +41,17 @@ class MetricsServiceConfig:
     # normal rounds spend well under 15s on the timed metrics.
     EXEMPT_PHASE_MIN_SECONDS = 20
 
+    # Block lag snapshot, run between the timed and the gate-exempt phase (see
+    # common/head_snapshot.py): one warm-up round, then SAMPLES readings of every
+    # provider's head at once, INTERVAL seconds apart. A provider needs
+    # MIN_ANSWERS answered readings to get a lag for the round. Normally takes
+    # about 1.5s; MAX_SECONDS caps it, and it is skipped if less is left.
+    HEAD_SNAPSHOT_SAMPLES = 3
+    HEAD_SNAPSHOT_INTERVAL = 0.5
+    HEAD_SNAPSHOT_REQUEST_TIMEOUT = 2.0
+    HEAD_SNAPSHOT_MIN_ANSWERS = 2
+    HEAD_SNAPSHOT_MAX_SECONDS = 6.0
+
     # SOLANA TX SETTINGS
     SOLANA_CONFIRMATION_LEVEL = "confirmed"
     PRIORITY_FEE_MICROLAMPORTS = 200_000

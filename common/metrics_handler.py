@@ -5,7 +5,7 @@ import json
 import logging
 import os
 import time
-from collections.abc import Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler
 from typing import Any, ClassVar
@@ -15,7 +15,14 @@ import aiohttp
 from common.balance_hash import hash_balance_to_float
 from common.base_metric import BaseMetric
 from common.factory import MetricFactory, MetricSpec
-from common.metric_config import MetricConfig, MetricLabelKey
+from common.head_snapshot import (
+    EVM_HEAD,
+    HeadQuery,
+    HeadSnapshotRecord,
+    block_lags,
+    read_heads,
+)
+from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
 from common.state.blockchain_state import BlockchainState
 from common.verify.providers import CHAINSTACK_PROVIDER_NAME
 from config.defaults import MetricsServiceConfig
@@ -54,11 +61,17 @@ class GrafanaConfig:
 class MetricsHandler:
     """Manages collection and pushing of blockchain metrics."""
 
-    def __init__(self, blockchain: str, metrics: Sequence[MetricSpec]) -> None:
-        """Initialise handler with blockchain name and metric class list."""
+    def __init__(
+        self,
+        blockchain: str,
+        metrics: Sequence[MetricSpec],
+        head_query: HeadQuery = EVM_HEAD,
+    ) -> None:
+        """Initialise handler with blockchain name, metric classes and head call."""
         self._instances: list[BaseMetric] = []
         self.blockchain: str = blockchain
         self.metrics: Sequence[MetricSpec] = metrics
+        self.head_query: HeadQuery = head_query
         self.grafana_config = GrafanaConfig.from_env()
 
     def _emit_block_numbers(self) -> None:
@@ -288,11 +301,80 @@ class MetricsHandler:
             state_data=state_data,
         )
 
+    async def _head_snapshot(
+        self,
+        rpc_providers: Sequence[dict[str, Any]],
+        config: dict[str, Any],
+        deadline: float,
+    ) -> None:
+        """Read every provider's head at the same moment and record block lag.
+
+        Emits ``block_lag`` (blocks behind the highest head) for providers that
+        answered and ``head_answered`` (1 or 0) for every provider asked. Skipped
+        without emitting anything if the round budget can't fit it, so a short
+        round reads as "no data", not as providers that failed to answer.
+        """
+        cfg = MetricsServiceConfig
+        endpoints = {
+            str(p["name"]): p["http_endpoint"]
+            for p in rpc_providers
+            if isinstance(p.get("http_endpoint"), str) and p.get("name")
+        }
+        if len(endpoints) < 2:
+            return
+        if deadline - time.monotonic() < cfg.HEAD_SNAPSHOT_MAX_SECONDS:
+            logging.warning("Skipping the head snapshot: not enough budget left")
+            return
+        try:
+            readings = await asyncio.wait_for(
+                read_heads(
+                    endpoints,
+                    self.head_query,
+                    samples=cfg.HEAD_SNAPSHOT_SAMPLES,
+                    interval=cfg.HEAD_SNAPSHOT_INTERVAL,
+                    timeout=cfg.HEAD_SNAPSHOT_REQUEST_TIMEOUT,
+                ),
+                timeout=cfg.HEAD_SNAPSHOT_MAX_SECONDS,
+            )
+        except asyncio.TimeoutError:
+            logging.warning("Head snapshot ran out of time; no block lag this round")
+            return
+        lags = block_lags(readings, cfg.HEAD_SNAPSHOT_MIN_ANSWERS)
+        metric_config = MetricConfig(
+            timeout=self.grafana_config.metric_request_timeout,
+            max_latency=self.grafana_config.metric_max_latency,
+        )
+        for name in endpoints:
+            answered = name in lags
+            record = HeadSnapshotRecord(
+                self,
+                f"{cfg.METRIC_PREFIX}response_latency_seconds",
+                MetricLabels(
+                    source_region=str(self.grafana_config.current_region),
+                    target_region=config.get("region", "default"),
+                    blockchain=self.blockchain,
+                    provider=name,
+                    api_method=self.head_query.method,
+                    response_status="success" if answered else "failed",
+                ),
+                metric_config,
+            )
+            record.update_metric_value(1 if answered else 0, "head_answered")
+            if answered:
+                record.update_metric_value(lags[name], "block_lag")
+
     @staticmethod
     async def _collect_round(
-        metrics: Sequence[BaseMetric], gate: asyncio.Semaphore, deadline: float
+        metrics: Sequence[BaseMetric],
+        gate: asyncio.Semaphore,
+        deadline: float,
+        after_timed: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         """Run every timed metric of the round, then every gate-exempt one.
+
+        ``after_timed`` runs between the two phases: the head snapshot goes
+        there, on its own, so no timed request is in flight while it runs and
+        no WebSocket setup stalls the event loop under it.
 
         Exempt metrics run after the timed ones, not alongside them. Opening a
         secure WebSocket does CPU-bound setup that blocks the event loop, and a
@@ -306,6 +388,8 @@ class MetricsHandler:
         timed = [m for m in metrics if m.serialise_measurement]
         exempt = [m for m in metrics if not m.serialise_measurement]
         await MetricsHandler._collect_all(timed, gate, deadline)
+        if after_timed is not None:
+            await after_timed()
         if not exempt:
             return
         remaining = deadline - time.monotonic()
@@ -430,7 +514,14 @@ class MetricsHandler:
                         f"{provider.get('name')}",
                         exc_info=True,
                     )
-            await self._collect_round(metrics, gate, deadline)
+            await self._collect_round(
+                metrics,
+                gate,
+                deadline,
+                after_timed=lambda: self._head_snapshot(
+                    rpc_providers, config, deadline
+                ),
+            )
 
             self._emit_block_numbers()
             self._emit_observed_balances()

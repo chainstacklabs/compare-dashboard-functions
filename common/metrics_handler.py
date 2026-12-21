@@ -40,7 +40,6 @@ class GrafanaConfig:
     push_retry_delay: int
     push_timeout: int
     metric_request_timeout: int
-    metric_max_latency: int
 
     @classmethod
     def from_env(cls) -> "GrafanaConfig":
@@ -54,7 +53,6 @@ class GrafanaConfig:
             push_retry_delay=MetricsServiceConfig.GRAFANA_PUSH_RETRY_DELAY,
             push_timeout=MetricsServiceConfig.GRAFANA_PUSH_TIMEOUT,
             metric_request_timeout=MetricsServiceConfig.METRIC_REQUEST_TIMEOUT,
-            metric_max_latency=MetricsServiceConfig.METRIC_MAX_LATENCY,
         )
 
 
@@ -287,7 +285,6 @@ class MetricsHandler:
         """Create all metric instances for a single provider."""
         metric_config = MetricConfig(
             timeout=self.grafana_config.metric_request_timeout,
-            max_latency=self.grafana_config.metric_max_latency,
             endpoints=None,  # Will be set in factory
             extra_params={"tx_data": provider.get("data")},
         )
@@ -359,7 +356,6 @@ class MetricsHandler:
         lags = block_lags(readings, cfg.HEAD_SNAPSHOT_MIN_ANSWERS)
         metric_config = MetricConfig(
             timeout=self.grafana_config.metric_request_timeout,
-            max_latency=self.grafana_config.metric_max_latency,
         )
         for name in endpoints:
             answered = name in lags

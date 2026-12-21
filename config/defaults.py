@@ -21,7 +21,6 @@ class MetricsServiceConfig:
 
     # Metrics collection settings
     METRIC_REQUEST_TIMEOUT = 55
-    METRIC_MAX_LATENCY = 55
 
     # Wall-clock budget for one invocation's collection phase, measured from
     # the START of the handler so it covers the state fetch too. Timed metrics

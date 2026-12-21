@@ -39,13 +39,11 @@ class MetricConfig:
     def __init__(
         self,
         timeout: int,
-        max_latency: int,
         extra_params: dict[str, Any] | None = None,
         endpoints: EndpointConfig | None = None,
     ) -> None:
-        """Initialise metric config with timeout, latency cap, params, and endpoints."""
+        """Initialise metric config with timeout, params, and endpoints."""
         self.timeout: int = timeout
-        self.max_latency: int = max_latency
         self.endpoints: EndpointConfig = endpoints or EndpointConfig()
         self.extra_params: dict[str, Any] = extra_params or {}
 

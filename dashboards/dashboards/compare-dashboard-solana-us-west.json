@@ -251,7 +251,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "fixedColor": "super-light-blue",
+            "fixedColor": "#61bbfb",
             "mode": "continuous-YlBl"
           },
           "decimals": 2,

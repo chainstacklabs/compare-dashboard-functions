@@ -266,7 +266,8 @@
               }
             ]
           },
-          "unit": "percentunit"
+          "unit": "percentunit",
+          "decimals": 2
         },
         "overrides": [
           {

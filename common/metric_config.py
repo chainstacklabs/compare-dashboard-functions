@@ -22,12 +22,10 @@ class EndpointConfig:
     def __init__(
         self,
         main_endpoint: str | None = None,
-        tx_endpoint: str | None = None,
         ws_endpoint: str | None = None,
     ) -> None:
-        """Initialise endpoint config with optional HTTP, TX, and WebSocket URLs."""
+        """Initialise endpoint config with optional HTTP and WebSocket URLs."""
         self.main_endpoint: str | None = main_endpoint
-        self.tx_endpoint: str | None = tx_endpoint
         self.ws_endpoint: str | None = ws_endpoint
 
     def get_endpoint(self) -> str | None:

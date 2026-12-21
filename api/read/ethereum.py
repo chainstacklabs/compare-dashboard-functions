@@ -1,6 +1,7 @@
 """Vercel cron entry point for Ethereum metrics collection."""
 
 from common.factory import MetricSpec
+from common.head_snapshot import EVM_HEAD
 from common.metrics_handler import BaseVercelHandler, MetricsHandler
 from config.defaults import MetricsServiceConfig
 from metrics.ethereum import (
@@ -31,4 +32,4 @@ METRICS: list[MetricSpec] = [
 class handler(BaseVercelHandler):
     """Vercel HTTP handler for Ethereum metric collection."""
 
-    metrics_handler = MetricsHandler("Ethereum", METRICS)
+    metrics_handler = MetricsHandler("Ethereum", METRICS, head_query=EVM_HEAD)

@@ -157,7 +157,9 @@ async def check_round(base: str) -> None:
     handler_cls.push_to_grafana = no_push
 
     EVENTS.clear()
-    handler = MetricsHandler("TestChain", [(FakeWs, "m"), (FakeTimed, "m")])
+    handler = MetricsHandler(
+        "TestChain", [(FakeWs, "m"), (FakeTimed, "m")], head_query=EVM_HEAD
+    )
     _, text = await handler.handle()
     timed = [t for k, t in EVENTS if k == "timed"]
     heads = [t for k, t in EVENTS if k == "head"]
@@ -189,15 +191,38 @@ async def check_round(base: str) -> None:
     saved = MetricsServiceConfig.MEASUREMENT_BUDGET_SECONDS
     MetricsServiceConfig.MEASUREMENT_BUDGET_SECONDS = 5
     try:
-        _, text = await MetricsHandler("TestChain", [(FakeTimed, "m")]).handle()
+        _, text = await MetricsHandler(
+            "TestChain", [(FakeTimed, "m")], head_query=EVM_HEAD
+        ).handle()
     finally:
         MetricsServiceConfig.MEASUREMENT_BUDGET_SECONDS = saved
     assert "block_lag" not in text and "head_answered" not in text, text
+
+    # Without a head call (the Solana landing probe), no snapshot at all.
+    EVENTS.clear()
+    _, text = await MetricsHandler("TestChain", [(FakeTimed, "m")]).handle()
+    assert not [k for k, _ in EVENTS if k == "head"], EVENTS
+    assert "block_lag" not in text and "head_answered" not in text, text
+
+
+def check_entry_points() -> None:
+    """Every read probe takes the chain's head call; the landing probe none."""
+    import importlib
+
+    root = Path(__file__).resolve().parents[1]
+    for path in sorted((root / "api" / "read").glob("*.py")):
+        module = importlib.import_module(f"api.read.{path.stem}")
+        query = module.handler.metrics_handler.head_query
+        want = "getSlot" if path.stem == "solana" else "eth_blockNumber"
+        assert query is not None and query.method == want, (path.stem, query)
+    write = importlib.import_module("api.write.solana")
+    assert write.handler.metrics_handler.head_query is None, "landing probe"
 
 
 async def main() -> None:
     check_parse()
     check_lag_maths()
+    check_entry_points()
     app = web.Application()
     app.router.add_post("/{kind}", rpc)
     runner = web.AppRunner(app)

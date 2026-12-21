@@ -17,7 +17,6 @@ from common.balance_hash import hash_balance_to_float
 from common.base_metric import BaseMetric
 from common.factory import MetricFactory, MetricSpec
 from common.head_snapshot import (
-    EVM_HEAD,
     HeadQuery,
     HeadSnapshotRecord,
     block_lags,
@@ -66,13 +65,17 @@ class MetricsHandler:
         self,
         blockchain: str,
         metrics: Sequence[MetricSpec],
-        head_query: HeadQuery = EVM_HEAD,
+        head_query: HeadQuery | None = None,
     ) -> None:
-        """Initialise handler with blockchain name, metric classes and head call."""
+        """Initialise handler with blockchain name, metric classes and head call.
+
+        ``head_query`` turns on the block lag snapshot. Only the read probes set
+        it; handlers without it, such as the Solana landing probe, skip it.
+        """
         self._instances: list[BaseMetric] = []
         self.blockchain: str = blockchain
         self.metrics: Sequence[MetricSpec] = metrics
-        self.head_query: HeadQuery = head_query
+        self.head_query: HeadQuery | None = head_query
         self.grafana_config = GrafanaConfig.from_env()
 
     def _emit_block_numbers(self) -> None:
@@ -316,6 +319,9 @@ class MetricsHandler:
         round reads as "no data", not as providers that failed to answer.
         """
         cfg = MetricsServiceConfig
+        query = self.head_query
+        if query is None:
+            return
         endpoints = {
             str(p["name"]): p["http_endpoint"]
             for p in rpc_providers
@@ -331,7 +337,7 @@ class MetricsHandler:
             readings = await asyncio.wait_for(
                 read_heads(
                     endpoints,
-                    self.head_query,
+                    query,
                     samples=cfg.HEAD_SNAPSHOT_SAMPLES,
                     interval=cfg.HEAD_SNAPSHOT_INTERVAL,
                     timeout=cfg.HEAD_SNAPSHOT_REQUEST_TIMEOUT,
@@ -365,7 +371,7 @@ class MetricsHandler:
                     target_region=config.get("region", "default"),
                     blockchain=self.blockchain,
                     provider=name,
-                    api_method=self.head_query.method,
+                    api_method=query.method,
                     response_status="success" if answered else "failed",
                 ),
                 metric_config,

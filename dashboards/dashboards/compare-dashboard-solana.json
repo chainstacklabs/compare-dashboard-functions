@@ -1480,7 +1480,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "How many slots each provider is behind the best provider in the same region. When regions differ, the worst one is shown. Green: at tip (0\u20132 slots). Yellow: 3\u20139 behind. Orange: 10\u201319. Red: 20 or more. Grey: no data.",
+          "description": "How many slots each provider is behind the provider with the newest slot in the same region, from readings taken at the same moment. When regions differ, the worst one is shown. Green: 0\u20134 slots, about 2 seconds. Yellow: 5\u201319, up to about 10 seconds. Orange: 20\u201359, up to about 30 seconds. Red: 60 or more. Grey: no answer.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1521,15 +1521,15 @@
                   },
                   {
                     "color": "yellow",
-                    "value": 3
+                    "value": 5
                   },
                   {
                     "color": "orange",
-                    "value": 10
+                    "value": 20
                   },
                   {
                     "color": "red",
-                    "value": 20
+                    "value": 60
                   }
                 ]
               }
@@ -1596,7 +1596,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "max by (provider) (-1 * (max by (provider, source_region) (response_latency_seconds{metric_type=\"block_number\", blockchain=\"Solana\", response_status=\"success\"}) - on(source_region) group_left max by (source_region) (response_latency_seconds{metric_type=\"block_number\", blockchain=\"Solana\", response_status=\"success\"})))",
+              "expr": "max by (provider) (last_over_time(response_latency_seconds{metric_type=\"block_lag\", blockchain=\"Solana\"}[4m]))",
               "legendFormat": "{{provider}}",
               "range": true,
               "refId": "A"
@@ -1610,7 +1610,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "% at tip: share of minutes the provider was within 2 slots of the best provider in its region, averaged across regions. SR: success rate of all requests from all regions.",
+          "description": "% at tip: share of minutes the provider was within 4 slots of the newest slot in its region, averaged across regions. No answer: share of rounds, across all regions, where the provider didn't return its latest slot.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -1715,14 +1715,14 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 112
+                    "value": 105
                   }
                 ]
               },
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "SR"
+                  "options": "No answer"
                 },
                 "properties": [
                   {
@@ -1734,8 +1734,38 @@
                     "value": 2
                   },
                   {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": 0
+                        },
+                        {
+                          "color": "yellow",
+                          "value": 0.01
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.05
+                        },
+                        {
+                          "color": "red",
+                          "value": 0.2
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
                     "id": "custom.width",
-                    "value": 75
+                    "value": 110
                   }
                 ]
               }
@@ -1767,7 +1797,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "100 * (1 - avg_over_time((avg by (provider) (clamp_min(-1 * (max by (provider, source_region) (response_latency_seconds{metric_type=\"block_number\", blockchain=\"Solana\", response_status=\"success\"}) - on(source_region) group_left max by (source_region) (response_latency_seconds{metric_type=\"block_number\", blockchain=\"Solana\", response_status=\"success\"})), 0) > bool 2))[$__range:1m]))",
+              "expr": "100 * avg_over_time((avg by (provider) (last_over_time(response_latency_seconds{metric_type=\"block_lag\", blockchain=\"Solana\"}[4m]) <= bool 4))[$__range:1m])",
               "format": "table",
               "instant": true,
               "refId": "A"
@@ -1779,7 +1809,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum by (provider) (\r\n  count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Solana\", response_status=\"success\"}[$__range])\r\n  or on(provider, source_region)\r\n  (0 * count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Solana\"}[$__range]))\r\n)\r\n/\r\nsum by (provider) (count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Solana\"}[$__range]))",
+              "expr": "1 - (sum by (provider) (sum_over_time(response_latency_seconds{metric_type=\"head_answered\", blockchain=\"Solana\"}[$__range])) / sum by (provider) (count_over_time(response_latency_seconds{metric_type=\"head_answered\", blockchain=\"Solana\"}[$__range])))",
               "format": "table",
               "instant": true,
               "refId": "B"
@@ -1804,7 +1834,7 @@
                 },
                 "renameByName": {
                   "Value #A": "% at tip",
-                  "Value #B": "SR",
+                  "Value #B": "No answer",
                   "provider": "Provider"
                 }
               }

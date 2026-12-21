@@ -784,7 +784,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "How many blocks each provider is behind the best provider in US West. Green: at tip (0\u20132 blocks). Yellow: 3\u20139 behind. Orange: 10\u201319. Red: 20 or more. Grey: no data.",
+          "description": "How many blocks each provider is behind the provider with the newest block in US West, from readings taken at the same moment. Green: 0\u20132 blocks, about 2 seconds. Yellow: 3\u20139, up to about 10 seconds. Orange: 10\u201329, up to about 30 seconds. Red: 30 or more. Grey: no answer.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -833,7 +833,7 @@
                   },
                   {
                     "color": "red",
-                    "value": 20
+                    "value": 30
                   }
                 ]
               }
@@ -900,7 +900,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "scalar(max(response_latency_seconds{metric_type=\"block_number\", blockchain=\"Hyperliquid\", source_region=~\"sfo1|pdx1\", response_status=\"success\"})) - max by (provider) (response_latency_seconds{metric_type=\"block_number\", blockchain=\"Hyperliquid\", source_region=~\"sfo1|pdx1\", response_status=\"success\"})",
+              "expr": "max by (provider) (last_over_time(response_latency_seconds{metric_type=\"block_lag\", blockchain=\"Hyperliquid\", source_region=~\"sfo1|pdx1\"}[4m]))",
               "legendFormat": "{{provider}}",
               "range": true,
               "refId": "A"
@@ -914,7 +914,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "% at tip: share of minutes the provider was within 2 blocks of the best provider in US West. SR: success rate of all requests from US West.",
+          "description": "% at tip: share of minutes the provider was within 2 blocks of the newest block in US West. No answer: share of rounds where the provider didn't return its latest block.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -1019,14 +1019,14 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 112
+                    "value": 105
                   }
                 ]
               },
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "SR"
+                  "options": "No answer"
                 },
                 "properties": [
                   {
@@ -1038,8 +1038,38 @@
                     "value": 2
                   },
                   {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": 0
+                        },
+                        {
+                          "color": "yellow",
+                          "value": 0.01
+                        },
+                        {
+                          "color": "orange",
+                          "value": 0.05
+                        },
+                        {
+                          "color": "red",
+                          "value": 0.2
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
                     "id": "custom.width",
-                    "value": 75
+                    "value": 110
                   }
                 ]
               }
@@ -1071,7 +1101,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "100 * (1 - avg_over_time((clamp_min(scalar(max(response_latency_seconds{metric_type=\"block_number\", blockchain=\"Hyperliquid\", source_region=~\"sfo1|pdx1\", response_status=\"success\"})) - max by (provider) (response_latency_seconds{metric_type=\"block_number\", blockchain=\"Hyperliquid\", source_region=~\"sfo1|pdx1\", response_status=\"success\"}), 0) > bool 2)[$__range:1m]))",
+              "expr": "100 * avg by (provider) (avg_over_time((last_over_time(response_latency_seconds{metric_type=\"block_lag\", blockchain=\"Hyperliquid\", source_region=~\"sfo1|pdx1\"}[4m]) <= bool 2)[$__range:1m]))",
               "format": "table",
               "instant": true,
               "refId": "A"
@@ -1083,7 +1113,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "(\r\n  sum(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Hyperliquid\", source_region=~\"sfo1|pdx1\", response_status=\"success\"}[$__range])) by (provider)\r\n  or on(provider)\r\n  (0 * sum(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Hyperliquid\", source_region=~\"sfo1|pdx1\"}[$__range])) by (provider))\r\n)\r\n/\r\nsum(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Hyperliquid\", source_region=~\"sfo1|pdx1\"}[$__range])) by (provider)",
+              "expr": "1 - avg by (provider) (avg_over_time(response_latency_seconds{metric_type=\"head_answered\", blockchain=\"Hyperliquid\", source_region=~\"sfo1|pdx1\"}[$__range]))",
               "format": "table",
               "instant": true,
               "refId": "B"
@@ -1108,7 +1138,7 @@
                 },
                 "renameByName": {
                   "Value #A": "% at tip",
-                  "Value #B": "SR",
+                  "Value #B": "No answer",
                   "provider": "Provider"
                 }
               }

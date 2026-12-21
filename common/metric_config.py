@@ -99,14 +99,6 @@ class MetricLabels:
                 return
         logging.warning(f"Label '{label_name.value}' not found!")
 
-    def add_label(self, label_name: MetricLabelKey, label_value: str) -> None:
-        """Adds new label or updates existing."""
-        for label in self.labels:
-            if label.key == label_name:
-                self.update_label(label_name, label_value)
-                return
-        self.labels.append(MetricLabel(label_name, label_value))
-
     def get_label(self, label_name: MetricLabelKey) -> str | None:
         """Returns label value by key."""
         for label in self.labels:

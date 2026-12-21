@@ -188,6 +188,6 @@ class MetricFactory:
             metric_name=metric_name,
             labels=labels,
             config=config,
-            **kwargs.copy(),  # Modified: Added defensive copy
+            **kwargs,
         )
         return metric_instance

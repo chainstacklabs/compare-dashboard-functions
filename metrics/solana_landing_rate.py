@@ -29,7 +29,6 @@ LOG_TAG = "[solana-landing]"
 class RegionCode(str, Enum):
     """Region codes for memo text generation."""
 
-    SFO1 = "01"
     FRA1 = "02"
     SIN1 = "03"
     DEFAULT = "00"

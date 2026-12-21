@@ -1969,7 +1969,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Share of samples in the selected time range where the provider's answer matched the most common answer in its region. 100% means it always matched.",
+          "description": "Share of samples in the selected time range, across all regions, where the provider's answer matched the most common answer in the same region. 100% means it always matched.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2028,40 +2028,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Region"
-                },
-                "properties": [
-                  {
-                    "id": "custom.width",
-                    "value": 95
-                  },
-                  {
-                    "id": "mappings",
-                    "value": [
-                      {
-                        "options": {
-                          "fra1": {
-                            "index": 0,
-                            "text": "EU"
-                          },
-                          "sin1": {
-                            "index": 1,
-                            "text": "SG"
-                          },
-                          "us-west": {
-                            "index": 2,
-                            "text": "US West"
-                          }
-                        },
-                        "type": "value"
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "Agreed %"
                 },
                 "properties": [
@@ -2106,17 +2072,13 @@
                         }
                       ]
                     }
-                  },
-                  {
-                    "id": "custom.width",
-                    "value": 130
                   }
                 ]
               }
             ]
           },
           "gridPos": {
-            "h": 17,
+            "h": 8,
             "w": 6,
             "x": 18,
             "y": 38
@@ -2148,7 +2110,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "sum by (provider, source_region) (\n  label_replace(label_replace(max_over_time(\n    (\n      (\n        group by (provider, source_region, block_number, value) (\n          response_latency_seconds{metric_type=\"account_observed\", blockchain=\"Solana\"}\n        )\n        *\n        on(source_region, block_number, value) group_left()\n        count by (source_region, block_number, value) (\n          response_latency_seconds{metric_type=\"account_observed\", blockchain=\"Solana\"}\n        )\n      )\n      ==\n      bool on(source_region, block_number) group_left()\n      max by (source_region, block_number) (\n        count by (source_region, block_number, value) (\n          response_latency_seconds{metric_type=\"account_observed\", blockchain=\"Solana\"}\n        )\n      )\n    )[$__range:1m]\n  ), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\") > bool 0\n)\n/\nsum by (provider, source_region) (\n  label_replace(label_replace(max_over_time(\n    (\n      group by (provider, source_region, block_number, value) (\n        response_latency_seconds{metric_type=\"account_observed\", blockchain=\"Solana\"}\n      )\n    )[$__range:1m]\n  ), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")\n)",
+              "expr": "sum by (provider) (\n  label_replace(label_replace(max_over_time(\n    (\n      (\n        group by (provider, source_region, block_number, value) (\n          response_latency_seconds{metric_type=\"account_observed\", blockchain=\"Solana\"}\n        )\n        *\n        on(source_region, block_number, value) group_left()\n        count by (source_region, block_number, value) (\n          response_latency_seconds{metric_type=\"account_observed\", blockchain=\"Solana\"}\n        )\n      )\n      ==\n      bool on(source_region, block_number) group_left()\n      max by (source_region, block_number) (\n        count by (source_region, block_number, value) (\n          response_latency_seconds{metric_type=\"account_observed\", blockchain=\"Solana\"}\n        )\n      )\n    )[$__range:1m]\n  ), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\") > bool 0\n)\n/\nsum by (provider) (\n  label_replace(label_replace(max_over_time(\n    (\n      group by (provider, source_region, block_number, value) (\n        response_latency_seconds{metric_type=\"account_observed\", blockchain=\"Solana\"}\n      )\n    )[$__range:1m]\n  ), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")\n)",
               "format": "table",
               "instant": true,
               "legendFormat": "__auto",
@@ -2164,14 +2126,12 @@
                   "Time": true
                 },
                 "indexByName": {
-                  "Value": 2,
-                  "provider": 0,
-                  "source_region": 1
+                  "Value": 1,
+                  "provider": 0
                 },
                 "renameByName": {
                   "Value": "Agreed %",
-                  "provider": "Provider",
-                  "source_region": "Region"
+                  "provider": "Provider"
                 }
               }
             }

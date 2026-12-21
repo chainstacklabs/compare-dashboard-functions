@@ -645,7 +645,7 @@
             "axisCenteredZero": false,
             "axisColorMode": "text",
             "axisLabel": "",
-            "axisPlacement": "auto",
+            "axisPlacement": "left",
             "fillOpacity": 80,
             "gradientMode": "none",
             "hideFrom": {
@@ -660,7 +660,8 @@
             },
             "thresholdsStyle": {
               "mode": "off"
-            }
+            },
+            "axisGridShow": true
           },
           "thresholds": {
             "mode": "absolute",

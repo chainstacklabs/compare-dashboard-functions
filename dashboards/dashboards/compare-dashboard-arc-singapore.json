@@ -408,7 +408,8 @@
               }
             ]
           },
-          "unit": "s"
+          "unit": "s",
+          "fieldMinMax": false
         },
         "overrides": [
           {

@@ -56,12 +56,6 @@ class BlockchainState:
             if response.status != 200:
                 raise ValueError(f"Failed to fetch state: {response.status}")
             data: dict[str, Any] = await response.json()
-
-            # Ensure backward compatibility for old state data
-            for chain in data:
-                if isinstance(data[chain], dict) and "old_block" not in data[chain]:
-                    data[chain]["old_block"] = ""
-
             return data
 
     @staticmethod

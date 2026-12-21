@@ -92,8 +92,3 @@ class BlockchainState:
             f"Max retries reached for fetching state data. Last error: {last_exception}"
         )
         raise ValueError(error_msg)
-
-    @staticmethod
-    def clear_cache() -> None:
-        """Maintained for API compatibility."""
-        pass

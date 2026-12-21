@@ -731,7 +731,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Each row is a provider. Color shows lag severity over time: green = at tip (\u22642 slots), yellow = slightly behind (3-10), orange = behind (10-20), red = significantly behind (>20). Slot lag. 0 = at the tip, grey = no data.",
+          "description": "How many slots each provider is behind the best provider in US West. Green: at tip (0\u20132 slots). Yellow: 3\u20139 behind. Orange: 10\u201319. Red: 20 or more. Grey: no data.",
           "fieldConfig": {
             "defaults": {
               "color": {

@@ -2190,7 +2190,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_call requests.",
+          "description": "Response time of each eth_call request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2531,7 +2531,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_getBalance requests.",
+          "description": "Response time of each eth_getBalance request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2872,7 +2872,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_getLogs requests.",
+          "description": "Response time of each eth_getLogs request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3213,7 +3213,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_getTransactionReceipt requests.",
+          "description": "Response time of each eth_getTransactionReceipt request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3554,7 +3554,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in debug_traceTransaction requests.",
+          "description": "Response time of each debug_traceTransaction request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3895,7 +3895,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_blockNumber requests.",
+          "description": "Response time of each eth_blockNumber request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4236,7 +4236,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of debug_traceBlockByNumber has changed over time.",
+          "description": "Response time of each debug_traceBlockByNumber request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4577,7 +4577,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_subscribe(\"newHeads\") - block timestamp delay represents the difference between block timestamp and its reception time.",
+          "description": "Delay between each block's timestamp and its arrival from the provider over eth_subscribe (newHeads), per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {

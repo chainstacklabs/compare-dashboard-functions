@@ -1672,7 +1672,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_call has changed over time.",
+          "description": "Response time of each eth_call request, per provider, measured from Singapore. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1947,7 +1947,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_getBalance has changed over time.",
+          "description": "Response time of each eth_getBalance request, per provider, measured from Singapore. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2226,7 +2226,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_getLogs has changed over time.",
+          "description": "Response time of each eth_getLogs request, per provider, measured from Singapore. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2505,7 +2505,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_getTransactionReceipt has changed over time.",
+          "description": "Response time of each eth_getTransactionReceipt request, per provider, measured from Singapore. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2780,7 +2780,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of debug_traceTransaction has changed over time.",
+          "description": "Response time of each debug_traceTransaction request, per provider, measured from Singapore. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3055,7 +3055,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_blockNumber has changed over time.",
+          "description": "Response time of each eth_blockNumber request, per provider, measured from Singapore. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3334,7 +3334,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of debug_traceBlockByNumber has changed over time.",
+          "description": "Response time of each debug_traceBlockByNumber request, per provider, measured from Singapore. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3609,7 +3609,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_subscribe(\"newHeads\") has changed over time. The difference between the block timestamp and its reception time.",
+          "description": "Delay between each block's timestamp and its arrival from the provider over eth_subscribe (newHeads), per provider, measured from Singapore. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {

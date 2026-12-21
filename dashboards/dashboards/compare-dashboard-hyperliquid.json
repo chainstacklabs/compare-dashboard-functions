@@ -2332,7 +2332,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_call requests.",
+          "description": "Response time of each eth_call request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2672,7 +2672,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_getBalance requests.",
+          "description": "Response time of each eth_getBalance request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3012,7 +3012,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_getLogs requests.",
+          "description": "Response time of each eth_getLogs request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3352,7 +3352,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_getTransactionReceipt requests.",
+          "description": "Response time of each eth_getTransactionReceipt request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3692,7 +3692,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in eth_blockNumber requests.",
+          "description": "Response time of each eth_blockNumber request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4034,7 +4034,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in clearinghouseState requests.",
+          "description": "Response time of each clearinghouseState request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4376,7 +4376,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in openOrders requests.",
+          "description": "Response time of each openOrders request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {

@@ -2181,7 +2181,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in simulateTransaction requests.",
+          "description": "Response time of each simulateTransaction request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2538,7 +2538,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in getBalance requests.",
+          "description": "Response time of each getBalance request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2895,7 +2895,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in getTransaction requests.",
+          "description": "Response time of each getTransaction request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3252,7 +3252,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in getLatestBlockhash requests.",
+          "description": "Response time of each getLatestBlockhash request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3611,7 +3611,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in getProgramAccounts requests.",
+          "description": "Response time of each getProgramAccounts request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3968,7 +3968,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Historical response time per provider-region pair, showing trends in getBlock requests.",
+          "description": "Response time of each getBlock request, per provider and region. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {

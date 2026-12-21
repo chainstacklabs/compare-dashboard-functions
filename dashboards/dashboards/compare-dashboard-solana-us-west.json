@@ -1408,7 +1408,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of simulateTransaction has changed over time.",
+          "description": "Response time of each simulateTransaction request, per provider, measured from US West. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1688,7 +1688,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of getBalance has changed over time.",
+          "description": "Response time of each getBalance request, per provider, measured from US West. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1968,7 +1968,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of getTransaction has changed over time.",
+          "description": "Response time of each getTransaction request, per provider, measured from US West. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2248,7 +2248,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of getLatestBlockhash has changed over time.",
+          "description": "Response time of each getLatestBlockhash request, per provider, measured from US West. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2528,7 +2528,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of getProgramAccounts has changed over time.",
+          "description": "Response time of each getProgramAccounts request, per provider, measured from US West. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2808,7 +2808,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of getBlock has changed over time.",
+          "description": "Response time of each getBlock request, per provider, measured from US West. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {

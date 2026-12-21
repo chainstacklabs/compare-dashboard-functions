@@ -1506,7 +1506,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_call has changed over time.",
+          "description": "Response time of each eth_call request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1783,7 +1783,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_getBalance has changed over time.",
+          "description": "Response time of each eth_getBalance request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2064,7 +2064,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_getLogs has changed over time.",
+          "description": "Response time of each eth_getLogs request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2345,7 +2345,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_getTransactionReceipt has changed over time.",
+          "description": "Response time of each eth_getTransactionReceipt request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2622,7 +2622,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of eth_blockNumber has changed over time.",
+          "description": "Response time of each eth_blockNumber request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2903,7 +2903,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of clearinghouseState has changed over time.",
+          "description": "Response time of each clearinghouseState request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3184,7 +3184,7 @@
             "type": "prometheus",
             "uid": "grafanacloud-prom"
           },
-          "description": "Shows how the response time of openOrders has changed over time.",
+          "description": "Response time of each openOrders request, per provider, measured from EU. Log scale.",
           "fieldConfig": {
             "defaults": {
               "color": {

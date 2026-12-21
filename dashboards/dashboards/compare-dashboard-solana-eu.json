@@ -368,7 +368,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "Displays the p95 response time for each provider.",
+      "description": "p95 response time per method for each provider, measured from EU.",
       "fieldConfig": {
         "defaults": {
           "color": {

@@ -367,7 +367,7 @@
         "type": "prometheus",
         "uid": "grafanacloud-prom"
       },
-      "description": "Displays the p95 response time for each provider. eth_subscribe(\"newHeads\") shows the difference between the block timestamp and its reception time.",
+      "description": "p95 response time per method for each provider, measured from EU.",
       "fieldConfig": {
         "defaults": {
           "color": {

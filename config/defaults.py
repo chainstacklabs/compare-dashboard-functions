@@ -124,6 +124,14 @@ class MetricsServiceConfig:
 class BlobStorageConfig:
     """Default configuration for blob storage."""
 
+    # update_state runs for at most 59 s (maxDuration). Each chain's fetch
+    # gets STATE_FETCH_DEADLINE seconds, then falls back to its previous
+    # state, which leaves time to write the blob. A single RPC request or
+    # blob request is capped separately.
+    STATE_FETCH_DEADLINE: float = 35
+    STATE_RPC_TIMEOUT: float = 10
+    BLOB_REQUEST_TIMEOUT: float = 10
+
     BLOB_BASE_URL = "https://blob.vercel-storage.com"
     BLOB_FILENAME = "blockchain-data.json"
     FOLDER_PREFIX = "dev-" if os.getenv("VERCEL_ENV") != "production" else "prod-"

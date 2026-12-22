@@ -133,6 +133,38 @@ def test_compute_checksum_is_deterministic() -> None:
     assert m.compute_checksum(data) != m.compute_checksum({"key": "other"})
 
 
+def test_dashboard_yaml_round_trip_keeps_every_value(tmp_path: Path) -> None:
+    m = import_module()
+    # Values YAML could read back as another type, or fold, if dumped carelessly.
+    dashboard = {
+        "title": "Größe ≤ 5 ⌛ 📊",
+        "version": 104,
+        "strings": ["on", "no", "null", "1.0", "0x1f", "2026-01-01", "", " a ", "~"],
+        "numbers": [0, 1, 1.0, 0.95, 1e-05, 1e16, -3],
+        "others": [None, True, False, {}, []],
+        "y": 4,
+        "multiline": "sum(\n  rate(x[5m])\n)",
+        "crlf": "sum(\r\n  rate(x[5m])\r\n)",
+        "trailing": "line one  \nline two\n\n",
+        "long": "word " * 100,
+    }
+    path = tmp_path / "x.yaml"
+    path.write_text(m.dump_dashboard(dashboard), encoding="utf-8")
+    # The checksum also tells 1 from 1.0 and True, which == does not.
+    assert m.compute_checksum(m.load_dashboard(path)) == m.compute_checksum(dashboard)
+
+
+def test_dump_dashboard_is_readable() -> None:
+    m = import_module()
+    text = m.dump_dashboard(
+        {"title": "≤ 📊", "expr": "sum(\n  rate(x[5m])\n)", "a": "word " * 50 + "end"}
+    )
+    assert text.startswith("title: ≤ 📊\n")  # key order kept, no \\u escapes
+    assert "expr: |-\n  sum(\n    rate(x[5m])\n  )\n" in text
+    assert text.endswith("word end\n")
+    assert len(text.splitlines()) == 6  # long strings stay on one line
+
+
 def test_make_slug_basic() -> None:
     m = import_module()
     assert m.make_slug("My Dashboard", "abc123", set()) == "my-dashboard"
@@ -186,8 +218,9 @@ def test_cmd_pull_writes_files_and_state(
 
     captured = capsys.readouterr()
     assert "[pull]" in captured.out
-    assert "my-board.json" in captured.out
-    assert (tmp_path / "dashboards" / "my-board.json").exists()
+    assert "my-board.yaml" in captured.out
+    pulled = tmp_path / "dashboards" / "my-board.yaml"
+    assert m.load_dashboard(pulled) == dashboard_json
     state = m.load_state()
     assert "abc" in state
     assert state["abc"]["title"] == "My Board"
@@ -202,7 +235,7 @@ def test_compute_diff_unchanged(
     dashboard = {"uid": "abc", "title": "X"}
     checksum = m.compute_checksum(dashboard)
     (tmp_path / "dashboards").mkdir()
-    (tmp_path / "dashboards" / "x.json").write_text(json.dumps(dashboard))
+    (tmp_path / "dashboards" / "x.yaml").write_text(m.dump_dashboard(dashboard))
     state = {
         "abc": {
             "slug": "x",
@@ -224,7 +257,7 @@ def test_compute_diff_detects_local_change_no_conflict(
     original = {"uid": "abc", "title": "X"}
     modified = {"uid": "abc", "title": "X modified"}
     (tmp_path / "dashboards").mkdir()
-    (tmp_path / "dashboards" / "x.json").write_text(json.dumps(modified))
+    (tmp_path / "dashboards" / "x.yaml").write_text(m.dump_dashboard(modified))
     state = {
         "abc": {
             "slug": "x",
@@ -248,7 +281,7 @@ def test_compute_diff_detects_conflict(
     original = {"uid": "abc", "title": "X"}
     modified = {"uid": "abc", "title": "X modified"}
     (tmp_path / "dashboards").mkdir()
-    (tmp_path / "dashboards" / "x.json").write_text(json.dumps(modified))
+    (tmp_path / "dashboards" / "x.yaml").write_text(m.dump_dashboard(modified))
     state = {
         "abc": {
             "slug": "x",
@@ -269,7 +302,7 @@ def test_compute_diff_warns_file_not_in_state(
     monkeypatch.chdir(tmp_path)
     m = import_module()
     (tmp_path / "dashboards").mkdir()
-    (tmp_path / "dashboards" / "unknown.json").write_text("{}")
+    (tmp_path / "dashboards" / "unknown.yaml").write_text("{}")
     m.compute_diff({}, {})
     captured = capsys.readouterr()
     assert "[WARN]" in captured.out
@@ -291,8 +324,8 @@ def test_cmd_push_uploads_changed_skips_conflicts(
     conflict_modified = {"uid": "def", "title": "Y modified"}
 
     (tmp_path / "dashboards").mkdir()
-    (tmp_path / "dashboards" / "x.json").write_text(json.dumps(modified))
-    (tmp_path / "dashboards" / "y.json").write_text(json.dumps(conflict_modified))
+    (tmp_path / "dashboards" / "x.yaml").write_text(m.dump_dashboard(modified))
+    (tmp_path / "dashboards" / "y.yaml").write_text(m.dump_dashboard(conflict_modified))
 
     state = {
         "abc": {
@@ -374,7 +407,7 @@ def test_cmd_status_prints_diff_without_modifying(
     original = {"uid": "abc", "title": "X"}
     modified = {"uid": "abc", "title": "X modified"}
     (tmp_path / "dashboards").mkdir()
-    (tmp_path / "dashboards" / "x.json").write_text(json.dumps(modified))
+    (tmp_path / "dashboards" / "x.yaml").write_text(m.dump_dashboard(modified))
 
     state = {
         "abc": {

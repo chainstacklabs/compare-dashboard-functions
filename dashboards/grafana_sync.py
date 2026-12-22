@@ -9,12 +9,28 @@ from pathlib import Path
 from typing import Any, TypedDict
 
 import requests
+import yaml
 from dotenv import load_dotenv
 
 load_dotenv()
 
 REQUIRED_VARS = ["GRAFANA_URL", "GRAFANA_TOKEN", "GRAFANA_FOLDER"]
 STATE_FILE = ".grafana_state.json"
+
+# A separate class, so the string style below doesn't change yaml.SafeDumper itself.
+_DashboardDumper: Any = type("_DashboardDumper", (yaml.SafeDumper,), {})
+
+
+def _represent_str(dumper: yaml.SafeDumper, value: str) -> yaml.ScalarNode:
+    """Write multi-line strings, such as queries, as blocks instead of escapes."""
+    style = "|" if "\n" in value else None
+    return dumper.represent_scalar("tag:yaml.org,2002:str", value, style=style)
+
+
+_DashboardDumper.add_representer(str, _represent_str)
+
+# The C loader is much faster on files this size; not every platform's wheel has it.
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
 class GrafanaConfig(TypedDict):
@@ -57,6 +73,26 @@ def compute_checksum(data: dict[str, Any]) -> str:
     """Return a deterministic SHA-256 hex digest of the JSON-serialised data."""
     serialized = json.dumps(data, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(serialized.encode()).hexdigest()
+
+
+def dump_dashboard(dashboard: dict[str, Any]) -> str:
+    """Return the dashboard as YAML, keeping Grafana's key order and exact values."""
+    text: str = yaml.dump(
+        dashboard,
+        Dumper=_DashboardDumper,
+        sort_keys=False,
+        allow_unicode=True,
+        width=float("inf"),  # never fold long strings
+    )
+    return text
+
+
+def load_dashboard(path: Path) -> dict[str, Any]:
+    """Read a dashboard YAML file."""
+    dashboard: dict[str, Any] = yaml.load(
+        path.read_text(encoding="utf-8"), Loader=_YAML_LOADER
+    )
+    return dashboard
 
 
 def _headers(cfg: GrafanaConfig) -> dict[str, str]:
@@ -130,9 +166,8 @@ def cmd_pull(cfg: GrafanaConfig) -> None:
             slug = make_slug(title, uid, used_slugs)
             used_slugs.add(slug)
 
-        filepath = Path("dashboards") / f"{slug}.json"
-        content = json.dumps(dashboard, indent=2)
-        filepath.write_text(content)
+        filepath = Path("dashboards") / f"{slug}.yaml"
+        filepath.write_text(dump_dashboard(dashboard), encoding="utf-8")
 
         state[uid] = {
             "title": title,
@@ -141,7 +176,7 @@ def cmd_pull(cfg: GrafanaConfig) -> None:
             "checksum": compute_checksum(dashboard),
             "remote_updated": meta.get("updated", ""),
         }
-        print(f"[pull]  {slug} → dashboards/{slug}.json")
+        print(f"[pull]  {slug} → dashboards/{slug}.yaml")
 
     save_state(state)
 
@@ -158,7 +193,7 @@ def compute_diff(
     if not dashboard_dir.exists():
         return [], []
 
-    for filepath in sorted(dashboard_dir.glob("*.json")):
+    for filepath in sorted(dashboard_dir.glob("*.yaml")):
         slug = filepath.stem
         if slug not in slug_to_uid:
             print(f"[WARN]  {slug} → not in state, run pull first — skipping")
@@ -166,7 +201,7 @@ def compute_diff(
 
         uid = slug_to_uid[slug]
         entry = state[uid]
-        current_data = json.loads(filepath.read_text())
+        current_data = load_dashboard(filepath)
         current_checksum = compute_checksum(current_data)
 
         if current_checksum == entry["checksum"]:

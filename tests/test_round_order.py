@@ -2,9 +2,10 @@
 
 Runs the real MetricsHandler.handle() with fake metrics, a fake state fetch
 and no Grafana push. Fails if a WebSocket-style (gate-exempt) metric starts
-before every timed metric of the round has finished, if timed metrics overlap
-or lose their provider-by-provider order, or if one provider whose metrics
-cannot be built stops the others from being measured.
+before every timed metric of the round has finished, if exempt metrics stop
+running concurrently, if timed metrics overlap or lose their
+provider-by-provider order, or if one provider whose metrics cannot be built
+stops the others from being measured.
 """
 
 import asyncio
@@ -93,6 +94,9 @@ async def main() -> None:
     assert {e[1] for e in LOG} == set(healthy), "broken provider stopped others"
     assert max(e[3] for e in timed) <= min(e[2] for e in exempt), (
         "an exempt metric started before the timed metrics finished"
+    )
+    assert max(e[2] for e in exempt) < min(e[3] for e in exempt), (
+        "exempt metrics no longer run concurrently"
     )
     spans = sorted((e[2], e[3]) for e in timed)
     assert all(a[1] <= b[0] + 1e-6 for a, b in pairwise(spans)), (

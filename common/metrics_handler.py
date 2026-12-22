@@ -15,6 +15,7 @@ import aiohttp
 
 from common.balance_hash import hash_balance_to_float
 from common.base_metric import BaseMetric
+from common.cron_auth import cron_request_authorized
 from common.factory import MetricFactory, MetricSpec
 from common.head_snapshot import (
     HeadQuery,
@@ -563,18 +564,9 @@ class BaseVercelHandler(BaseHTTPRequestHandler):
     # Set by each api/ entry point subclass.
     metrics_handler: ClassVar[MetricsHandler]
 
-    def validate_token(self) -> bool:
-        """Return True if the Authorization header matches the CRON_SECRET."""
-        auth_token: str | None = self.headers.get("Authorization")
-        expected_token: str | None = os.environ.get(
-            "CRON_SECRET"
-        )  # System env var, standard name
-        return auth_token == f"Bearer {expected_token}"
-
     def do_GET(self) -> None:
         """Handle GET request: authenticate, run metrics, respond with results."""
-        skip_auth: bool = os.environ.get("SKIP_AUTH", "false").lower() == "true"
-        if not skip_auth and not self.validate_token():
+        if not cron_request_authorized(self.headers.get("Authorization")):
             self.send_response(401)
             self.send_header("Content-type", "text/plain")
             self.end_headers()

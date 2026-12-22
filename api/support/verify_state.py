@@ -19,7 +19,6 @@ window. See ``config/defaults.py:VERIFY_BLOCK_OFFSET_RANGES``.
 """
 
 import asyncio
-import hmac
 import logging
 import os
 import random
@@ -29,6 +28,7 @@ from http.server import BaseHTTPRequestHandler
 import aiohttp
 
 from common.balance_hash import hash_balance_to_float
+from common.cron_auth import cron_request_authorized
 from common.verify import (
     AnchorDisagreementError,
     AnchorPartialResponseError,
@@ -373,19 +373,9 @@ async def _push_to_grafana(metrics_text: str) -> None:
 class handler(BaseHTTPRequestHandler):
     """Vercel HTTP handler for the verifier cron."""
 
-    def _check_auth(self) -> bool:
-        if os.getenv("SKIP_AUTH", "").lower() == "true":
-            return True
-        secret = os.getenv("CRON_SECRET", "")
-        if not secret:
-            logging.error("verify_state: CRON_SECRET not set; rejecting request")
-            return False
-        token = self.headers.get("Authorization", "")
-        return hmac.compare_digest(token, f"Bearer {secret}")
-
     def do_GET(self) -> None:
         """Authenticate, gate by region, run verifier, push metrics."""
-        if not self._check_auth():
+        if not cron_request_authorized(self.headers.get("Authorization")):
             self.send_response(401)
             self.end_headers()
             self.wfile.write(b"Unauthorized")

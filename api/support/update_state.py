@@ -1,7 +1,6 @@
 """State update handler for blockchain data collection with provider filtering."""
 
 import asyncio
-import hmac
 import json
 import logging
 import os
@@ -9,6 +8,7 @@ from collections.abc import Coroutine
 from http.server import BaseHTTPRequestHandler
 from typing import Any
 
+from common.cron_auth import cron_request_authorized
 from common.state.blob_storage import BlobConfig, BlobStorageHandler
 from common.state.blockchain_fetcher import BlockchainData, BlockchainDataFetcher
 from common.state.blockchain_state import BlockchainState
@@ -167,18 +167,9 @@ class StateUpdateManager:
 class handler(BaseHTTPRequestHandler):
     """Vercel HTTP handler for triggering blockchain state updates."""
 
-    def _check_auth(self) -> bool:
-        if os.getenv("SKIP_AUTH", "").lower() == "true":
-            return True
-        secret = os.getenv("CRON_SECRET", "")
-        if not secret:
-            return False
-        token: str = self.headers.get("Authorization", "")
-        return hmac.compare_digest(token, f"Bearer {secret}")
-
     def do_GET(self) -> None:
         """Handle GET request: authenticate then run state update."""
-        if not self._check_auth():
+        if not cron_request_authorized(self.headers.get("Authorization")):
             self.send_response(401)
             self.end_headers()
             self.wfile.write(b"Unauthorized")

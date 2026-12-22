@@ -123,8 +123,8 @@ class WebSocketMetric(BaseMetric):
         websocket: websockets.WebSocketClientProtocol = await websockets.connect(
             self.ws_endpoint,
             ssl=WS_SSL_CONTEXT if secure else None,
-            ping_timeout=10,  # self.config.timeout,
-            open_timeout=10,  # self.config.timeout,
+            ping_timeout=10,
+            open_timeout=10,
             close_timeout=WS_CLEANUP_TIMEOUT,
         )
         return websocket

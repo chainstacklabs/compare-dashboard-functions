@@ -16,8 +16,6 @@ The per-chain offsets are sized to fit Chainstack's empirically-measured
 proof-retention window — proofs are MPT trie nodes, pruned ~128 blocks deep
 on geth-family clients, much shallower than the snapshot-served balance
 window. See ``config/defaults.py:VERIFY_BLOCK_OFFSET_RANGES``.
-
-See ``spec-verified-correctness-v2.md`` (local design doc).
 """
 
 import asyncio

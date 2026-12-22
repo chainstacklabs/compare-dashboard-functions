@@ -81,23 +81,18 @@ class StateUpdateManager:
         return chainstack_endpoints
 
     async def _get_previous_data(self) -> dict[str, Any]:
-        """Fetch previous blockchain state data."""
-        try:
-            state = BlockchainState()
-            previous_data = {}
-            for blockchain in SUPPORTED_BLOCKCHAINS:
-                try:
-                    chain_data = await state.get_data(blockchain)
-                    if chain_data:
-                        previous_data[blockchain] = chain_data
-                except Exception as e:
-                    self.logger.warning(
-                        f"Failed to get previous data for {blockchain}: {e}"
-                    )
-            return previous_data
-        except Exception as e:
-            self.logger.error(f"Failed to get previous state data: {e}")
-            return {}
+        """Fetch previous blockchain state data; a chain that fails is left out."""
+        previous_data: dict[str, Any] = {}
+        for blockchain in SUPPORTED_BLOCKCHAINS:
+            try:
+                chain_data = await BlockchainState.get_data(blockchain)
+                if chain_data:
+                    previous_data[blockchain] = chain_data
+            except Exception as e:
+                self.logger.warning(
+                    f"Failed to get previous data for {blockchain}: {e}"
+                )
+        return previous_data
 
     async def _collect_blockchain_data(
         self, providers: dict[str, str], previous_data: dict[str, Any]
@@ -155,14 +150,6 @@ class StateUpdateManager:
             blockchain_data: dict[str, Any] = await self._collect_blockchain_data(
                 chainstack_endpoints, previous_data
             )
-
-            # If we didn't get any data, use previous data
-            if not blockchain_data:
-                if previous_data:
-                    self.logger.warning("Using complete previous state as fallback")
-                    blockchain_data = previous_data
-                else:
-                    return "No blockchain data collected and no previous data available"
 
             blob_handler = BlobStorageHandler(self.blob_config)
             await blob_handler.update_data(blockchain_data)

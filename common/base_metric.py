@@ -1,7 +1,6 @@
 """Metrics collection and processing base class."""
 
 import logging
-import uuid
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar
@@ -57,7 +56,6 @@ class BaseMetric(ABC):
         http_endpoint: str | None = None,
     ) -> None:
         """Initialise metric with handler, name, labels, config, and endpoints."""
-        self.metric_id = str(uuid.uuid4())
         self.metric_name: str = metric_name
         self.labels: MetricLabels = labels
         self.config: MetricConfig = config

@@ -17,8 +17,6 @@ class BlobConfig:
     store_id: str
     token: str
     base_url: str = BlobStorageConfig.BLOB_BASE_URL
-    retry_attempts: int = BlobStorageConfig.RETRY_ATTEMPTS
-    retry_delay: int = BlobStorageConfig.RETRY_DELAY
     filename: str = BlobStorageConfig.BLOB_FILENAME
     folder: str = BlobStorageConfig.BLOB_FOLDER
 

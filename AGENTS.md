@@ -12,7 +12,7 @@ uv run ruff check . --fix
 uv run mypy .
 
 # Self-checks: offline, no endpoints.json or env needed; run after changing common/ or metrics/
-for t in measurement_gate round_order ws_connection peer_ip block_latency; do
+for t in measurement_gate round_order ws_connection peer_ip block_latency head_snapshot; do
   uv run python tests/test_$t.py || break
 done
 
@@ -20,6 +20,7 @@ done
 uv run python tests/test_api_read.py    # Read metrics (latency)
 uv run python tests/test_api_write.py   # Write metrics (Solana landing rate)
 uv run python tests/test_update_state.py  # State update via blob storage
+uv run python tests/test_verify_state_e2e.py  # Verifier round against live endpoints; prints lines, no Grafana push
 
 # Vercel build check — run before dependency or vercel*.json changes. Builds a temp copy,
 # imports every function from the bundle; no deploy, no env pull, no RPC calls.

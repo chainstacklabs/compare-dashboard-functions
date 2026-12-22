@@ -2,7 +2,6 @@
 
 import logging
 from enum import Enum
-from typing import Any
 
 
 class MetricLabelKey(Enum):
@@ -22,12 +21,10 @@ class EndpointConfig:
     def __init__(
         self,
         main_endpoint: str | None = None,
-        tx_endpoint: str | None = None,
         ws_endpoint: str | None = None,
     ) -> None:
-        """Initialise endpoint config with optional HTTP, TX, and WebSocket URLs."""
+        """Initialise endpoint config with optional HTTP and WebSocket URLs."""
         self.main_endpoint: str | None = main_endpoint
-        self.tx_endpoint: str | None = tx_endpoint
         self.ws_endpoint: str | None = ws_endpoint
 
     def get_endpoint(self) -> str | None:
@@ -41,15 +38,11 @@ class MetricConfig:
     def __init__(
         self,
         timeout: int,
-        max_latency: int,
-        extra_params: dict[str, Any] | None = None,
         endpoints: EndpointConfig | None = None,
     ) -> None:
-        """Initialise metric config with timeout, latency cap, params, and endpoints."""
+        """Initialise metric config with timeout and endpoints."""
         self.timeout: int = timeout
-        self.max_latency: int = max_latency
         self.endpoints: EndpointConfig = endpoints or EndpointConfig()
-        self.extra_params: dict[str, Any] = extra_params or {}
 
 
 class MetricLabel:
@@ -98,14 +91,6 @@ class MetricLabels:
                 label.value = new_value
                 return
         logging.warning(f"Label '{label_name.value}' not found!")
-
-    def add_label(self, label_name: MetricLabelKey, label_value: str) -> None:
-        """Adds new label or updates existing."""
-        for label in self.labels:
-            if label.key == label_name:
-                self.update_label(label_name, label_value)
-                return
-        self.labels.append(MetricLabel(label_name, label_value))
 
     def get_label(self, label_name: MetricLabelKey) -> str | None:
         """Returns label value by key."""

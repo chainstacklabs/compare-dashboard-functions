@@ -38,7 +38,7 @@ class SilentProviderMetric(WebSocketMetric):
                 blockchain="test",
                 provider="test",
             ),
-            MetricConfig(timeout=55, max_latency=55),
+            MetricConfig(timeout=55),
             ws_endpoint=ws_endpoint,
         )
 

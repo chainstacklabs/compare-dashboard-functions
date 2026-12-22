@@ -4,8 +4,9 @@ Reads from the same ``ENDPOINTS`` env var that ``api/support/update_state.py``
 and ``common/metrics_handler.py`` already use, but exposes two queries that
 ``update_state`` doesn't need:
 
-- ``all_providers_for(chain)`` — every HTTP endpoint configured for the chain
-  (regardless of provider name). Used for the multi-provider stateRoot quorum.
+- ``all_provider_entries_for(chain)`` — (name, HTTP endpoint) for every
+  provider on the chain. Used for the multi-provider stateRoot quorum and the
+  per-provider balance probe.
 - ``chainstack_endpoint_for(chain)`` — the Chainstack endpoint specifically.
   Used for the proof fetch.
 """
@@ -29,24 +30,12 @@ def _load_endpoints_config() -> dict[str, Any]:
     return config
 
 
-def all_providers_for(chain: str) -> list[str]:
-    """Return every configured HTTP endpoint for the chain (any provider).
-
-    Args:
-        chain: Blockchain name (case-insensitive match against ``ENDPOINTS``).
-
-    Returns:
-        List of HTTP endpoint URLs. Empty if no providers are configured.
-    """
-    return [url for _, url in all_provider_entries_for(chain)]
-
-
 def all_provider_entries_for(chain: str) -> list[tuple[str, str]]:
     """Return (name, http_endpoint) pairs for every provider on the chain.
 
-    Used by v2.1's per-provider balance probe step, which needs the provider
-    name as a Grafana tag — ``all_providers_for`` drops the name. Order
-    matches the ENDPOINTS config so the per-round emission order is stable.
+    The stateRoot quorum uses the endpoints; the per-provider balance probe
+    also needs the name as a Grafana tag. Order matches the ENDPOINTS config
+    so the per-round emission order is stable.
     """
     config = _load_endpoints_config()
     target = chain.lower()

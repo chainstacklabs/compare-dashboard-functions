@@ -12,15 +12,11 @@ uv run ruff check . --fix
 uv run mypy .
 
 # Self-checks: offline, no endpoints.json or env needed; run after changing common/ or metrics/
-for t in measurement_gate round_order ws_connection peer_ip block_latency head_snapshot cron_auth state_timeouts; do
-  uv run python tests/test_$t.py || break
-done
+for t in tests/test_*.py; do uv run python "$t" || break; done
 
-# Local testing
-uv run python tests/test_api_read.py    # Read metrics (latency)
-uv run python tests/test_api_write.py   # Write metrics (Solana landing rate)
-uv run python tests/test_update_state.py  # State update via blob storage
-uv run python tests/test_verify_state_e2e.py  # Verifier round against live endpoints; prints lines, no Grafana push
+# Local runs against live endpoints
+uv run python scripts/local_server.py api/read/arbitrum.py  # serve any one function on localhost:8000; api/write sends real transactions
+uv run python scripts/verify_state_once.py  # one verifier round; prints lines, no Grafana push
 
 # Vercel build check — run before dependency or vercel*.json changes. Builds a temp copy,
 # imports every function from the bundle; no deploy, no env pull, no RPC calls.
@@ -29,7 +25,7 @@ uv run scripts/vercel_build_check.py [--config vercel.<region>.json]
 
 ## Environment Setup
 
-Copy `endpoints.json.example` → `endpoints.json` (used by local tests; loaded into the `ENDPOINTS` env var by `tests/test_*.py`). In production, Vercel reads endpoints from the `ENDPOINTS` env var directly — see `common/metrics_handler.py` and `api/support/update_state.py`.
+Copy `endpoints.json.example` → `endpoints.json` (loaded into the `ENDPOINTS` env var by `scripts/local_server.py` and `scripts/verify_state_once.py`). In production, Vercel reads endpoints from the `ENDPOINTS` env var directly — see `common/metrics_handler.py` and `api/support/update_state.py`.
 
 Create `.env.local` (gitignored) from `.env.local.example`. Leave `VERCEL_ENV` unset locally (see Metric prefix below).
 
@@ -56,7 +52,7 @@ Create `.env.local` (gitignored) from `.env.local.example`. Leave `VERCEL_ENV` u
 - **Deploy to Vercel only when the maintainer explicitly asks**, one region at a time as README.md → Deployment shows — crons run in production and could be disrupted.
 - **Never run `vercel link`, `vercel env` or `vercel pull`.** `vercel link --yes` pulls the project's environment variables into `.env.local`, replacing the local file, and appends `.env*` to `.gitignore`. Deploys pick the project with `--project`; the build check's `.vercel/project.json` is created as README.md → Development shows.
 - `.vercelignore` is an allow-list: only `api/`, `common/`, `metrics/`, `config/`, `pyproject.toml`, `uv.lock` and `vercel*.json` are uploaded. A new top-level file or directory the functions need must be added there as `!/<path>`. Vercel installs dependencies from `uv.lock` (runtime group only), so `uv lock` is what changes production versions.
-- `endpoints.json` is gitignored; tests will fail without it.
+- `endpoints.json` is gitignored; the local-run scripts fail without it, the self-checks don't need it.
 - Each region (fra1, hnd1, pdx1, sin1) has its own `vercel.<region>.json` for multi-region deployments — changes to function config in `vercel.json` usually need to be mirrored there.
 - ruff and mypy are locked in the `dev` dependency group (`uv.lock`); run them with `uv run`, not `uvx`, so everyone gets the same versions and mypy sees the installed packages' types. Upgrade with `uv lock --upgrade-package ruff`.
 - `SUPPORTED_BLOCKCHAINS` in `api/support/update_state.py` is a completeness check, not a filter. If any listed chain has no Chainstack entry in a region's `ENDPOINTS` env var, `update_state` raises `MissingEndpointsError` and returns 500, so no chain in that region gets a state refresh. When adding a chain, add its endpoints to every region's `ENDPOINTS` before deploying the code. A correct local `endpoints.json` proves nothing about production.

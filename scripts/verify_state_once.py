@@ -1,4 +1,4 @@
-"""End-to-end smoke test for v2.1 verify_state.
+"""Run one verify_state round against live endpoints and print the result.
 
 Runs `_verify_all` locally against the live endpoints in endpoints.json
 and prints the resulting Influx lines. Does NOT push to Grafana.
@@ -17,6 +17,7 @@ from api.support.verify_state import _verify_all  # noqa: E402
 
 
 async def main() -> None:
+    """Print the lines one round would push."""
     out = await _verify_all()
     print(out)
 

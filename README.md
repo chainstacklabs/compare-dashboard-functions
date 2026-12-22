@@ -60,6 +60,8 @@ The Grafana dashboards, including the provider score panel, are version-controll
 
 Environment variables are listed in [`.env.local.example`](.env.local.example): Grafana push credentials, `CRON_SECRET`, Vercel Blob credentials, and `SOLANA_PRIVATE_KEY` for the landing test.
 
+Every cron endpoint runs only when the request carries `Authorization: Bearer <CRON_SECRET>`, which Vercel cron sends. If `CRON_SECRET` is not set, every request is rejected. `SKIP_AUTH=true` turns the check off for local runs.
+
 Endpoints go in the `ENDPOINTS` environment variable as JSON. Locally, the test scripts load `endpoints.json` instead (start from [`endpoints.json.example`](endpoints.json.example)).
 
 ```json
@@ -104,7 +106,7 @@ uv run python tests/test_verify_state_e2e.py  # one verifier round against live 
 
 Checks: `uv run ruff format .`, `uv run ruff check .`, `uv run mypy .` (strict). Requires Python 3.10+.
 
-Self-checks run offline, with no `endpoints.json` or environment variables: `tests/test_measurement_gate.py`, `tests/test_round_order.py`, `tests/test_ws_connection.py`, `tests/test_peer_ip.py`, `tests/test_block_latency.py` and `tests/test_head_snapshot.py`. Each one is a script: run it with `uv run python <file>`. It prints `OK: …` or fails with an assertion.
+Self-checks run offline, with no `endpoints.json` or environment variables: `tests/test_measurement_gate.py`, `tests/test_round_order.py`, `tests/test_ws_connection.py`, `tests/test_peer_ip.py`, `tests/test_block_latency.py`, `tests/test_head_snapshot.py` and `tests/test_cron_auth.py`. Each one is a script: run it with `uv run python <file>`. It prints `OK: …` or fails with an assertion.
 
 Before a dependency or `vercel*.json` change, `uv run scripts/vercel_build_check.py [--config vercel.<region>.json]` copies the files a deploy would upload (`.vercelignore` is an allow-list) to a temporary directory, fails if any of them is not function code or deploy config, runs `vercel build` there and imports every function from the resulting bundle on Vercel's Python version. It deploys nothing, pulls no environment variables and makes no RPC calls; it needs the Vercel CLI and a `.vercel/project.json` with any region project's IDs. To create that file without `vercel link` (see Deployment):
 

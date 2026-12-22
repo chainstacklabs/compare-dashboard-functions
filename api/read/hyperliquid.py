@@ -2,14 +2,16 @@
 
 from common.factory import MetricSpec
 from common.head_snapshot import EVM_HEAD
+from common.metric_types import (
+    EVMBlockNumberLatencyMetric,
+    EVMTxReceiptLatencyMetric,
+)
 from common.metrics_handler import BaseVercelHandler, MetricsHandler
 from config.defaults import MetricsServiceConfig
 from metrics.hyperliquid import (
     HTTPAccBalanceLatencyMetric,
-    HTTPBlockNumberLatencyMetric,
     HTTPEthCallLatencyMetric,
     HTTPGetLogsLatencyMetric,
-    HTTPTxReceiptLatencyMetric,
 )
 from metrics.hyperliquid_info import (
     HTTPClearinghouseStateLatencyMetric,
@@ -19,10 +21,10 @@ from metrics.hyperliquid_info import (
 METRIC_NAME = f"{MetricsServiceConfig.METRIC_PREFIX}response_latency_seconds"
 
 METRICS: list[MetricSpec] = [
-    (HTTPBlockNumberLatencyMetric, METRIC_NAME),
+    (EVMBlockNumberLatencyMetric, METRIC_NAME),
     (HTTPEthCallLatencyMetric, METRIC_NAME),
     (HTTPAccBalanceLatencyMetric, METRIC_NAME),
-    (HTTPTxReceiptLatencyMetric, METRIC_NAME),
+    (EVMTxReceiptLatencyMetric, METRIC_NAME),
     (HTTPGetLogsLatencyMetric, METRIC_NAME),
     (HTTPClearinghouseStateLatencyMetric, METRIC_NAME),
     (HTTPOpenOrdersLatencyMetric, METRIC_NAME),

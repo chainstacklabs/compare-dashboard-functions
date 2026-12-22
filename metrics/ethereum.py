@@ -10,9 +10,10 @@ import websockets
 
 from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
 from common.metric_types import (
+    ERC20_TRANSFER_TOPIC,
     EVMAccBalanceLatencyMetric,
-    EVMBlockNumberLatencyMetric,
-    HttpCallLatencyMetricBase,
+    EVMEthCallLatencyMetric,
+    EVMGetLogsLatencyMetric,
     WebSocketMetric,
 )
 
@@ -55,47 +56,13 @@ def block_arrival_latency(block_timestamp: int, now: datetime) -> float:
     return latency
 
 
-class HTTPEthCallLatencyMetric(HttpCallLatencyMetricBase):
-    """Collects transaction latency for eth_call simulation."""
+class HTTPEthCallLatencyMetric(EVMEthCallLatencyMetric):
+    """eth_call latency for Ethereum: fixed contract query."""
 
-    @property
-    def method(self) -> str:
-        """Return the RPC method name."""
-        return "eth_call"
-
-    @staticmethod
-    def get_params_from_state(state_data: dict[str, Any]) -> list[Any]:
-        """Returns parameters for eth_call with fixed USDC token query."""
-        return [
-            {
-                "to": "0xc2edad668740f1aa35e4d8f227fb8e17dca888cd",
-                "data": "0x1526fe270000000000000000000000000000000000000000000000000000000000000001",  # noqa: E501
-            },
-            "latest",
-        ]
-
-
-class HTTPBlockNumberLatencyMetric(EVMBlockNumberLatencyMetric):
-    """eth_blockNumber latency; captures raw block number for lag tracking."""
-
-
-class HTTPTxReceiptLatencyMetric(HttpCallLatencyMetricBase):
-    """Collects call latency for the eth_getTransactionReceipt method."""
-
-    @property
-    def method(self) -> str:
-        """Return the RPC method name."""
-        return "eth_getTransactionReceipt"
-
-    @staticmethod
-    def validate_state(state_data: dict[str, Any]) -> bool:
-        """Validates that required transaction hash exists in state data."""
-        return bool(state_data and state_data.get("tx"))
-
-    @staticmethod
-    def get_params_from_state(state_data: dict[str, Any]) -> list[Any]:
-        """Returns parameters using transaction hash from state."""
-        return [state_data["tx"]]
+    call_to = "0xc2edad668740f1aa35e4d8f227fb8e17dca888cd"
+    call_data = (
+        "0x1526fe270000000000000000000000000000000000000000000000000000000000000001"
+    )
 
 
 class HTTPAccBalanceLatencyMetric(EVMAccBalanceLatencyMetric):
@@ -107,71 +74,11 @@ class HTTPAccBalanceLatencyMetric(EVMAccBalanceLatencyMetric):
     probe_address = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
 
 
-class HTTPDebugTraceBlockByNumberLatencyMetric(HttpCallLatencyMetricBase):
-    """Collects call latency for the debug_traceBlockByNumber method."""
+class HTTPGetLogsLatencyMetric(EVMGetLogsLatencyMetric):
+    """eth_getLogs latency for Ethereum: USDC transfer logs."""
 
-    @property
-    def method(self) -> str:
-        """Return the RPC method name."""
-        return "debug_traceBlockByNumber"
-
-    @staticmethod
-    def get_params_from_state(state_data: dict[str, Any]) -> list[Any]:
-        """Returns parameters for tracing latest block."""
-        return ["latest", {"tracer": "callTracer"}]
-
-
-class HTTPDebugTraceTxLatencyMetric(HttpCallLatencyMetricBase):
-    """Collects call latency for the debug_traceTransaction method."""
-
-    @property
-    def method(self) -> str:
-        """Return the RPC method name."""
-        return "debug_traceTransaction"
-
-    @staticmethod
-    def validate_state(state_data: dict[str, Any]) -> bool:
-        """Validates that required transaction hash exists in state data."""
-        return bool(state_data and state_data.get("tx"))
-
-    @staticmethod
-    def get_params_from_state(state_data: dict[str, Any]) -> list[Any]:
-        """Returns parameters using transaction hash from state."""
-        return [state_data["tx"], {"tracer": "callTracer"}]
-
-
-class HTTPGetLogsLatencyMetric(HttpCallLatencyMetricBase):
-    """Collects call latency for the eth_getLogs method."""
-
-    @property
-    def method(self) -> str:
-        """Return the RPC method name."""
-        return "eth_getLogs"
-
-    @staticmethod
-    def validate_state(state_data: dict[str, Any]) -> bool:
-        """Validates that required block number exists in state data."""
-        return bool(state_data and state_data.get("old_block"))
-
-    @staticmethod
-    def get_params_from_state(state_data: dict[str, Any]) -> list[Any]:
-        """Get parameters for USDC transfer logs from recent block range."""
-        from_block_hex = state_data["old_block"]
-        from_block_int = int(from_block_hex, 16)
-        to_block_int: int = max(0, from_block_int + 100)
-        to_block_hex: str = hex(to_block_int)
-
-        return [
-            {
-                "fromBlock": from_block_hex,
-                "toBlock": to_block_hex,
-                "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",  # USDC
-                "topics": [
-                    # ERC-20 Transfer event topic
-                    "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-                ],
-            }
-        ]
+    log_address = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"  # USDC
+    log_topics = (ERC20_TRANSFER_TOPIC,)
 
 
 class WSBlockLatencyMetric(WebSocketMetric):

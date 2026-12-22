@@ -500,3 +500,120 @@ class EVMAccBalanceLatencyMetric(HttpCallLatencyMetricBase):
         if isinstance(result, str):
             with contextlib.suppress(ValueError):
                 self._captured_balance = int(result, 16)
+
+
+ERC20_TRANSFER_TOPIC = (
+    "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+)
+"""Topic 0 of the ERC-20 ``Transfer(address,address,uint256)`` event."""
+
+GET_LOGS_BLOCK_SPAN = 100
+"""Blocks in each eth_getLogs query, counted from the state's old block."""
+
+
+class EVMEthCallLatencyMetric(HttpCallLatencyMetricBase):
+    """Shared eth_call latency metric for EVM chains.
+
+    Subclasses set ``call_to`` (the contract) and ``call_data`` (the encoded
+    call). The call runs at ``latest``.
+    """
+
+    call_to: ClassVar[str]
+    call_data: ClassVar[str]
+
+    @property
+    def method(self) -> str:
+        """Return the eth_call RPC method name."""
+        return "eth_call"
+
+    @classmethod
+    def get_params_from_state(cls, state_data: dict[str, Any]) -> list[Any]:
+        """Build eth_call params from the subclass's contract and call data."""
+        return [{"to": cls.call_to, "data": cls.call_data}, "latest"]
+
+
+class EVMTxReceiptLatencyMetric(HttpCallLatencyMetricBase):
+    """Shared eth_getTransactionReceipt latency metric for EVM chains."""
+
+    @property
+    def method(self) -> str:
+        """Return the eth_getTransactionReceipt RPC method name."""
+        return "eth_getTransactionReceipt"
+
+    @staticmethod
+    def validate_state(state_data: dict[str, Any]) -> bool:
+        """Validate that the state holds a transaction hash."""
+        return bool(state_data and state_data.get("tx"))
+
+    @staticmethod
+    def get_params_from_state(state_data: dict[str, Any]) -> list[Any]:
+        """Build params from the state's transaction hash."""
+        return [state_data["tx"]]
+
+
+class EVMDebugTraceTxLatencyMetric(HttpCallLatencyMetricBase):
+    """Shared debug_traceTransaction latency metric for EVM chains."""
+
+    @property
+    def method(self) -> str:
+        """Return the debug_traceTransaction RPC method name."""
+        return "debug_traceTransaction"
+
+    @staticmethod
+    def validate_state(state_data: dict[str, Any]) -> bool:
+        """Validate that the state holds a transaction hash."""
+        return bool(state_data and state_data.get("tx"))
+
+    @staticmethod
+    def get_params_from_state(state_data: dict[str, Any]) -> list[Any]:
+        """Trace the state's transaction with the call tracer."""
+        return [state_data["tx"], {"tracer": "callTracer"}]
+
+
+class EVMDebugTraceBlockByNumberLatencyMetric(HttpCallLatencyMetricBase):
+    """Shared debug_traceBlockByNumber latency metric for EVM chains."""
+
+    @property
+    def method(self) -> str:
+        """Return the debug_traceBlockByNumber RPC method name."""
+        return "debug_traceBlockByNumber"
+
+    @staticmethod
+    def get_params_from_state(state_data: dict[str, Any]) -> list[Any]:
+        """Trace the latest block with the call tracer."""
+        return ["latest", {"tracer": "callTracer"}]
+
+
+class EVMGetLogsLatencyMetric(HttpCallLatencyMetricBase):
+    """Shared eth_getLogs latency metric for EVM chains.
+
+    Subclasses set ``log_address`` (the contract whose logs are read) and,
+    optionally, ``log_topics``. The query covers ``GET_LOGS_BLOCK_SPAN`` blocks
+    from the state's old block.
+    """
+
+    log_address: ClassVar[str]
+    log_topics: ClassVar[tuple[str, ...]] = ()
+
+    @property
+    def method(self) -> str:
+        """Return the eth_getLogs RPC method name."""
+        return "eth_getLogs"
+
+    @staticmethod
+    def validate_state(state_data: dict[str, Any]) -> bool:
+        """Validate that the historical block number is present in state data."""
+        return bool(state_data and state_data.get("old_block"))
+
+    @classmethod
+    def get_params_from_state(cls, state_data: dict[str, Any]) -> list[Any]:
+        """Build an eth_getLogs filter over the subclass's contract."""
+        from_block_hex: str = state_data["old_block"]
+        log_filter: dict[str, Any] = {
+            "fromBlock": from_block_hex,
+            "toBlock": hex(int(from_block_hex, 16) + GET_LOGS_BLOCK_SPAN),
+            "address": cls.log_address,
+        }
+        if cls.log_topics:
+            log_filter["topics"] = list(cls.log_topics)
+        return [log_filter]

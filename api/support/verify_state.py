@@ -29,6 +29,7 @@ import aiohttp
 
 from common.balance_hash import hash_balance_to_float
 from common.cron_auth import cron_request_authorized
+from common.metrics_handler import GrafanaConfig, push_influx
 from common.verify import (
     AnchorDisagreementError,
     AnchorPartialResponseError,
@@ -310,66 +311,6 @@ async def _verify_all() -> str:
     return "\n".join(lines)
 
 
-async def _push_to_grafana(metrics_text: str) -> None:
-    """Push metrics in Influx line protocol to Grafana Cloud.
-
-    Mirrors ``MetricsHandler.push_to_grafana`` so this verifier function is
-    self-contained — refactoring the push helper into a shared util is a separate
-    concern.
-    """
-    if not metrics_text:
-        return
-
-    url = os.environ.get("GRAFANA_URL")
-    user = os.environ.get("GRAFANA_USER")
-    api_key = os.environ.get("GRAFANA_API_KEY")
-    if not url or not user or not api_key:
-        if os.getenv("VERCEL_ENV") == "production":
-            raise RuntimeError("verify_state: Grafana push settings are not set")
-        logging.warning("verify_state: Grafana env not set, skipping push")
-        return
-
-    timeout = aiohttp.ClientTimeout(total=MetricsServiceConfig.GRAFANA_PUSH_TIMEOUT)
-    retries = MetricsServiceConfig.GRAFANA_PUSH_MAX_RETRIES
-    last_error = ""
-    for attempt in range(1, retries + 1):
-        try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
-                    url,
-                    headers={
-                        "Content-Type": "text/plain",
-                        # latin1 matches the encoding aiohttp.BasicAuth used.
-                        "Authorization": aiohttp.encode_basic_auth(
-                            user, api_key, encoding="latin1"
-                        ),
-                    },
-                    data=metrics_text,
-                    timeout=timeout,
-                ) as response:
-                    if response.status in (200, 204):
-                        return
-                    # Unlike RPC providers, a 401/403/429 from Grafana means our
-                    # own push is rejected, so it is retried and reported.
-                    body = (await response.text())[:200]
-                    last_error = f"HTTP {response.status}: {body}"
-                    logging.warning(
-                        f"verify_state: Grafana push got {response.status} "
-                        f"on attempt {attempt}"
-                    )
-        except Exception as e:
-            last_error = f"{type(e).__name__}: {e}"
-            logging.exception(
-                f"verify_state: Grafana push exception on attempt {attempt}"
-            )
-        if attempt < retries:
-            await asyncio.sleep(MetricsServiceConfig.GRAFANA_PUSH_RETRY_DELAY)
-
-    raise RuntimeError(
-        f"verify_state: Grafana push failed after {retries} attempts: {last_error}"
-    )
-
-
 class handler(BaseHTTPRequestHandler):
     """Vercel HTTP handler for the verifier cron."""
 
@@ -393,7 +334,9 @@ class handler(BaseHTTPRequestHandler):
         try:
             metrics_text: str = loop.run_until_complete(_verify_all())
             if metrics_text:
-                loop.run_until_complete(_push_to_grafana(metrics_text))
+                loop.run_until_complete(
+                    push_influx(metrics_text, GrafanaConfig.from_env())
+                )
 
             self.send_response(200)
             self.send_header("Content-type", "text/plain")

@@ -12,7 +12,7 @@ uv run ruff check . --fix
 uv run mypy .
 
 # Self-checks: offline, no endpoints.json or env needed; run after changing common/ or metrics/
-for t in measurement_gate round_order ws_connection peer_ip block_latency head_snapshot cron_auth; do
+for t in measurement_gate round_order ws_connection peer_ip block_latency head_snapshot cron_auth state_timeouts; do
   uv run python tests/test_$t.py || break
 done
 

@@ -12,6 +12,7 @@ from common.cron_auth import cron_request_authorized
 from common.state.blob_storage import BlobConfig, BlobStorageHandler
 from common.state.blockchain_fetcher import BlockchainData, BlockchainDataFetcher
 from common.state.blockchain_state import BlockchainState
+from config.defaults import BlobStorageConfig
 
 SUPPORTED_BLOCKCHAINS: list[str] = [
     "ethereum",
@@ -102,7 +103,10 @@ class StateUpdateManager:
         ) -> tuple[str, dict[str, str]]:
             try:
                 fetcher = BlockchainDataFetcher(endpoint)
-                data: BlockchainData = await fetcher.fetch_latest_data(blockchain)
+                data: BlockchainData = await asyncio.wait_for(
+                    fetcher.fetch_latest_data(blockchain),
+                    BlobStorageConfig.STATE_FETCH_DEADLINE,
+                )
 
                 if data.block_id and data.transaction_id:
                     return blockchain, {
@@ -118,7 +122,9 @@ class StateUpdateManager:
                 self.logger.warning(f"Returning empty data for {blockchain}")
                 return blockchain, {"block": "", "tx": "", "old_block": ""}
             except Exception as e:
-                self.logger.error(f"Failed to fetch {blockchain} data: {e}")
+                self.logger.error(
+                    f"Failed to fetch {blockchain} data: {type(e).__name__}: {e}"
+                )
                 if blockchain in previous_data:
                     self.logger.warning(
                         f"Using previous data for {blockchain} after error"

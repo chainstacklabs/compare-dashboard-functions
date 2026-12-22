@@ -8,7 +8,7 @@ from typing import Any
 
 import aiohttp
 
-from config.defaults import MetricsServiceConfig
+from config.defaults import BlobStorageConfig, MetricsServiceConfig
 
 
 @dataclass
@@ -32,9 +32,9 @@ class BlockchainDataFetcher:
         """Initialise fetcher with the HTTP endpoint URL and retry settings."""
         self.http_endpoint: str = http_endpoint
         self._headers: dict[str, str] = {"Content-Type": "application/json"}
-        self._timeout = aiohttp.ClientTimeout(total=15)
+        self._timeout = aiohttp.ClientTimeout(total=BlobStorageConfig.STATE_RPC_TIMEOUT)
         self._max_retries = 3
-        self._retry_delay = 5
+        self._retry_delay: float = 5
 
         logging.basicConfig(
             level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -49,7 +49,7 @@ class BlockchainDataFetcher:
 
         for attempt in range(1, self._max_retries + 1):
             try:
-                async with aiohttp.ClientSession() as session:
+                async with aiohttp.ClientSession(timeout=self._timeout) as session:
                     async with session.post(
                         self.http_endpoint, headers=self._headers, json=request
                     ) as response:

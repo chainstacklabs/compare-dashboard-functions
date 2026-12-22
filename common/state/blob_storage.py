@@ -40,7 +40,8 @@ class BlobStorageHandler:
     async def _make_request(
         self, method: str, url: str, data: dict[str, Any] | None = None
     ) -> dict[str, Any]:
-        async with aiohttp.ClientSession() as session:
+        timeout = aiohttp.ClientTimeout(total=BlobStorageConfig.BLOB_REQUEST_TIMEOUT)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
             async with session.request(
                 method,
                 url,

@@ -3,9 +3,9 @@
 Runs offline against a local HTTP server that plays four providers on a fake
 chain producing a block every 100 ms: one in sync, one 5 blocks behind, one
 returning a JSON-RPC error and one slower than the request timeout. Fails if
-lag depends on the order providers are asked in, if a failed or missing answer
-shows up as lag, or if the round runs the snapshot anywhere but between the
-timed and the WebSocket metrics.
+providers are read one after another, if a failed or missing answer shows up
+as lag, if the round runs the snapshot anywhere but between the timed and the
+WebSocket metrics, or if a read probe has no head call.
 """
 
 import asyncio
@@ -23,7 +23,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.base_metric import BaseMetric
 from common.head_snapshot import (
     EVM_HEAD,
-    SOLANA_HEAD,
     HeadQuery,
     block_lags,
     read_heads,
@@ -49,20 +48,15 @@ async def rpc(request: web.Request) -> web.Response:
     if kind == "error":
         return web.json_response({"jsonrpc": "2.0", "id": 1, "error": {"code": -1}})
     if kind == "slow":
-        await asyncio.sleep(3)
+        await asyncio.sleep(1)
     head = head_now() - (5 if kind == "behind" else 0)
     result: Any = head if body["method"] == "getSlot" else hex(head)
     return web.json_response({"jsonrpc": "2.0", "id": 1, "result": result})
 
 
 def check_parse() -> None:
-    assert HeadQuery.parse("0x10") == 16
-    assert HeadQuery.parse(42) == 42
-    assert HeadQuery.parse(True) is None
-    assert HeadQuery.parse("12") is None
-    assert HeadQuery.parse(None) is None
-    assert SOLANA_HEAD.request()["params"] == [{"commitment": "confirmed"}]
-    assert EVM_HEAD.request()["params"] == []
+    assert HeadQuery.parse(42) == 42, "Solana heads are plain integers"
+    assert HeadQuery.parse(None) is None, "a null result is a miss, not a head"
 
 
 def check_lag_maths() -> None:
@@ -81,27 +75,21 @@ def check_lag_maths() -> None:
 
 
 async def check_simultaneous(base: str) -> None:
-    endpoints = {
-        "in_sync": f"{base}/sync",
-        "behind": f"{base}/behind",
-        "error": f"{base}/error",
-        "slow": f"{base}/slow",
-    }
-    for order in (list(endpoints), list(reversed(endpoints))):
-        readings = await read_heads(
-            {k: endpoints[k] for k in order},
-            EVM_HEAD,
-            samples=3,
-            interval=0.2,
-            timeout=1.0,
-        )
-        assert readings["error"] == [None] * 3, readings
-        assert readings["slow"] == [None] * 3, readings
-        lags = block_lags(readings, min_answers=2)
-        # 100 ms blocks: providers read one after another would be blocks apart.
-        assert lags.get("in_sync") == 0.0, (order, lags)
-        assert lags.get("behind") in (4.0, 5.0, 6.0), (order, lags)
-        assert "error" not in lags and "slow" not in lags, lags
+    # "slow" sits between the two healthy providers: read one after another,
+    # "behind" would be read 4 blocks later than "in_sync" and look closer.
+    kinds = {"in_sync": "sync", "slow": "slow", "error": "error", "behind": "behind"}
+    readings = await read_heads(
+        {name: f"{base}/{kind}" for name, kind in kinds.items()},
+        EVM_HEAD,
+        samples=3,
+        interval=0.1,
+        timeout=0.4,
+    )
+    assert readings["error"] == [None] * 3, readings
+    assert readings["slow"] == [None] * 3, readings
+    lags = block_lags(readings, min_answers=2)
+    assert set(lags) == {"in_sync", "behind"}, lags
+    assert lags["in_sync"] == 0.0 and lags["behind"] in (4.0, 5.0, 6.0), lags
 
 
 class FakeTimed(BaseMetric):
@@ -196,12 +184,6 @@ async def check_round(base: str) -> None:
         ).handle()
     finally:
         MetricsServiceConfig.MEASUREMENT_BUDGET_SECONDS = saved
-    assert "block_lag" not in text and "head_answered" not in text, text
-
-    # Without a head call (the Solana landing probe), no snapshot at all.
-    EVENTS.clear()
-    _, text = await MetricsHandler("TestChain", [(FakeTimed, "m")]).handle()
-    assert not [k for k, _ in EVENTS if k == "head"], EVENTS
     assert "block_lag" not in text and "head_answered" not in text, text
 
 

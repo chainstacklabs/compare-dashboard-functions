@@ -23,7 +23,10 @@ _DashboardDumper: Any = type("_DashboardDumper", (yaml.SafeDumper,), {})
 
 def _represent_str(dumper: yaml.SafeDumper, value: str) -> yaml.ScalarNode:
     """Write multi-line strings, such as queries, as blocks instead of escapes."""
-    style = "|" if "\n" in value else None
+    if "\x85" in value:  # PyYAML reads a bare one back as a space
+        style: str | None = '"'
+    else:
+        style = "|" if "\n" in value else None
     return dumper.represent_scalar("tag:yaml.org,2002:str", value, style=style)
 
 

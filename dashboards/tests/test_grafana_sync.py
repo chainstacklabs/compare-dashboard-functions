@@ -145,6 +145,7 @@ def test_dashboard_yaml_round_trip_keeps_every_value(tmp_path: Path) -> None:
         "y": 4,
         "multiline": "sum(\n  rate(x[5m])\n)",
         "crlf": "sum(\r\n  rate(x[5m])\r\n)",
+        "next_line": ["a\x85b", "a\n\x85b"],
         "trailing": "line one  \nline two\n\n",
         "long": "word " * 100,
     }

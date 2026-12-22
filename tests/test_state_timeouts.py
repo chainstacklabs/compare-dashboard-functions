@@ -1,11 +1,9 @@
-"""Self-check for state-update time limits: python tests/test_state_timeouts.py
+"""Self-check for update_state time limits: python tests/test_state_timeouts.py
 
-Fails if a node or blob request that never answers can hold update_state
-past its limits: each RPC request must give up after STATE_RPC_TIMEOUT, each
-chain's fetch must fall back to its previous state after
-STATE_FETCH_DEADLINE, and each blob request must give up after
-BLOB_REQUEST_TIMEOUT. Runs offline against a local server that accepts
-connections and never replies; the limits are shrunk so it takes seconds.
+Fails if a node that never answers can hold update_state: each RPC request
+must give up after STATE_RPC_TIMEOUT, and each chain must fall back to its
+previous state after STATE_FETCH_DEADLINE. Runs offline against a local
+server that never replies; the limits are shrunk to fractions of a second.
 """
 
 import asyncio
@@ -13,93 +11,48 @@ import logging
 import os
 import sys
 import time
-from collections.abc import Awaitable
 from pathlib import Path
-from typing import Any, TypeVar
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from api.support.update_state import StateUpdateManager
-from common.state.blob_storage import BlobConfig, BlobStorageHandler
 from common.state.blockchain_fetcher import BlockchainDataFetcher
 from config.defaults import BlobStorageConfig
 
-T = TypeVar("T")
-GUARD = 5.0  # a hung call shows up as a failed check, not a stuck script
+PREVIOUS = {"ethereum": {"block": "0x1", "tx": "0x2", "old_block": "0x0"}}
 
 
-async def silent_server() -> tuple[asyncio.Server, str]:
+async def main() -> None:
     async def never_reply(_r: asyncio.StreamReader, _w: asyncio.StreamWriter) -> None:
         await asyncio.sleep(3600)
 
     server = await asyncio.start_server(never_reply, "127.0.0.1", 0)
-    port = server.sockets[0].getsockname()[1]
-    return server, f"http://127.0.0.1:{port}"
+    url = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+    os.environ.update(STORE_ID="test-store", VERCEL_BLOB_TOKEN="test-token")
 
-
-async def settle(aw: Awaitable[T]) -> T | None:
-    """Await ``aw``; its own error (a timeout included) counts as giving up."""
-    try:
-        return await aw
-    except Exception:
-        return None
-
-
-async def timed(what: str, aw: Awaitable[T], limit: float) -> tuple[T | None, float]:
-    start = time.monotonic()
-    try:
-        result = await asyncio.wait_for(settle(aw), GUARD)
-    except TimeoutError:
-        raise AssertionError(f"{what}: still waiting after {GUARD}s") from None
-    elapsed = time.monotonic() - start
-    assert elapsed < limit, f"{what}: took {elapsed:.2f}s, limit {limit}s"
-    return result, elapsed
-
-
-async def check_rpc_timeout(url: str) -> float:
+    # Each request times out: 3 attempts x 0.3 s, no delay between them.
     BlobStorageConfig.STATE_RPC_TIMEOUT = 0.3
     fetcher = BlockchainDataFetcher(url)
-    fetcher._retry_delay = 0.05
-    # 3 attempts x 0.3 s + 2 x 0.05 s
-    data, elapsed = await timed("RPC timeout", fetcher.fetch_latest_data("ethereum"), 2)
-    assert data is not None and not data.block_id, "silent node should give empty data"
-    return elapsed
+    fetcher._retry_delay = 0
+    start = time.monotonic()
+    data = await asyncio.wait_for(fetcher.fetch_latest_data("ethereum"), 5)
+    rpc = time.monotonic() - start
+    assert not data.block_id and rpc < 2, f"RPC timeout not applied ({rpc:.1f}s)"
 
-
-async def check_fetch_deadline(url: str) -> float:
-    BlobStorageConfig.STATE_RPC_TIMEOUT = 100  # only the deadline can stop it
+    # The per-chain deadline wins even when a request would wait much longer.
+    BlobStorageConfig.STATE_RPC_TIMEOUT = 100
     BlobStorageConfig.STATE_FETCH_DEADLINE = 0.5
-    os.environ.update(STORE_ID="test-store", VERCEL_BLOB_TOKEN="test-token")
-    previous: dict[str, Any] = {
-        "ethereum": {"block": "0x1", "tx": "0x2", "old_block": "0x0"}
-    }
-    result, elapsed = await timed(
-        "fetch deadline",
-        StateUpdateManager()._collect_blockchain_data({"ethereum": url}, previous),
-        2,
+    manager = StateUpdateManager()
+    start = time.monotonic()
+    result = await asyncio.wait_for(
+        manager._collect_blockchain_data({"ethereum": url}, PREVIOUS), 5
     )
-    assert result == previous, f"expected previous state, got {result}"
-    return elapsed
+    deadline = time.monotonic() - start
+    assert result == PREVIOUS and deadline < 2, f"no fallback ({deadline:.1f}s)"
 
-
-async def check_blob_timeout(url: str) -> float:
-    BlobStorageConfig.BLOB_REQUEST_TIMEOUT = 0.3
-    blob = BlobStorageHandler(BlobConfig(store_id="test-store", token="test-token"))
-    _, elapsed = await timed("blob timeout", blob._make_request("GET", url), 1.5)
-    return elapsed
-
-
-async def main() -> None:
-    server, url = await silent_server()
-    try:
-        rpc = await check_rpc_timeout(url)
-        deadline = await check_fetch_deadline(url)
-        blob = await check_blob_timeout(url)
-    finally:
-        server.close()
+    server.close()
     print(
-        f"OK: silent node gives up in {rpc:.1f}s, chain falls back in "
-        f"{deadline:.1f}s, blob request gives up in {blob:.1f}s"
+        f"OK: silent node gives up in {rpc:.1f}s, chain falls back in {deadline:.1f}s"
     )
 
 

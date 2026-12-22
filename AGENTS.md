@@ -49,7 +49,7 @@ Create `.env.local` (gitignored) from `.env.local.example`. Leave `VERCEL_ENV` u
 
 ## Subprojects
 
-**`dashboards/`** — isolated subproject for managing Grafana dashboard JSON definitions. Not deployed to Vercel (Vercel-ignored). Has its own `grafana_sync.py` CLI and `README.md`. Dependencies (`requests`, `python-dotenv`) are self-contained and not part of the main `pyproject.toml`. Do not modify this directory as part of Vercel function work.
+**`dashboards/`** — isolated subproject for managing Grafana dashboard definitions as YAML files. Not deployed to Vercel (Vercel-ignored). Has its own `grafana_sync.py` CLI and `README.md`. Dependencies (`requests`, `python-dotenv`, `pyyaml`) are self-contained and not part of the main `pyproject.toml`. Do not modify this directory as part of Vercel function work.
 
 ## Gotchas
 

@@ -55,7 +55,9 @@ class BlockchainState:
         async with session.get(blob_url, headers=headers) as response:
             if response.status != 200:
                 raise ValueError(f"Failed to fetch state: {response.status}")
-            data: dict[str, Any] = await response.json()
+            data: Any = await response.json()
+            if not isinstance(data, dict):
+                raise ValueError(f"State is not a JSON object: {type(data).__name__}")
             return data
 
     @staticmethod

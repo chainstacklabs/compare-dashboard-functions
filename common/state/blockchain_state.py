@@ -60,7 +60,14 @@ class BlockchainState:
 
     @staticmethod
     async def get_data(blockchain: str) -> dict[str, Any]:
-        """Get blockchain state data with retries."""
+        """Get one chain's state data with retries; {} if the chain is absent."""
+        state_data = await BlockchainState.get_all()
+        chain_state: dict[str, Any] = state_data.get(blockchain.lower(), {})
+        return chain_state
+
+    @staticmethod
+    async def get_all() -> dict[str, Any]:
+        """Get the whole state blob (every chain) with retries."""
         last_exception: str | None = None
 
         for attempt in range(1, BlockchainState._RETRIES + 1):
@@ -69,11 +76,7 @@ class BlockchainState:
                     timeout=BlockchainState._TIMEOUT
                 ) as session:
                     blob_url: str = await BlockchainState._get_blob_url(session)
-                    state_data = await BlockchainState._fetch_state_data(
-                        session, blob_url
-                    )
-                    chain_state: dict[str, Any] = state_data.get(blockchain.lower(), {})
-                    return chain_state
+                    return await BlockchainState._fetch_state_data(session, blob_url)
             except Exception as e:
                 last_exception = str(e) if str(e) else "Unknown error occurred"
                 logging.warning(

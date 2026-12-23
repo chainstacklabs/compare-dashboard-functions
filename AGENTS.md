@@ -1,64 +1,31 @@
 # AGENTS.md
 
-Python-based Vercel Functions that measure RPC node response times across multiple blockchains and push metrics to Grafana via Influx line protocol.
+Vercel cron functions (Python) that probe RPC providers and push the results to Grafana Cloud, plus the Grafana dashboards in `dashboards/`. README.md covers the architecture, configuration, adding a chain and deployment. This file lists the rules and the facts the code doesn't show.
 
-## Commands
+## Checks
+
+Run after every change; all must pass:
 
 ```bash
-# Code quality (run before completing any task; all four must be clean)
-uv run ruff format .
-uv run ruff check .
-uv run ruff check . --fix
-uv run mypy .
-
-# Self-checks: offline, no endpoints.json or env needed; run after changing common/ or metrics/
+uv run ruff format . && uv run ruff check . && uv run mypy .
 for t in tests/test_*.py; do uv run python "$t" || break; done
-
-# Local runs against live endpoints
-uv run python scripts/local_server.py api/read/arbitrum.py  # serve any one function on localhost:8000; api/write sends real transactions
-uv run python scripts/verify_state_once.py  # one verifier round; prints lines, no Grafana push
-
-# Vercel build check — run before dependency or vercel*.json changes. Builds a temp copy,
-# imports every function from the bundle; no deploy, no env pull, no RPC calls.
-uv run scripts/vercel_build_check.py [--config vercel.<region>.json]
 ```
 
-## Environment Setup
+The files in `tests/` are offline scripts, not pytest: each prints `OK` or fails. After a dependency, `vercel*.json` or import change, also run `uv run scripts/vercel_build_check.py --config vercel.<region>.json`. In `dashboards/`, run `uv run pytest`. Use `uv run`, not `uvx`: ruff and mypy are pinned in `uv.lock`.
 
-Copy `endpoints.json.example` → `endpoints.json` (loaded into the `ENDPOINTS` env var by `scripts/local_server.py` and `scripts/verify_state_once.py`). In production, Vercel reads endpoints from the `ENDPOINTS` env var directly — see `common/metrics_handler.py` and `api/support/update_state.py`.
+## Rules
 
-Create `.env.local` (gitignored) from `.env.local.example`. Leave `VERCEL_ENV` unset locally (see Metric prefix below).
+- Deploy to Vercel only when the maintainer asks, one region at a time (README.md → Deployment). The crons are production.
+- Never run `vercel link`, `vercel env` or `vercel pull`. `vercel link --yes` writes the project's production environment variables into `.env.local` and appends `.env*` to `.gitignore`.
+- Push dashboards to Grafana only when the maintainer asks. Grafana is the source of truth: `pull` before editing, then edit the files and `push`. Don't save dashboards in the Grafana UI.
+- Build metric names from `MetricsServiceConfig.METRIC_PREFIX`. It is `dev_` unless `VERCEL_ENV=production`, so local runs never write production series.
 
-## Key Patterns
+## What the code doesn't tell you
 
-**Adding a chain:** follow README.md → "Adding a chain" (all 7 steps, including `VERIFY_BLOCK_OFFSET_RANGES` / `PROBE_ADDRESSES` and every region's `ENDPOINTS`).
-
-**Metric prefix:** `METRIC_PREFIX = "dev_"` when `VERCEL_ENV != "production"`. All metric names must use this prefix to avoid polluting production Grafana.
-
-**Blob storage folders:** `dev-rpc-dashboard` (non-prod) vs `prod-rpc-dashboard` (prod) — same key `VERCEL_ENV` controls this.
-
-**Solana landing rate:** `MetricFactory` creates two instances per endpoint when `tx_endpoint` is provided — one with the base provider name, one with `{provider}_tx`.
-
-**Error handling:** every failed RPC call zeroes the metric with `mark_failure()` and goes through `handle_error()`. HTTP 401/403/404/429 (plan restrictions / rate limits) are logged as warnings, all other errors as errors. That applies to RPC providers only. The Grafana push retries any failure, logs each attempt, and raises after the last one, so a lost push returns 500 from the cron instead of a silent 200; missing Grafana settings raise in production and skip with a warning elsewhere.
-
-**Metrics output:** Influx line protocol — `metric_name,tag1=v1,tag2=v2 value=X`
-
-## Subprojects
-
-**`dashboards/`** — isolated subproject for managing Grafana dashboard JSON definitions. Not deployed to Vercel (Vercel-ignored). Has its own `grafana_sync.py` CLI and `README.md`. Dependencies (`requests`, `python-dotenv`) are self-contained and not part of the main `pyproject.toml`. Do not modify this directory as part of Vercel function work.
-
-## Gotchas
-
-- **Deploy to Vercel only when the maintainer explicitly asks**, one region at a time as README.md → Deployment shows — crons run in production and could be disrupted.
-- **Never run `vercel link`, `vercel env` or `vercel pull`.** `vercel link --yes` pulls the project's environment variables into `.env.local`, replacing the local file, and appends `.env*` to `.gitignore`. Deploys pick the project with `--project`; the build check's `.vercel/project.json` is created as README.md → Development shows.
-- `.vercelignore` is an allow-list: only `api/`, `common/`, `metrics/`, `config/`, `pyproject.toml`, `uv.lock` and `vercel*.json` are uploaded. A new top-level file or directory the functions need must be added there as `!/<path>`. Vercel installs dependencies from `uv.lock` (runtime group only), so `uv lock` is what changes production versions.
-- `endpoints.json` is gitignored; the local-run scripts fail without it, the self-checks don't need it.
-- Each region (fra1, hnd1, pdx1, sin1) has its own `vercel.<region>.json` for multi-region deployments — changes to function config in `vercel.json` usually need to be mirrored there.
-- ruff and mypy are locked in the `dev` dependency group (`uv.lock`); run them with `uv run`, not `uvx`, so everyone gets the same versions and mypy sees the installed packages' types. Upgrade with `uv lock --upgrade-package ruff`.
-- `SUPPORTED_BLOCKCHAINS` in `api/support/update_state.py` is a completeness check, not a filter. If any listed chain has no Chainstack entry in a region's `ENDPOINTS` env var, `update_state` raises `MissingEndpointsError` and returns 500, so no chain in that region gets a state refresh. When adding a chain, add its endpoints to every region's `ENDPOINTS` before deploying the code. A correct local `endpoints.json` proves nothing about production.
-- A new chain's read cron emits nothing until `update_state` has written its state once (up to 15 minutes after deploy).
-- Failed samples are written as `response_latency_seconds = 0` with `response_status="failed"` (`mark_failure()`). Success-rate queries in `dashboards/` must keep them in the denominator: filtering with `> 0` or `response_status="success"` on both sides turns every success rate, and the score's SR³ term, into a constant 1.0.
-
-## Code Style
-
-- Functional programming preferred for utilities
+- A changed metric name, tag key or tag value starts a new Grafana series: dashboards show it as a new legend line, and queries on the old one go empty. Check that the emitted lines are unchanged when refactoring probes.
+- Failed samples are written as `0` with `response_status="failed"`. Success-rate queries must keep them in the denominator; filtering with `> 0` or `response_status="success"` on both sides turns every success rate, and the score's SR³ term, into 1.0.
+- Other services read the public dashboards: they find the provider score as the only `stat` panel and link to dashboards by their public URLs. Keep one `stat` panel per dashboard, and don't recreate a dashboard, since its public URL would change.
+- `SUPPORTED_BLOCKCHAINS` in `api/support/update_state.py` is a completeness check: one listed chain without a Chainstack entry in a region's `ENDPOINTS` fails `update_state`, and no chain gets fresh state. A correct local `endpoints.json` proves nothing about production.
+- `.vercelignore` is an allow-list. A new top-level path the functions need must be added as `!/<path>`. Production installs the runtime dependencies from `uv.lock`.
+- `vercel.json` is a copy of `vercel.fra1.json` that deploys overwrite. Change function settings in every `vercel.<region>.json`.
+- Logs: provider HTTP 401/403/404/429 are warnings, other probe errors are errors. A Grafana push that fails all attempts makes the cron return 500.

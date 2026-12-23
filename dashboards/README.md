@@ -1,41 +1,26 @@
-# grafana-sync
+# Compare dashboards
 
-A CLI tool to sync Grafana dashboards to/from local JSON files, enabling version control for your dashboards.
+The Grafana dashboards behind [Chainstack Compare](https://compare.chainstack.com/), one JSON file per dashboard in `dashboards/`: a global and three regional dashboards per chain, plus an internal probe-route dashboard. `grafana_sync.py` syncs them with Grafana Cloud. This is a separate uv project, not deployed to Vercel.
 
-## Requirements
-
-- [uv](https://github.com/astral-sh/uv)
+Grafana is the source of truth. Pull before editing, edit the files, then push.
 
 ## Setup
 
-Create a `.env` file:
+Create `.env` from [`.env.example`](.env.example):
 
-```env
-GRAFANA_URL=https://your-grafana-instance.com
-GRAFANA_TOKEN=your-service-account-token
-GRAFANA_FOLDER=Your Folder Name
-```
+- `GRAFANA_URL`: the Grafana instance
+- `GRAFANA_TOKEN`: a service account token that can edit the dashboards
+- `GRAFANA_FOLDER`: the title of the Grafana folder that holds them
 
 ## Usage
 
 ```bash
-# Download all dashboards from the configured folder
-uv run grafana_sync.py pull
-
-# Upload local changes to Grafana
-uv run grafana_sync.py push
-
-# Upload with a version note
-uv run grafana_sync.py push -m "Add memory usage panel"
-
-# Show local vs remote diff
-uv run grafana_sync.py status
+uv run grafana_sync.py status                 # which local files differ from Grafana
+uv run grafana_sync.py pull                   # download every dashboard in the folder
+uv run grafana_sync.py push -m "<version note>"  # upload the changed files
+uv run pytest                                 # tests
 ```
 
-## How it works
-
-- `pull` — fetches all dashboards from the Grafana folder and saves them as JSON files under `dashboards/`
-- `push` — uploads changed local files to Grafana, with conflict detection
-- `status` — compares local checksums against remote to show what has changed
-
-State is tracked in `.grafana_state.json` (add to `.gitignore` if preferred, or commit it to track last-synced versions).
+- `pull` overwrites the files in `dashboards/` and records each dashboard's version in `.grafana_state.json` (gitignored).
+- `push` uploads only dashboards that `pull` has recorded, so it can't create a dashboard. It skips a dashboard that changed in Grafana since the last pull.
+- Each push bumps the dashboard's version in Grafana. Pull afterwards and commit the files, so the repo matches Grafana again.

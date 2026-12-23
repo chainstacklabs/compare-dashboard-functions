@@ -126,6 +126,7 @@ After a deploy, check that **Settings** > **Crons** in the project lists only th
 
 - `update_state`, `verify_state` and the Solana landing test run only in fra1.
 - `vercel.pdx1.json` pins its region with `regions`; the other projects take the function region from their project settings.
+- `vercel.hnd1.json` turns on [Fluid compute](https://vercel.com/docs/fluid-compute) (`fluid`), which doesn't charge CPU time while a probe waits for a response. The other regions don't use it yet. Fluid ignores `memory` in the config file; the size comes from the project settings.
 - US West ran from sfo1 until October 2026. Dashboards and the comparison page treat `sfo1` and `pdx1` as one US West region, which is why their queries match both.
 
 ## License

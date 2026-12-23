@@ -1,18 +1,16 @@
 {
+  "fluid": true,
   "git": {
     "deploymentEnabled": false
   },
   "functions": {
     "api/read/base.py": {
-      "memory": 400,
       "maxDuration": 59
     },
     "api/read/arbitrum.py": {
-      "memory": 400,
       "maxDuration": 59
     },
     "api/read/hyperliquid.py": {
-      "memory": 400,
       "maxDuration": 59
     }
   },

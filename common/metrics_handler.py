@@ -16,13 +16,9 @@ import aiohttp
 from common.balance_hash import hash_balance_to_float
 from common.base_metric import BaseMetric
 from common.cron_auth import cron_request_authorized
-from common.factory import MetricFactory, MetricSpec
-from common.head_snapshot import (
-    HeadQuery,
-    HeadSnapshotRecord,
-    block_lags,
-    read_heads,
-)
+from common.error_text import error_text
+from common.factory import MetricSpec, create_metrics
+from common.head_snapshot import HeadQuery, HeadSnapshotRecord, block_lags, read_heads
 from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
 from common.state.blockchain_state import BlockchainState
 from common.verify.providers import CHAINSTACK_PROVIDER_NAME
@@ -79,8 +75,9 @@ async def push_influx(metrics_text: str, cfg: GrafanaConfig) -> None:
     last_error = ""
     for attempt in range(1, cfg.push_retries + 1):
         try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
+            async with (
+                aiohttp.ClientSession() as session,
+                session.post(
                     url,
                     headers={
                         "Content-Type": "text/plain",
@@ -91,13 +88,14 @@ async def push_influx(metrics_text: str, cfg: GrafanaConfig) -> None:
                     },
                     data=metrics_text,
                     timeout=aiohttp.ClientTimeout(total=cfg.push_timeout),
-                ) as response:
-                    if response.status in (200, 204):
-                        return
-                    body = (await response.text())[:200]
-                    last_error = f"HTTP {response.status}: {body}"
+                ) as response,
+            ):
+                if response.status in (200, 204):
+                    return
+                body = (await response.text())[:200]
+                last_error = f"HTTP {response.status}: {body}"
         except Exception as e:
-            last_error = f"{type(e).__name__}: {e}"
+            last_error = error_text(e)
         logging.warning(
             f"Grafana push attempt {attempt}/{cfg.push_retries} failed: {last_error}"
         )
@@ -124,9 +122,9 @@ class MetricsHandler:
         it; handlers without it, such as the Solana landing probe, skip it.
         """
         self._instances: list[BaseMetric] = []
-        self.blockchain: str = blockchain
-        self.metrics: Sequence[MetricSpec] = metrics
-        self.head_query: HeadQuery | None = head_query
+        self.blockchain = blockchain
+        self.metrics = metrics
+        self.head_query = head_query
         self.grafana_config = GrafanaConfig.from_env()
 
     def _emit_block_numbers(self) -> None:
@@ -134,14 +132,9 @@ class MetricsHandler:
 
         Stores the block number as metric_type="block_number" so Grafana can
         compute relative lag at query time using max(block_number) - provider_value.
-        Only HTTP JSON-RPC metrics (HttpCallLatencyMetricBase subclasses) carry
-        the _captured_block_number attribute; others are skipped via getattr.
-
-        Returns:
-            None
         """
         for instance in self._instances:
-            block_number = getattr(instance, "_captured_block_number", None)
+            block_number = instance._captured_block_number
             if block_number is not None:
                 instance.update_metric_value(block_number, "block_number")
 
@@ -151,22 +144,16 @@ class MetricsHandler:
         Mirrors ``_emit_block_numbers``. For each instance with a captured
         balance, emits ``metric_type=balance_observed`` with the per-value
         ``block_number`` label set to the verbatim hex string from
-        ``state_data["old_block"]`` — so query-time joins (observed↔verified
-        in v2; observed-vs-observed in v1) match on identical strings.
+        ``state_data["old_block"]``, so providers are compared on identical strings.
 
-        Only ``EVMAccBalanceLatencyMetric`` subclasses carry both
-        ``_captured_balance`` and ``_old_block_hex``; everything else is
-        skipped via getattr. Hyperliquid joined this path 2026-05-19 (Data
-        agreement on HyperEVM balances at depth where dRPC/Alchemy converge).
-
-        Returns:
-            None
+        Only ``EVMAccBalanceLatencyMetric`` subclasses set both
+        ``_captured_balance`` and ``_old_block_hex``.
         """
         for instance in self._instances:
-            balance = getattr(instance, "_captured_balance", None)
+            balance = instance._captured_balance
             if balance is None:
                 continue
-            block_hex = getattr(instance, "_old_block_hex", None)
+            block_hex = instance._old_block_hex
             if not block_hex:
                 continue
             instance.update_metric_value(
@@ -185,15 +172,12 @@ class MetricsHandler:
         ``common.balance_hash.hash_bytes_to_float``). The per-value
         ``block_number`` label carries the round's old slot, which groups one
         round's answers so the Grafana panel compares providers within it.
-
-        Returns:
-            None
         """
         for instance in self._instances:
-            account_hash = getattr(instance, "_captured_account_hash", None)
+            account_hash = instance._captured_account_hash
             if account_hash is None:
                 continue
-            anchor_hex = getattr(instance, "_anchor_slot_hex", None)
+            anchor_hex = instance._anchor_slot_hex
             if not anchor_hex:
                 continue
             instance.update_metric_value(
@@ -209,7 +193,7 @@ class MetricsHandler:
             for instance in self._instances
             if instance.labels.get_label(MetricLabelKey.PROVIDER)
             == CHAINSTACK_PROVIDER_NAME
-            and getattr(instance, "_captured_peer_ip", None) is not None
+            and instance._captured_peer_ip is not None
             and "response_time" in instance.values
         ]
 
@@ -222,15 +206,17 @@ class MetricsHandler:
         """
         fields = {"ip": "unknown", "loc": "unknown", "colo": "unknown"}
         try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
+            async with (
+                aiohttp.ClientSession() as session,
+                session.get(
                     MetricsServiceConfig.SOURCE_TRACE_URL,
                     timeout=aiohttp.ClientTimeout(
                         total=MetricsServiceConfig.SOURCE_TRACE_TIMEOUT
                     ),
-                ) as response:
-                    response.raise_for_status()
-                    text = await response.text()
+                ) as response,
+            ):
+                response.raise_for_status()
+                text = await response.text()
             pairs = dict(
                 line.split("=", 1) for line in text.splitlines() if "=" in line
             )
@@ -247,18 +233,15 @@ class MetricsHandler:
         Mirrors ``_emit_block_numbers``. The values go out under
         ``ROUTE_METRIC_NAME``, not the instance's metric name, so the IPs never
         reach the public dashboards that read ``response_latency_seconds``.
-
-        Returns:
-            None
         """
         for instance in instances:
             labels = {
-                "peer_ip": str(getattr(instance, "_captured_peer_ip", "")),
+                "peer_ip": str(instance._captured_peer_ip),
                 **source,
             }
             phases = {
                 "route_rpc": instance.values["response_time"].value,
-                "route_connect": getattr(instance, "_captured_conn_time", None),
+                "route_connect": instance._captured_conn_time,
             }
             for value_type, value in phases.items():
                 if value is not None:
@@ -270,7 +253,7 @@ class MetricsHandler:
                     )
 
     def get_metrics_influx_format(self) -> list[str]:
-        """Returns all metric values in Influx format."""
+        """Return all metric values in Influx format."""
         metrics = []
         for instance in self._instances:
             if instance.values:
@@ -278,9 +261,9 @@ class MetricsHandler:
         return metrics
 
     def get_metrics_text(self) -> str:
-        """Returns all metrics as a newline-joined Influx line protocol string."""
+        """Return all metrics as a newline-joined Influx line protocol string."""
         current_time = int(time.time_ns())
-        metrics: list[str] = self.get_metrics_influx_format()
+        metrics = self.get_metrics_influx_format()
         return "\n".join(f"{metric} {current_time}" for metric in metrics)
 
     @staticmethod
@@ -297,7 +280,7 @@ class MetricsHandler:
         instead: with no values it is skipped at push time and reads as "no
         data" in Grafana, not as a provider failure it did not cause.
         """
-        remaining: float = deadline - time.monotonic()
+        remaining = deadline - time.monotonic()
         if remaining <= 0:
             logging.warning(
                 "Measurement budget exhausted before metric started: "
@@ -328,31 +311,6 @@ class MetricsHandler:
 
         async with gate:
             await MetricsHandler._run_within_budget(metric, deadline)
-
-    def _create_provider_metrics(
-        self,
-        provider: dict[str, Any],
-        config: dict[str, Any],
-        state_data: dict[str, Any],
-    ) -> list[BaseMetric]:
-        """Create all metric instances for a single provider."""
-        metric_config = MetricConfig(
-            timeout=self.grafana_config.metric_request_timeout,
-            endpoints=None,  # Will be set in factory
-        )
-
-        return MetricFactory.create_metrics(
-            blockchain_name=self.blockchain,
-            metrics_handler=self,
-            config=metric_config,
-            provider=provider["name"],
-            source_region=self.grafana_config.current_region,
-            target_region=config.get("region", "default"),
-            ws_endpoint=provider.get("websocket_endpoint"),
-            http_endpoint=provider.get("http_endpoint"),
-            tx_endpoint=provider.get("tx_endpoint"),
-            state_data=state_data,
-        )
 
     async def _head_snapshot(
         self,
@@ -487,16 +445,14 @@ class MetricsHandler:
         """Push metrics text to Grafana; see ``push_influx``."""
         await push_influx(metrics_text, self.grafana_config)
 
-    async def handle(self) -> tuple[str, str]:
-        """Main handler for metric collection and pushing."""
+    async def handle(self) -> str:
+        """Collect the round's metrics, push them and return the pushed text."""
         self._instances = []
         try:
             endpoints_json = os.getenv("ENDPOINTS")
             if endpoints_json is None:
                 raise ValueError("ENDPOINTS environment variable is not set")
             config = json.loads(endpoints_json)
-            MetricFactory._registry.clear()
-            MetricFactory.register({self.blockchain: self.metrics})
             rpc_providers = [
                 p
                 for p in config.get("providers", [])
@@ -508,7 +464,7 @@ class MetricsHandler:
             # Budget the whole invocation, not just the measurements: the
             # state fetch shares the same maxDuration, so starting the clock
             # after it would let a slow fetch push the round over the limit.
-            deadline: float = (
+            deadline = (
                 time.monotonic() + MetricsServiceConfig.MEASUREMENT_BUDGET_SECONDS
             )
 
@@ -523,18 +479,24 @@ class MetricsHandler:
             # method, so each measurement reflects the provider rather than how
             # many other requests happened to share the invocation.
             gate = asyncio.Semaphore(1)
-            metrics: list[BaseMetric] = []
+            metrics = []
             for provider in rpc_providers:
                 # One provider's bad config must not cost the others the round.
                 try:
                     metrics.extend(
-                        self._create_provider_metrics(provider, config, state_data)
+                        create_metrics(
+                            self,
+                            self.metrics,
+                            provider,
+                            config.get("region", "default"),
+                            self.grafana_config.metric_request_timeout,
+                            state_data,
+                        )
                     )
                 except Exception:
-                    logging.error(
+                    logging.exception(
                         f"Could not create {self.blockchain} metrics for "
-                        f"{provider.get('name')}",
-                        exc_info=True,
+                        f"{provider.get('name')}"
                     )
             await self._collect_round(
                 metrics,
@@ -554,16 +516,18 @@ class MetricsHandler:
             if route_instances:
                 self._emit_routes(route_instances, await self._fetch_source())
 
-            metrics_text: str = self.get_metrics_text()
+            metrics_text = self.get_metrics_text()
             if metrics_text:
                 await self.push_to_grafana(metrics_text)
             else:
                 logging.warning("Nothing to push to Grafana.")
 
-            return "done", metrics_text
+            return metrics_text
 
         except Exception as e:
-            logging.error(f"Error in {self.blockchain} metrics handler: {e!s}")
+            logging.error(
+                f"Error in {self.blockchain} metrics handler: {error_text(e)}"
+            )
             raise
 
 
@@ -582,25 +546,25 @@ class BaseVercelHandler(BaseHTTPRequestHandler):
             self.wfile.write(b"Unauthorized")
             return
 
-        loop: asyncio.AbstractEventLoop = asyncio.new_event_loop()
+        loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
 
         try:
-            _, metrics_text = loop.run_until_complete(self.metrics_handler.handle())
+            metrics_text = loop.run_until_complete(self.metrics_handler.handle())
             self.send_response(200)
             self.send_header("Content-type", "text/plain")
             self.end_headers()
-            response: str = (
+            response = (
                 f"{self.metrics_handler.blockchain} metrics collection "
                 f"completed\n\nMetrics:\n{metrics_text}"
             )
-            self.wfile.write(response.encode("utf-8"))
+            self.wfile.write(response.encode())
 
-        except Exception as e:
+        except Exception:
             self.send_response(500)
             self.send_header("Content-type", "text/plain")
             self.end_headers()
-            self.wfile.write(str(e).encode("utf-8"))
+            self.wfile.write(b"Internal Server Error")
 
         finally:
             loop.close()

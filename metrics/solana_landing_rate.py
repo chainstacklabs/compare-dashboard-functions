@@ -19,9 +19,8 @@ from solders.pubkey import Pubkey
 from solders.transaction import VersionedTransaction
 
 from common.error_text import error_text
-from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
+from common.metric_config import MetricLabelKey
 from common.metric_types import HttpMetric
-from common.metrics_handler import MetricsHandler
 from config.defaults import MetricsServiceConfig
 
 LOG_TAG = "[solana-landing]"
@@ -31,7 +30,6 @@ class RegionCode(str, Enum):
     """Region codes for memo text generation."""
 
     FRA1 = "02"
-    SIN1 = "03"
     DEFAULT = "00"
 
 
@@ -41,9 +39,9 @@ def generate_memo(region: str, provider: str) -> str:
     Layout: ``{region}_{provider}_{rand}_{ts_ms}``. Provider is the existing
     metric ``provider`` label, which already disambiguates an endpoint's
     ``http_endpoint`` (e.g. ``Chainstack``) from its ``tx_endpoint``
-    (``Chainstack_tx``) via the factory in ``common/factory.py``. Length
-    varies by provider (10-17 chars); no measurable impact on landing rate
-    (tx well under 1232-byte cap, memo CU well under ``COMPUTE_LIMIT``).
+    (``Chainstack_tx``), see ``common/factory.py``. Length varies by provider
+    (10-17 chars); no measurable impact on landing rate (tx well under 1232-byte
+    cap, memo CU well under ``COMPUTE_LIMIT``).
     """
     region_id = getattr(RegionCode, region.upper(), RegionCode.DEFAULT).value
     timestamp = int(time.time() * 1000)
@@ -94,35 +92,20 @@ class SolanaLandingMetric(HttpMetric):
     """
 
     serialise_measurement = False
+    probes_tx_endpoint = True
 
-    POLL_INTERVAL = 5.0  # seconds between getTransaction polls
+    # Seconds between getTransaction polls.
+    POLL_INTERVAL = 5.0
     MEMO_PROGRAM_ID = "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo"
 
-    def __init__(
-        self,
-        handler: "MetricsHandler",
-        metric_name: str,
-        labels: MetricLabels,
-        config: MetricConfig,
-        **kwargs: object,
-    ) -> None:
-        """Initialize with handler, metric name, labels, config, and endpoint kwargs."""
-        http_endpoint = kwargs.get("http_endpoint")
-        if http_endpoint is not None and not isinstance(http_endpoint, str):
-            raise TypeError(f"http_endpoint must be str, got {type(http_endpoint)}")
-        super().__init__(
-            handler=handler,
-            metric_name=metric_name,
-            labels=labels,
-            config=config,
-            http_endpoint=http_endpoint,
-        )
-        self.method = "sendTransaction"
-        self.labels.update_label(MetricLabelKey.API_METHOD, self.method)
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Set the API method label and load the signing key."""
+        super().__init__(*args, **kwargs)
+        self.labels.update_label(MetricLabelKey.API_METHOD, "sendTransaction")
 
-        self.private_key: bytes = base58.b58decode(os.environ["SOLANA_PRIVATE_KEY"])
-        self.keypair: Keypair = Keypair.from_bytes(self.private_key)
-        self._slot_diff: int = 0
+        self.keypair = Keypair.from_bytes(
+            base58.b58decode(os.environ["SOLANA_PRIVATE_KEY"])
+        )
 
     def _log_ctx(self) -> str:
         """Return short structured context (provider, region) for log lines."""
@@ -250,11 +233,11 @@ class SolanaLandingMetric(HttpMetric):
         self, session: aiohttp.ClientSession, signature: str, timeout: int
     ) -> int:
         """Poll getTransaction until the tx confirms or the timeout elapses."""
-        end_time: float = time.monotonic() + timeout
+        end_time = time.monotonic() + timeout
         polls = 0
         while time.monotonic() < end_time:
             polls += 1
-            confirmation_slot: int | None = await self._check_status(session, signature)
+            confirmation_slot = await self._check_status(session, signature)
             if confirmation_slot is not None:
                 return confirmation_slot
             await asyncio.sleep(self.POLL_INTERVAL)
@@ -268,7 +251,7 @@ class SolanaLandingMetric(HttpMetric):
     async def _prepare_memo_transaction(
         self, session: aiohttp.ClientSession
     ) -> VersionedTransaction:
-        memo_text: str = generate_memo(
+        memo_text = generate_memo(
             self.labels.require_label(MetricLabelKey.SOURCE_REGION),
             self.labels.require_label(MetricLabelKey.PROVIDER),
         )
@@ -344,49 +327,48 @@ class SolanaLandingMetric(HttpMetric):
     async def fetch_data(self) -> float | None:
         """Send a memo transaction and return elapsed wall-clock time.
 
-        Initializes both response_time and slot_latency metric types, submits
+        Initialises both response_time and slot_latency metric types, submits
         a signed memo transaction, waits for confirmation, and stores the slot
         difference as slot_latency. Also captures the signer's SOL balance via
         a separate value-type so the dashboard can distinguish fee-wallet
         drain from RPC outages.
         """
-        # Since we use here an additional value (metric_type),
-        # let's initialize all used metric types.
+        # Set both value types up front, so a failure zeroes both.
         self.update_metric_value(0, "response_time")
         self.update_metric_value(0, "slot_latency")
 
         async with aiohttp.ClientSession() as session:
             await self._capture_signer_balance(session)
-            tx: VersionedTransaction = await self._prepare_memo_transaction(session)
+            tx = await self._prepare_memo_transaction(session)
 
-            start_slot: int = await self._get_slot(session)
-            start_time: float = time.monotonic()
+            start_slot = await self._get_slot(session)
+            start_time = time.monotonic()
 
-            signature: str = await self._submit(session, tx)
+            signature = await self._submit(session, tx)
             logging.info(
                 f"{LOG_TAG} submitted sig={signature} start_slot={start_slot} "
                 f"{self._log_ctx()}"
             )
 
-            confirmation_slot: int = await self._wait_for_confirmation(
+            confirmation_slot = await self._wait_for_confirmation(
                 session, signature, self.config.timeout
             )
 
             # `response_time` is not representative,
             # we don't use it in the visualizations
-            response_time: float = time.monotonic() - start_time
-            self._slot_diff = confirmation_slot - start_slot
-            if self._slot_diff < 0:
+            response_time = time.monotonic() - start_time
+            slot_diff = confirmation_slot - start_slot
+            if slot_diff < 0:
                 logging.warning(
                     f"{LOG_TAG} negative slot diff sig={signature} "
                     f"confirmation_slot={confirmation_slot} "
                     f"start_slot={start_slot} {self._log_ctx()}"
                 )
                 raise ValueError(
-                    f"negative slot diff: {self._slot_diff} "
+                    f"negative slot diff: {slot_diff} "
                     f"(confirmation={confirmation_slot}, start={start_slot})"
                 )
-            self.update_metric_value(self._slot_diff, "slot_latency")
+            self.update_metric_value(slot_diff, "slot_latency")
             return response_time
 
     def process_data(self, value: float) -> float:

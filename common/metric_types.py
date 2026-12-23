@@ -7,15 +7,18 @@ import socket
 import ssl
 import time
 from abc import abstractmethod
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 from urllib.parse import urlsplit
 
 import aiohttp
 import websockets
 
 from common.base_metric import BaseMetric
+from common.error_text import error_text
 from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
-from common.metrics_handler import MetricsHandler
+
+if TYPE_CHECKING:
+    from common.metrics_handler import MetricsHandler
 
 MAX_RETRIES = 2
 
@@ -83,54 +86,41 @@ class WebSocketMetric(BaseMetric):
     ``BaseMetric.serialise_measurement``.
     """
 
-    serialise_measurement: ClassVar[bool] = False
+    serialise_measurement = False
 
-    def __init__(
-        self,
-        handler: "MetricsHandler",
-        metric_name: str,
-        labels: MetricLabels,
-        config: MetricConfig,
-        ws_endpoint: str | None = None,
-        http_endpoint: str | None = None,
-    ) -> None:
-        """Initialise WebSocket metric and set up subscription ID tracking."""
-        super().__init__(
-            handler, metric_name, labels, config, ws_endpoint, http_endpoint
-        )
-        self.subscription_id: int | None = None
+    subscription_id: int | None = None
 
     @abstractmethod
     async def subscribe(self, websocket: websockets.WebSocketClientProtocol) -> None:
-        """Sets up WebSocket subscription."""
+        """Set up WebSocket subscription."""
 
     @abstractmethod
     async def unsubscribe(self, websocket: websockets.WebSocketClientProtocol) -> None:
-        """Cleans up WebSocket subscription."""
+        """Clean up WebSocket subscription."""
 
     @abstractmethod
     async def listen_for_data(
         self, websocket: websockets.WebSocketClientProtocol
     ) -> dict[str, Any] | None:
-        """Receives WebSocket data."""
+        """Receive WebSocket data."""
 
     async def connect(self) -> websockets.WebSocketClientProtocol:
-        """Creates WebSocket connection."""
-        if self.ws_endpoint is None:
+        """Create WebSocket connection."""
+        endpoint = self.config.endpoints.ws_endpoint
+        if endpoint is None:
             raise ValueError("No WebSocket endpoint configured for this metric")
         # websockets rejects an ssl argument for a plain ws:// URI.
-        secure = urlsplit(self.ws_endpoint).scheme == "wss"
-        websocket: websockets.WebSocketClientProtocol = await websockets.connect(
-            self.ws_endpoint,
+        secure = urlsplit(endpoint).scheme == "wss"
+        return await websockets.connect(
+            endpoint,
             ssl=WS_SSL_CONTEXT if secure else None,
             ping_timeout=10,
             open_timeout=10,
             close_timeout=WS_CLEANUP_TIMEOUT,
         )
-        return websocket
 
     async def collect_metric(self) -> None:
-        """Collects single WebSocket message."""
+        """Collect single WebSocket message."""
         websocket = None
 
         async def _collect_ws_data() -> Any:
@@ -147,7 +137,7 @@ class WebSocketMetric(BaseMetric):
             data = await asyncio.wait_for(
                 _collect_ws_data(), timeout=self.config.timeout
             )
-            latency: int | float = self.process_data(data)
+            latency = self.process_data(data)
             self.update_metric_value(latency)
             self.mark_success()
 
@@ -174,7 +164,9 @@ class WebSocketMetric(BaseMetric):
                 except asyncio.CancelledError:
                     logging.info("Unsubscribe interrupted by cancellation")
                 except Exception as e:
-                    logging.debug(f"Unsubscribe attempt on closed connection: {e!s}")
+                    logging.debug(
+                        f"Unsubscribe attempt on closed connection: {error_text(e)}"
+                    )
 
                 # Close can be called even on closed connections (it's idempotent).
                 # Not wrapped in a timeout: close_timeout bounds it, and cutting
@@ -184,7 +176,7 @@ class WebSocketMetric(BaseMetric):
                 except asyncio.CancelledError:
                     logging.info("WebSocket close interrupted by cancellation")
                 except Exception as e:
-                    logging.debug(f"WebSocket close attempt: {e!s}")
+                    logging.debug(f"WebSocket close attempt: {error_text(e)}")
 
 
 class HttpMetric(BaseMetric):
@@ -192,11 +184,14 @@ class HttpMetric(BaseMetric):
 
     @abstractmethod
     async def fetch_data(self) -> float | None:
-        """Fetches HTTP endpoint data."""
+        """Fetch HTTP endpoint data."""
 
     def get_endpoint(self) -> str:
-        """Returns appropriate endpoint based on method."""
-        return str(self.config.endpoints.get_endpoint())
+        """Return the HTTP endpoint the metric calls."""
+        endpoint = self.config.endpoints.main_endpoint
+        if endpoint is None:
+            raise ValueError("No HTTP endpoint configured for this metric")
+        return endpoint
 
     async def collect_metric(self) -> None:
         """Collect a single HTTP metric, applying timeout and error handling."""
@@ -205,7 +200,7 @@ class HttpMetric(BaseMetric):
                 self.fetch_data(), timeout=self.config.timeout
             )
             if data is not None:
-                latency: int | float = self.process_data(data)
+                latency = self.process_data(data)
                 self.update_metric_value(latency)
                 self.mark_success()
                 return
@@ -233,7 +228,6 @@ class HttpCallLatencyMetricBase(HttpMetric):
     @abstractmethod
     def method(self) -> str:
         """RPC method name to be implemented by subclasses."""
-        pass
 
     def __init__(
         self,
@@ -241,32 +235,16 @@ class HttpCallLatencyMetricBase(HttpMetric):
         metric_name: str,
         labels: MetricLabels,
         config: MetricConfig,
-        method_params: dict[str, Any] | list[Any] | None = None,
-        **kwargs: Any,
+        state_data: dict[str, Any] | None = None,
     ) -> None:
-        """Initialise metric, validate state, and build the base JSON-RPC request."""
-        state_data = kwargs.get("state_data", {})
-        if not self.validate_state(state_data):
+        """Validate the state, then build the request from it."""
+        if not self.validate_state(state_data or {}):
             raise ValueError(f"Invalid state data for {self.method}")
+        super().__init__(handler, metric_name, labels, config, state_data)
 
-        super().__init__(
-            handler=handler,
-            metric_name=metric_name,
-            labels=labels,
-            config=config,
-        )
-
-        self.method_params: dict[str, Any] | list[Any] = (
-            self.get_params_from_state(state_data)
-            if method_params is None
-            else method_params
-        )
+        self.method_params = self.get_params_from_state(self.state_data)
         self.labels.update_label(MetricLabelKey.API_METHOD, self.method)
         self._base_request = self._build_base_request()
-        self._captured_block_number: int | None = None
-        self._captured_balance: int | None = None
-        self._captured_peer_ip: str | None = None
-        self._captured_conn_time: float | None = None
 
     def mark_failure(self) -> None:
         """Mark metric as failed and clear any captured response fields."""
@@ -341,13 +319,11 @@ class HttpCallLatencyMetricBase(HttpMetric):
 
     async def fetch_data(self) -> float:
         """Measure single request latency with detailed timing."""
-        endpoint: str | None = self.config.endpoints.get_endpoint()
-        if endpoint is None:
-            raise ValueError("No HTTP endpoint configured for this metric")
+        endpoint = self.get_endpoint()
 
         # Add trace config for detailed timing
         trace_config = aiohttp.TraceConfig()
-        timing: dict[str, float] = {}
+        timing = {}
 
         async def on_connection_create_start(
             session: Any, context: Any, params: Any
@@ -374,7 +350,7 @@ class HttpCallLatencyMetricBase(HttpMetric):
             response = None
 
             for retry_count in range(MAX_RETRIES):
-                start_time: float = time.monotonic()
+                start_time = time.monotonic()
                 response = await self._send_request(session, endpoint)
                 response_time = time.monotonic() - start_time
                 self._captured_peer_ip = peer.ip
@@ -421,7 +397,7 @@ class HttpCallLatencyMetricBase(HttpMetric):
         )
 
     def _on_json_response(self, json_response: dict[str, Any]) -> None:
-        """Hook called after a successful JSON-RPC response.
+        """Capture fields from a successful JSON-RPC response.
 
         Override in subclasses to capture response fields (e.g. block number).
         The default implementation does nothing.
@@ -474,10 +450,9 @@ class EVMAccBalanceLatencyMetric(HttpCallLatencyMetricBase):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Stash the historical block hex for the balance_observed emit step."""
-        state_data = kwargs.get("state_data") or {}
         super().__init__(*args, **kwargs)
         # validate_state guarantees old_block is present, so direct access is safe.
-        self._old_block_hex: str = state_data["old_block"]
+        self._old_block_hex = self.state_data["old_block"]
 
     @property
     def method(self) -> str:
@@ -502,13 +477,13 @@ class EVMAccBalanceLatencyMetric(HttpCallLatencyMetricBase):
                 self._captured_balance = int(result, 16)
 
 
+# Topic 0 of the ERC-20 ``Transfer(address,address,uint256)`` event.
 ERC20_TRANSFER_TOPIC = (
     "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 )
-"""Topic 0 of the ERC-20 ``Transfer(address,address,uint256)`` event."""
 
+# Blocks in each eth_getLogs query, counted from the state's old block.
 GET_LOGS_BLOCK_SPAN = 100
-"""Blocks in each eth_getLogs query, counted from the state's old block."""
 
 
 class EVMEthCallLatencyMetric(HttpCallLatencyMetricBase):
@@ -608,7 +583,7 @@ class EVMGetLogsLatencyMetric(HttpCallLatencyMetricBase):
     @classmethod
     def get_params_from_state(cls, state_data: dict[str, Any]) -> list[Any]:
         """Build an eth_getLogs filter over the subclass's contract."""
-        from_block_hex: str = state_data["old_block"]
+        from_block_hex = state_data["old_block"]
         log_filter: dict[str, Any] = {
             "fromBlock": from_block_hex,
             "toBlock": hex(int(from_block_hex, 16) + GET_LOGS_BLOCK_SPAN),

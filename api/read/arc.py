@@ -15,9 +15,7 @@ from metrics.arc import (
     HTTPEthCallLatencyMetric,
     HTTPGetLogsLatencyMetric,
 )
-from metrics.ethereum import (
-    WSBlockLatencyMetric,
-)
+from metrics.ethereum import WSBlockLatencyMetric
 
 METRIC_NAME = f"{MetricsServiceConfig.METRIC_PREFIX}response_latency_seconds"
 

@@ -2,7 +2,6 @@
 
 from common.verify.anchor import (
     AnchorDisagreementError,
-    AnchorError,
     AnchorPartialResponseError,
     fetch_account_proof,
     fetch_agreed_anchor,
@@ -17,7 +16,6 @@ from common.verify.providers import (
 
 __all__ = [
     "AnchorDisagreementError",
-    "AnchorError",
     "AnchorPartialResponseError",
     "ProofError",
     "all_provider_entries_for",

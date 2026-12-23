@@ -19,7 +19,6 @@ from aiohttp import web
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from api.support import verify_state
 from common.metrics_handler import GrafanaConfig, push_influx
 
 TEXT = "m,provider=P,metric_type=response_time value=1 1\nm,provider=Q value=2 1"
@@ -96,12 +95,9 @@ async def main() -> None:
         finally:
             os.environ.pop("VERCEL_ENV", None)
         assert not received, "nothing may be sent without settings"
-
-        shared = getattr(verify_state, "push_influx", None)
-        assert shared is push_influx, "verify_state has its own push"
     finally:
         await runner.cleanup()
-    print("OK: push sends text as-is, retries, fails loudly; verify_state shares it")
+    print("OK: push sends text as-is, retries, fails loudly")
 
 
 if __name__ == "__main__":

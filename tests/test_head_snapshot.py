@@ -148,7 +148,7 @@ async def check_round(base: str) -> None:
     handler = MetricsHandler(
         "TestChain", [(FakeWs, "m"), (FakeTimed, "m")], head_query=EVM_HEAD
     )
-    _, text = await handler.handle()
+    text = await handler.handle()
     timed = [t for k, t in EVENTS if k == "timed"]
     heads = [t for k, t in EVENTS if k == "head"]
     exempt = [t for k, t in EVENTS if k == "exempt"]
@@ -179,7 +179,7 @@ async def check_round(base: str) -> None:
     saved = MetricsServiceConfig.MEASUREMENT_BUDGET_SECONDS
     MetricsServiceConfig.MEASUREMENT_BUDGET_SECONDS = 5
     try:
-        _, text = await MetricsHandler(
+        text = await MetricsHandler(
             "TestChain", [(FakeTimed, "m")], head_query=EVM_HEAD
         ).handle()
     finally:
@@ -221,4 +221,5 @@ async def main() -> None:
     print("OK: block lag comes from simultaneous readings; misses are not lag")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

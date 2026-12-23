@@ -4,32 +4,20 @@ import asyncio
 import json
 import logging
 import os
-from collections.abc import Coroutine
 from http.server import BaseHTTPRequestHandler
 from typing import Any
 
 from common.cron_auth import cron_request_authorized
+from common.error_text import error_text
 from common.state.blob_storage import BlobConfig, BlobStorageHandler
-from common.state.blockchain_fetcher import BlockchainData, BlockchainDataFetcher
+from common.state.blockchain_fetcher import BlockchainDataFetcher
 from common.state.blockchain_state import BlockchainState
-from config.defaults import BlobStorageConfig
+from common.verify.providers import CHAINSTACK_PROVIDER_NAME
+from config.defaults import BlobStorageConfig, MetricsServiceConfig
 
-SUPPORTED_BLOCKCHAINS: list[str] = [
-    "ethereum",
-    "solana",
-    "base",
-    "arbitrum",
-    "bnb",
-    "hyperliquid",
-    "robinhood",
-    "arc",
-]
-ALLOWED_PROVIDERS: set[str] = {
-    "Chainstack"
-}  # To reduce number of RPC calls, use only one provider here
-ALLOWED_REGIONS: set[str] = {
-    "fra1"
-}  # To reduce number of RPC calls, use only one region here
+SUPPORTED_BLOCKCHAINS = list(MetricsServiceConfig.BLOCK_OFFSET_RANGES)
+# One region and one provider are enough: every region reads the same state.
+ALLOWED_REGIONS = {"fra1"}
 
 
 class MissingEndpointsError(Exception):
@@ -37,8 +25,8 @@ class MissingEndpointsError(Exception):
 
     def __init__(self, missing_chains: set[str]) -> None:
         """Initialise with the set of chains that have no configured endpoint."""
-        self.missing_chains: set[str] = missing_chains
-        chains: str = ", ".join(missing_chains)
+        self.missing_chains = missing_chains
+        chains = ", ".join(missing_chains)
         super().__init__(f"Missing Chainstack endpoints for: {chains}")
 
 
@@ -52,25 +40,24 @@ class StateUpdateManager:
 
     def __init__(self) -> None:
         """Initialise blob storage config from environment variables."""
-        store_id: str | None = os.getenv("STORE_ID")
-        token: str | None = os.getenv("VERCEL_BLOB_TOKEN")
+        store_id = os.getenv("STORE_ID")
+        token = os.getenv("VERCEL_BLOB_TOKEN")
         if not store_id or not token:
             raise ValueError("Missing required blob storage configuration")
 
         self.blob_config = BlobConfig(store_id=store_id, token=token)
-        self.logger: logging.Logger = logging.getLogger(__name__)
 
     async def _get_chainstack_endpoints(self) -> dict[str, str]:
         """Get Chainstack endpoints for supported blockchains."""
         endpoints = json.loads(os.getenv("ENDPOINTS", "{}"))
-        chainstack_endpoints: dict[str, str] = {}
-        missing_chains: set[str] = set(SUPPORTED_BLOCKCHAINS)
+        chainstack_endpoints = {}
+        missing_chains = set(SUPPORTED_BLOCKCHAINS)
 
         for provider in endpoints.get("providers", []):
             blockchain = provider["blockchain"].lower()
             if (
                 blockchain in SUPPORTED_BLOCKCHAINS
-                and provider["name"] in ALLOWED_PROVIDERS
+                and provider["name"] == CHAINSTACK_PROVIDER_NAME
                 and blockchain not in chainstack_endpoints
             ):
                 chainstack_endpoints[blockchain] = provider["http_endpoint"]
@@ -86,7 +73,7 @@ class StateUpdateManager:
         try:
             state = await BlockchainState.get_all()
         except Exception as e:
-            self.logger.warning(f"Failed to get previous state data: {e}")
+            logging.warning(f"Failed to get previous state data: {error_text(e)}")
             return {}
         return {
             chain: state[chain] for chain in SUPPORTED_BLOCKCHAINS if state.get(chain)
@@ -100,7 +87,7 @@ class StateUpdateManager:
         ) -> tuple[str, dict[str, str]]:
             try:
                 fetcher = BlockchainDataFetcher(endpoint)
-                data: BlockchainData = await asyncio.wait_for(
+                data = await asyncio.wait_for(
                     fetcher.fetch_latest_data(blockchain),
                     BlobStorageConfig.STATE_FETCH_DEADLINE,
                 )
@@ -116,24 +103,20 @@ class StateUpdateManager:
                     }
 
                 if blockchain in previous_data:
-                    self.logger.warning(f"Using previous data for {blockchain}")
+                    logging.warning(f"Using previous data for {blockchain}")
                     return blockchain, previous_data[blockchain]
 
-                self.logger.warning(f"Returning empty data for {blockchain}")
+                logging.warning(f"Returning empty data for {blockchain}")
                 return blockchain, {"block": "", "tx": "", "old_block": ""}
             except Exception as e:
-                self.logger.error(
-                    f"Failed to fetch {blockchain} data: {type(e).__name__}: {e}"
-                )
+                logging.error(f"Failed to fetch {blockchain} data: {error_text(e)}")
                 if blockchain in previous_data:
-                    self.logger.warning(
-                        f"Using previous data for {blockchain} after error"
-                    )
+                    logging.warning(f"Using previous data for {blockchain} after error")
                     return blockchain, previous_data[blockchain]
-                self.logger.warning(f"Returning empty data for {blockchain}")
+                logging.warning(f"Returning empty data for {blockchain}")
                 return blockchain, {"block": "", "tx": "", "old_block": ""}
 
-        tasks: list[Coroutine[Any, Any, tuple[str, dict[str, str]]]] = [
+        tasks = [
             fetch_single(blockchain, endpoint)
             for blockchain, endpoint in providers.items()
         ]
@@ -147,27 +130,13 @@ class StateUpdateManager:
         if os.getenv("VERCEL_REGION") not in ALLOWED_REGIONS:
             return "Region not authorized for state updates"
 
-        try:
-            previous_data: dict[str, Any] = await self._get_previous_data()
-
-            chainstack_endpoints: dict[
-                str, str
-            ] = await self._get_chainstack_endpoints()
-            blockchain_data: dict[str, Any] = await self._collect_blockchain_data(
-                chainstack_endpoints, previous_data
-            )
-
-            blob_handler = BlobStorageHandler(self.blob_config)
-            await blob_handler.update_data(blockchain_data)
-
-            return "State updated successfully"
-
-        except MissingEndpointsError as e:
-            self.logger.error(f"Configuration error: {e}")
-            raise
-        except Exception as e:
-            self.logger.error(f"State update failed: {e}")
-            raise
+        previous_data = await self._get_previous_data()
+        chainstack_endpoints = await self._get_chainstack_endpoints()
+        blockchain_data = await self._collect_blockchain_data(
+            chainstack_endpoints, previous_data
+        )
+        await BlobStorageHandler(self.blob_config).update_data(blockchain_data)
+        return "State updated successfully"
 
 
 class handler(BaseHTTPRequestHandler):
@@ -177,23 +146,25 @@ class handler(BaseHTTPRequestHandler):
         """Handle GET request: authenticate then run state update."""
         if not cron_request_authorized(self.headers.get("Authorization")):
             self.send_response(401)
+            self.send_header("Content-type", "text/plain")
             self.end_headers()
             self.wfile.write(b"Unauthorized")
             return
 
-        loop: asyncio.AbstractEventLoop = asyncio.new_event_loop()
+        loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
 
         try:
-            result: str = loop.run_until_complete(StateUpdateManager().update())
+            result = loop.run_until_complete(StateUpdateManager().update())
             self.send_response(200)
             self.send_header("Content-type", "text/plain")
             self.end_headers()
             self.wfile.write(result.encode())
         except Exception as e:
+            logging.error(f"State update failed: {error_text(e)}")
             self.send_response(500)
             self.send_header("Content-type", "text/plain")
             self.end_headers()
-            self.wfile.write(str(e).encode())
+            self.wfile.write(b"Internal Server Error")
         finally:
             loop.close()

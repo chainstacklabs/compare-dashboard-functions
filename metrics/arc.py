@@ -7,8 +7,9 @@ from common.metric_types import (
     EVMGetLogsLatencyMetric,
 )
 
-# Verified active contracts on Arc mainnet (chain 5042), 2026-09-16.
-USDC = "0x3600000000000000000000000000000000000000"  # gas-token predeploy (6 dec)
+# Gas-token predeploy (6 decimals), verified active on Arc mainnet (chain 5042),
+# 2026-09-16.
+USDC = "0x3600000000000000000000000000000000000000"
 
 
 class HTTPEthCallLatencyMetric(EVMEthCallLatencyMetric):

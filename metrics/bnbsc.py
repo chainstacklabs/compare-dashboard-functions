@@ -24,7 +24,7 @@ class HTTPAccBalanceLatencyMetric(EVMAccBalanceLatencyMetric):
     """eth_getBalance latency for BNB Smart Chain."""
 
     # WBNB holds 1M+ BNB; active wraps/unwraps produce frequent balance deltas
-    # at OLD_BLOCK.
+    # at the old block.
     probe_address = WBNB
 
 

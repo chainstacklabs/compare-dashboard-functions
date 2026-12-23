@@ -33,11 +33,16 @@ select = [
     "C",   # mccabe complexity
     "N",   # naming
     "D",   # pydocstyle
+    "D401", # imperative docstrings; the google convention leaves it out
     "UP",  # pyupgrade
     "ANN", # annotations
-    "RUF"  # ruff-specific rules
+    "RUF", # ruff-specific rules
+    "PIE", # unnecessary code
+    "RET", # return statements
+    "SIM", # simplifications
+    "TC"   # type-checking imports
 ]
-ignore = ["D203", "D213", "ANN401"]
+ignore = ["D203", "D213", "ANN401", "TC003", "TC006"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["common", "metrics"]

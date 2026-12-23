@@ -12,6 +12,10 @@ from common.error_text import error_text
 from config.defaults import BlobStorageConfig, MetricsServiceConfig
 
 
+class BlockNotAvailableError(Exception):
+    """Raised when a Solana node has no block for the requested slot."""
+
+
 @dataclass
 class BlockchainData:
     """Container for blockchain state data."""
@@ -31,53 +35,43 @@ class BlockchainDataFetcher:
 
     def __init__(self, http_endpoint: str) -> None:
         """Initialise fetcher with the HTTP endpoint URL and retry settings."""
-        self.http_endpoint: str = http_endpoint
-        self._headers: dict[str, str] = {"Content-Type": "application/json"}
+        self.http_endpoint = http_endpoint
+        self._headers = {"Content-Type": "application/json"}
         self._timeout = aiohttp.ClientTimeout(total=BlobStorageConfig.STATE_RPC_TIMEOUT)
         self._max_retries = 3
-        self._retry_delay: float = 5
-
-        logging.basicConfig(
-            level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
-        )
-        self._logger: logging.Logger = logging.getLogger(__name__)
+        self._retry_delay = 5.0
 
     async def _make_rpc_request(
         self, method: str, params: list[Any] | dict[str, Any] | None = None
     ) -> Any:
-        """Makes a JSON-RPC request with retries."""
+        """Make a JSON-RPC request with retries."""
         request = {"jsonrpc": "2.0", "method": method, "params": params or [], "id": 1}
 
-        for attempt in range(1, self._max_retries + 1):
+        attempt = 1
+        while True:
             try:
-                async with aiohttp.ClientSession(timeout=self._timeout) as session:
-                    async with session.post(
+                async with (
+                    aiohttp.ClientSession(timeout=self._timeout) as session,
+                    session.post(
                         self.http_endpoint, headers=self._headers, json=request
-                    ) as response:
-                        data = await response.json()
+                    ) as response,
+                ):
+                    data = await response.json()
+                if "error" in data:
+                    error = data["error"]
+                    if error.get("code") == -32004:
+                        raise BlockNotAvailableError(str(error))
+                    raise ValueError(f"RPC error: {error}")
+                return data.get("result")
 
-                        if "error" in data:
-                            error = data["error"]
-                            if error.get("code") == -32004:
-                                raise ValueError(f"Block not available: {error}")
-                            if attempt < self._max_retries:
-                                self._logger.warning(
-                                    f"Attempt {attempt} failed: {error}"
-                                )
-                                await asyncio.sleep(self._retry_delay)
-                                continue
-                            raise ValueError(f"RPC error after all retries: {error}")
-
-                        return data.get("result")
-
-            except Exception as e:
-                if "Block not available" in str(e):
-                    raise
-                if attempt < self._max_retries:
-                    self._logger.warning(f"Attempt {attempt} failed: {error_text(e)}")
-                    await asyncio.sleep(self._retry_delay)
-                    continue
+            except BlockNotAvailableError:
                 raise
+            except Exception as e:
+                if attempt == self._max_retries:
+                    raise
+                logging.warning(f"Attempt {attempt} failed: {error_text(e)}")
+                await asyncio.sleep(self._retry_delay)
+                attempt += 1
 
     async def _get_block_in_range(
         self, slot_start: int, slot_end: int
@@ -102,16 +96,13 @@ class BlockchainDataFetcher:
                     return current_slot, block
                 current_slot -= 1
 
-            except ValueError as e:
-                if "Block not available" in str(e):
-                    current_slot -= 1
-                    continue
-                raise
+            except BlockNotAvailableError:
+                current_slot -= 1
 
         return None, None
 
     async def _fetch_evm_data(self, blockchain: str) -> BlockchainData:
-        """Fetches latest block data from EVM-compatible chains."""
+        """Fetch latest block data from EVM-compatible chains."""
         try:
             latest_block = await self._make_rpc_request(
                 "eth_getBlockByNumber", ["latest", False]
@@ -120,9 +111,7 @@ class BlockchainDataFetcher:
                 return BlockchainData.empty()
 
             latest_number = int(latest_block["number"], 16)
-            offset_range = MetricsServiceConfig.BLOCK_OFFSET_RANGES.get(
-                blockchain.lower(), (7200, 14400)
-            )
+            offset_range = MetricsServiceConfig.BLOCK_OFFSET_RANGES[blockchain.lower()]
             offset = random.randint(offset_range[0], offset_range[1])
             old_number = max(0, latest_number - offset)
 
@@ -142,11 +131,11 @@ class BlockchainDataFetcher:
             )
 
         except Exception as e:
-            self._logger.error(f"EVM fetch failed: {error_text(e)}")
+            logging.error(f"EVM fetch failed: {error_text(e)}")
             return BlockchainData.empty()
 
     async def _fetch_solana_data(self) -> BlockchainData:
-        """Fetches latest block data from Solana."""
+        """Fetch latest block data from Solana."""
         try:
             block_info = await self._make_rpc_request(
                 "getLatestBlockhash", [{"commitment": "finalized"}]
@@ -166,9 +155,7 @@ class BlockchainDataFetcher:
 
             tx_sig = latest_block.get("signatures", [""])[0]
 
-            offset_range = MetricsServiceConfig.BLOCK_OFFSET_RANGES.get(
-                "solana", (432000, 648000)
-            )
+            offset_range = MetricsServiceConfig.BLOCK_OFFSET_RANGES["solana"]
             offset = random.randint(offset_range[0], offset_range[1])
             target_slot = max(0, actual_latest_slot - offset)
             old_slot, _ = await self._get_block_in_range(target_slot - 10, target_slot)
@@ -180,26 +167,11 @@ class BlockchainDataFetcher:
             )
 
         except Exception as e:
-            self._logger.error(f"Solana fetch failed: {error_text(e)}")
+            logging.error(f"Solana fetch failed: {error_text(e)}")
             return BlockchainData.empty()
 
     async def fetch_latest_data(self, blockchain: str) -> BlockchainData:
-        """Fetches latest block and transaction data for specified blockchain."""
-        try:
-            if blockchain.lower() in (
-                "ethereum",
-                "base",
-                "arbitrum",
-                "bnb",
-                "hyperliquid",
-                "robinhood",
-                "arc",
-            ):
-                return await self._fetch_evm_data(blockchain)
-            elif blockchain.lower() == "solana":
-                return await self._fetch_solana_data()
-            raise ValueError(f"Unsupported blockchain: {blockchain}")
-
-        except Exception as e:
-            self._logger.error(f"Failed to fetch {blockchain} data: {error_text(e)}")
-            return BlockchainData.empty()
+        """Fetch the chain's latest block and transaction; empty on failure."""
+        if blockchain.lower() == "solana":
+            return await self._fetch_solana_data()
+        return await self._fetch_evm_data(blockchain)

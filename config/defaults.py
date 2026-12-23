@@ -59,9 +59,7 @@ class MetricsServiceConfig:
     # plus 64 bytes per account for the program and the fee payer.
     LOADED_ACCOUNTS_DATA_SIZE_LIMIT = 32_768
 
-    METRIC_PREFIX = (
-        "dev_" if os.getenv("VERCEL_ENV") != "production" else ""
-    )  # System env var, standard name
+    METRIC_PREFIX = "dev_" if os.getenv("VERCEL_ENV") != "production" else ""
 
     # Route of each Chainstack HTTP probe, for internal diagnosis only: the egress
     # IP it was sent from and that IP's location, the IP it connected to, and its
@@ -75,7 +73,8 @@ class MetricsServiceConfig:
     SOURCE_TRACE_URL = "https://chainstack.com/cdn-cgi/trace"
     SOURCE_TRACE_TIMEOUT = 1.5
 
-    # Block offset configuration (N blocks back from latest)
+    # Every supported chain, with how far behind the latest block its old block is
+    # picked. update_state fetches state for each chain listed here.
     BLOCK_OFFSET_RANGES: ClassVar[dict[str, tuple[int, int]]] = {
         "ethereum": (7200, 10000),
         "base": (7200, 10000),
@@ -87,7 +86,7 @@ class MetricsServiceConfig:
         "arc": (7200, 14400),
     }
 
-    # Per-chain offset for the v2 verifier (eth_getProof at VERIFY_BLOCK).
+    # Per-chain offset for the verifier (eth_getProof at VERIFY_BLOCK).
     # Sized to fit Chainstack's empirically-measured proof-retention window
     # per chain — proofs are MPT trie nodes which prune ~128 blocks deep on
     # geth-family clients, much shallower than the snapshot-served balance
@@ -128,9 +127,9 @@ class BlobStorageConfig:
     # gets STATE_FETCH_DEADLINE seconds, then falls back to its previous
     # state, which leaves time to write the blob. A single RPC request or
     # blob request is capped separately.
-    STATE_FETCH_DEADLINE: float = 35
-    STATE_RPC_TIMEOUT: float = 10
-    BLOB_REQUEST_TIMEOUT: float = 10
+    STATE_FETCH_DEADLINE = 35.0
+    STATE_RPC_TIMEOUT = 10.0
+    BLOB_REQUEST_TIMEOUT = 10.0
 
     BLOB_BASE_URL = "https://blob.vercel-storage.com"
     BLOB_FILENAME = "blockchain-data.json"

@@ -70,7 +70,7 @@ Endpoints go in the `ENDPOINTS` environment variable as JSON in the shape of [`e
 - `websocket_endpoint`: optional, WebSocket URL for the new-block latency
 - `tx_endpoint`: optional, Solana only; adds a second `<name>_tx` provider for the landing test
 
-Every chain in `SUPPORTED_BLOCKCHAINS` (`api/support/update_state.py`) needs a Chainstack entry in each region's `ENDPOINTS`. If one is missing, `update_state` fails for all chains.
+Every chain in `BLOCK_OFFSET_RANGES` (`config/defaults.py`) needs a Chainstack entry in each region's `ENDPOINTS`. If one is missing, `update_state` fails for all chains.
 
 ## Development
 
@@ -98,12 +98,11 @@ mkdir -p .vercel && vercel api /v9/projects/chainstack-rpc-dashboard-germany --s
 
 1. `metrics/<chain>.py`: the chain's own data. For an EVM chain, subclass the shared probes in `common/metric_types.py`: `call_to`/`call_data` for `eth_call`, `probe_address` for `eth_getBalance`, `log_address`/`log_topics` for `eth_getLogs`.
 2. `api/read/<chain>.py`: the handler listing them, plus the shared probes that need no chain data (`eth_blockNumber`, receipts, traces).
-3. `config/defaults.py`: `BLOCK_OFFSET_RANGES`.
-4. `api/support/update_state.py`: `SUPPORTED_BLOCKCHAINS`; for EVM chains also the EVM tuple in `common/state/blockchain_fetcher.py`.
-5. For data correctness on an EVM chain: `VERIFY_BLOCK_OFFSET_RANGES` in `config/defaults.py`, and the chain's entry in `PROBE_ADDRESSES` in `api/support/verify_state.py`.
-6. Cron entries in each `vercel.<region>.json` the chain runs in, and in `vercel.json` if fra1 runs it.
-7. The chain's endpoints in every region's `ENDPOINTS`, before deploying.
-8. The chain's dashboards in `dashboards/`, and the chain in [performance-tool-client](https://github.com/chainstacklabs/performance-tool-client).
+3. `config/defaults.py`: `BLOCK_OFFSET_RANGES`, which also makes `update_state` fetch the chain.
+4. For data correctness on an EVM chain: `VERIFY_BLOCK_OFFSET_RANGES` in `config/defaults.py`, and the chain's entry in `PROBE_ADDRESSES` in `api/support/verify_state.py`.
+5. Cron entries in each `vercel.<region>.json` the chain runs in, and in `vercel.json` if fra1 runs it.
+6. The chain's endpoints in every region's `ENDPOINTS`, before deploying.
+7. The chain's dashboards in `dashboards/`, and the chain in [performance-tool-client](https://github.com/chainstacklabs/performance-tool-client).
 
 A new chain emits nothing until `update_state` has run once, up to 15 minutes after deploy.
 

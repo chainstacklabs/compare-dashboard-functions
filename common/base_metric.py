@@ -48,34 +48,44 @@ class BaseMetric(ABC):
 
     serialise_measurement: ClassVar[bool] = True
 
+    # Also measure the provider's tx_endpoint, reported as "<provider>_tx".
+    probes_tx_endpoint: ClassVar[bool] = False
+
+    # What a probe captured besides its latency. The handler emits what is set.
+    _captured_block_number: int | None = None
+    _captured_balance: int | None = None
+    _old_block_hex: str | None = None
+    _captured_account_hash: float | None = None
+    _anchor_slot_hex: str | None = None
+    _captured_peer_ip: str | None = None
+    _captured_conn_time: float | None = None
+
     def __init__(
         self,
         handler: "MetricsHandler",
         metric_name: str,
         labels: MetricLabels,
         config: MetricConfig,
-        ws_endpoint: str | None = None,
-        http_endpoint: str | None = None,
+        state_data: dict[str, Any] | None = None,
     ) -> None:
-        """Initialise metric with handler, name, labels, config, and endpoints."""
-        self.metric_name: str = metric_name
-        self.labels: MetricLabels = labels
-        self.config: MetricConfig = config
-        self.ws_endpoint: str | None = ws_endpoint
-        self.http_endpoint: str | None = http_endpoint
+        """Set up the metric and register it with the handler."""
+        self.metric_name = metric_name
+        self.labels = labels
+        self.config = config
+        self.state_data = state_data or {}
         self.values: dict[str, MetricValue] = {}
         handler._instances.append(self)
 
     @abstractmethod
     async def collect_metric(self) -> None:
-        """Collects metric data."""
+        """Collect metric data."""
 
     @abstractmethod
     def process_data(self, data: Any) -> int | float:
-        """Processes raw data into metric value."""
+        """Process raw data into metric value."""
 
     def get_influx_format(self) -> list[str]:
-        """Returns metrics in Influx line protocol format.
+        """Return metrics in Influx line protocol format.
 
         Per-value labels passed via ``update_metric_value(labels=...)`` are
         appended to the tag line for that ``value_type`` only. Keys that
@@ -87,7 +97,7 @@ class BaseMetric(ABC):
             raise ValueError("No metric values set")
 
         metrics = []
-        base_tags: str = ",".join(
+        base_tags = ",".join(
             [f"{label.key.value}={label.value}" for label in self.labels.labels]
         )
         reserved_keys = {label.key.value for label in self.labels.labels} | {
@@ -95,12 +105,7 @@ class BaseMetric(ABC):
         }
 
         for value_type, metric_value in self.values.items():
-            tags: str = base_tags
-            if tags:
-                tags = f"{base_tags},metric_type={value_type}"
-            else:
-                tags = f"metric_type={value_type}"
-
+            tags = f"{base_tags},metric_type={value_type}"
             if metric_value.labels:
                 extra = ",".join(
                     f"{k}={v}"
@@ -110,12 +115,8 @@ class BaseMetric(ABC):
                 if extra:
                     tags = f"{tags},{extra}"
 
-            metric_line: str = metric_value.measurement or self.metric_name
-            if tags:
-                metric_line += f",{tags}"
-            metric_line += f" value={metric_value.value}"
-
-            metrics.append(metric_line)
+            measurement = metric_value.measurement or self.metric_name
+            metrics.append(f"{measurement},{tags} value={metric_value.value}")
 
         return metrics
 
@@ -126,7 +127,7 @@ class BaseMetric(ABC):
         labels: dict[str, str] | None = None,
         measurement: str | None = None,
     ) -> None:
-        """Updates metric value, preserving existing labels if present.
+        """Update metric value, preserving existing labels if present.
 
         ``labels`` attaches per-value tags that ``get_influx_format`` appends
         to the output line for this ``value_type`` only. Keys that collide
@@ -154,20 +155,20 @@ class BaseMetric(ABC):
         )
 
     def mark_success(self) -> None:
-        """Sets response status to success."""
+        """Set the response status to success."""
         self.labels.update_label(MetricLabelKey.RESPONSE_STATUS, "success")
 
     def mark_failure(self) -> None:
-        """Sets failure status and zeros all existing metric types."""
+        """Set the failed status and zero all existing metric types."""
         self.labels.update_label(MetricLabelKey.RESPONSE_STATUS, "failed")
         value_types = list(self.values.keys())
         for value_type in value_types:
             self.update_metric_value(0, value_type)
 
     def handle_error(self, error: Exception) -> None:
-        """Logs error and sets default value if none exists."""
+        """Log the error and set a default value if none exists."""
         if isinstance(error, aiohttp.ClientResponseError):
-            status_code: int = error.status
+            status_code = error.status
             if status_code in MetricsServiceConfig.IGNORED_HTTP_ERRORS:
                 logging.warning(
                     f"Ignoring HTTP error [{status_code}] for "

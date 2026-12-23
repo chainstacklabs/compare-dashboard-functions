@@ -127,7 +127,7 @@ class HTTPGetBlockLatencyMetric(HttpCallLatencyMetricBase):
 # a provider serves stale or non-canonical state, or, rarely, when the supply
 # changes between two providers' reads. ``minContextSlot`` is only a floor: a
 # provider that has not reached that slot returns an error instead.
-_AGREEMENT_PROBE_ACCOUNT: str = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+_AGREEMENT_PROBE_ACCOUNT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 
 
 class HTTPAccountAgreementMetric(HttpCallLatencyMetricBase):
@@ -136,7 +136,7 @@ class HTTPAccountAgreementMetric(HttpCallLatencyMetricBase):
     Reads ``getAccountInfo`` for the USDC mint at finalized commitment. Solana
     RPC has no historical account reads, so each provider answers from its
     current finalized slot; ``minContextSlot`` (``state_data["old_block"]``,
-    the same field the v1 balance probes use) is only a floor. The captured
+    the same field the EVM balance probes use) is only a floor. The captured
     fields (owner, lamports, executable, rentEpoch, base64 data) are
     canonicalised and hashed to a 52-bit float, then emitted as
     ``metric_type=account_observed`` with ``block_number`` set to the round's
@@ -169,11 +169,8 @@ class HTTPAccountAgreementMetric(HttpCallLatencyMetricBase):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Stash the anchor slot hex for the account_observed emit step."""
-        state_data = kwargs.get("state_data") or {}
         super().__init__(*args, **kwargs)
-        anchor_slot = int(state_data["old_block"])
-        self._anchor_slot_hex: str = hex(anchor_slot)
-        self._captured_account_hash: float | None = None
+        self._anchor_slot_hex = hex(int(self.state_data["old_block"]))
 
     def mark_failure(self) -> None:
         """Clear the captured hash on failure to suppress the emit."""

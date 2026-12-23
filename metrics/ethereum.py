@@ -4,11 +4,11 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import websockets
 
-from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
+from common.metric_config import MetricLabelKey
 from common.metric_types import (
     ERC20_TRANSFER_TOPIC,
     EVMAccBalanceLatencyMetric,
@@ -16,9 +16,6 @@ from common.metric_types import (
     EVMGetLogsLatencyMetric,
     WebSocketMetric,
 )
-
-if TYPE_CHECKING:
-    from common.metrics_handler import MetricsHandler
 
 WS_DEFAULT_TIMEOUT = 20
 
@@ -46,7 +43,7 @@ def block_arrival_latency(block_timestamp: int, now: datetime) -> float:
         ValueError: If the block arrived further ahead of its timestamp.
     """
     block_time = datetime.fromtimestamp(block_timestamp, timezone.utc)
-    latency: float = (now - block_time).total_seconds()
+    latency = (now - block_time).total_seconds()
     if latency < -EARLY_BLOCK_TOLERANCE_SECONDS:
         raise ValueError(
             f"Negative block latency: {latency:.3f}s "
@@ -70,7 +67,7 @@ class HTTPAccBalanceLatencyMetric(EVMAccBalanceLatencyMetric):
 
     # WETH9 — canonical wrap contract on Ethereum mainnet. Holds millions of
     # ETH; native balance changes on every wrap/unwrap, so successive cron
-    # rounds sample meaningfully different values at OLD_BLOCK.
+    # rounds sample meaningfully different values at the old block.
     probe_address = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
 
 
@@ -88,33 +85,9 @@ class WSBlockLatencyMetric(WebSocketMetric):
     and disconnects.
     """
 
-    def __init__(
-        self,
-        handler: "MetricsHandler",
-        metric_name: str,
-        labels: MetricLabels,
-        config: MetricConfig,
-        **kwargs: object,
-    ) -> None:
-        """Initialize WebSocket block latency metric.
-
-        Args:
-            handler: Metrics handler instance
-            metric_name: Name of the metric
-            labels: Metric labels container
-            config: Metric configuration
-            **kwargs: Additional arguments including ws_endpoint
-        """
-        ws_endpoint = kwargs.pop("ws_endpoint", None)
-        if ws_endpoint is not None and not isinstance(ws_endpoint, str):
-            raise TypeError(f"ws_endpoint must be str, got {type(ws_endpoint)}")
-        super().__init__(
-            handler=handler,
-            metric_name=metric_name,
-            labels=labels,
-            config=config,
-            ws_endpoint=ws_endpoint,
-        )
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Set the API method label."""
+        super().__init__(*args, **kwargs)
         self.labels.update_label(MetricLabelKey.API_METHOD, "eth_subscribe")
 
     async def send_with_timeout(
@@ -139,9 +112,9 @@ class WSBlockLatencyMetric(WebSocketMetric):
         """Receive a message with a timeout."""
         try:
             raw = await asyncio.wait_for(websocket.recv(), timeout)
-            message: str = raw.decode("utf-8") if isinstance(raw, bytes) else raw
+            message = raw.decode("utf-8") if isinstance(raw, bytes) else raw
             # Log incoming message size in bytes
-            message_size: int = len(message.encode("utf-8"))
+            message_size = len(message.encode("utf-8"))
             logging.info(
                 f"WebSocket received {message_size} bytes from "
                 f"{self.labels.get_prometheus_labels()}"
@@ -164,7 +137,7 @@ class WSBlockLatencyMetric(WebSocketMetric):
         # Use standard eth_subscribe format without optional parameters
         # The False parameter caused Quicknode to silently accept but never
         # send data
-        subscription_msg: str = json.dumps(
+        subscription_msg = json.dumps(
             {
                 "id": 1,
                 "jsonrpc": "2.0",
@@ -174,7 +147,7 @@ class WSBlockLatencyMetric(WebSocketMetric):
         )
 
         await self.send_with_timeout(websocket, subscription_msg, WS_DEFAULT_TIMEOUT)
-        response: str = await self.recv_with_timeout(websocket, WS_DEFAULT_TIMEOUT)
+        response = await self.recv_with_timeout(websocket, WS_DEFAULT_TIMEOUT)
         subscription_data = json.loads(response)
 
         if subscription_data.get("result") is None:
@@ -193,7 +166,7 @@ class WSBlockLatencyMetric(WebSocketMetric):
             logging.warning("No subscription ID available, skipping unsubscribe.")
             return
 
-        unsubscribe_msg: str = json.dumps(
+        unsubscribe_msg = json.dumps(
             {
                 "id": 2,
                 "jsonrpc": "2.0",
@@ -216,9 +189,9 @@ class WSBlockLatencyMetric(WebSocketMetric):
             Block data dict if received successfully, None otherwise
 
         Raises:
-            asyncio.TimeoutError: If no message received within timeout period
+            TimeoutError: If no message received within timeout period
         """
-        response: str = await self.recv_with_timeout(websocket, WS_DEFAULT_TIMEOUT)
+        response = await self.recv_with_timeout(websocket, WS_DEFAULT_TIMEOUT)
         response_data = json.loads(response)
         if "params" in response_data:
             block: dict[str, Any] = response_data["params"]["result"]
@@ -229,10 +202,10 @@ class WSBlockLatencyMetric(WebSocketMetric):
         """Calculate block latency in seconds.
 
         Args:
-            block (dict): Block data containing timestamp
+            block: Block data containing timestamp
 
         Returns:
-            float: Latency in seconds between block timestamp and current time;
+            Latency in seconds between block timestamp and current time;
             0 for a block that arrived slightly ahead of its timestamp (see
             ``EARLY_BLOCK_TOLERANCE_SECONDS``).
 

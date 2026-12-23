@@ -57,9 +57,8 @@ def test_api_get_prints_error_on_non_200(
     mock_resp = MagicMock()
     mock_resp.status_code = 401
     mock_resp.text = "Unauthorized"
-    with patch("requests.get", return_value=mock_resp):
-        with pytest.raises(RuntimeError):
-            m.api_get(m.load_config(), "/api/folders")
+    with patch("requests.get", return_value=mock_resp), pytest.raises(RuntimeError):
+        m.api_get(m.load_config(), "/api/folders")
     captured = capsys.readouterr()
     assert "401" in captured.out
 

@@ -27,8 +27,8 @@ SECRET = "s3cret-for-test"
 class StubMetricsHandler:
     blockchain = "Stub"
 
-    async def handle(self) -> tuple[str, str]:
-        return "done", ""
+    async def handle(self) -> str:
+        return ""
 
 
 class ProbeHandler(BaseVercelHandler):

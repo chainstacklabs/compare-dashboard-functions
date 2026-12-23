@@ -1,14 +1,13 @@
 """Multi-provider stateRoot quorum + Chainstack proof fetch.
 
-The quorum policy is "all or none" per spec: if any provider in fra1 fails to
-return a valid stateRoot, raise ``AnchorPartialResponse``. If all respond but
-not all agree, raise ``AnchorDisagreement``. The orchestration code in
+The quorum policy is "all or none": if any provider in fra1 fails to
+return a valid stateRoot, raise ``AnchorPartialResponseError``. If all respond but
+not all agree, raise ``AnchorDisagreementError``. The orchestration code in
 ``api/support/verify_state.py`` maps these to the correct ``verifier_status``
 codes (3 and 1 respectively).
 """
 
 import asyncio
-import json
 from typing import Any
 
 import aiohttp
@@ -62,7 +61,7 @@ async def fetch_agreed_anchor(
     tasks = [_fetch_state_root(session, url, block_hex) for url in providers]
     results = await asyncio.gather(*tasks, return_exceptions=True)
 
-    state_roots: set[bytes] = set()
+    state_roots = set()
     for result in results:
         if isinstance(result, BaseException):
             raise AnchorPartialResponseError(
@@ -91,7 +90,7 @@ async def _fetch_state_root(
         (HTTP error, RPC error, missing fields). Wrapped in caller's exception
         handling.
     """
-    payload: dict[str, Any] = {
+    payload = {
         "jsonrpc": "2.0",
         "id": 1,
         "method": "eth_getBlockByNumber",
@@ -99,8 +98,7 @@ async def _fetch_state_root(
     }
     async with session.post(
         url,
-        headers={"Content-Type": "application/json"},
-        data=json.dumps(payload),
+        json=payload,
         timeout=_RPC_TIMEOUT,
     ) as response:
         if response.status != 200:
@@ -130,7 +128,7 @@ async def _rpc_hex_int(
 
     Failure covers HTTP errors, RPC errors, malformed responses and timeouts.
     """
-    payload: dict[str, Any] = {
+    payload = {
         "jsonrpc": "2.0",
         "id": 1,
         "method": method,
@@ -139,8 +137,7 @@ async def _rpc_hex_int(
     try:
         async with session.post(
             url,
-            headers={"Content-Type": "application/json"},
-            data=json.dumps(payload),
+            json=payload,
             timeout=_RPC_TIMEOUT,
         ) as response:
             if response.status != 200:
@@ -197,7 +194,7 @@ async def fetch_account_proof(
     Raises:
         RuntimeError: On HTTP error, RPC error, or malformed response.
     """
-    payload: dict[str, Any] = {
+    payload = {
         "jsonrpc": "2.0",
         "id": 1,
         "method": "eth_getProof",
@@ -205,8 +202,7 @@ async def fetch_account_proof(
     }
     async with session.post(
         url,
-        headers={"Content-Type": "application/json"},
-        data=json.dumps(payload),
+        json=payload,
         timeout=_PROOF_TIMEOUT,
     ) as response:
         if response.status != 200:

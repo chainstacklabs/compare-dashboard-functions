@@ -49,7 +49,7 @@ from metrics.bnbsc import HTTPAccBalanceLatencyMetric as BnbBalance
 from metrics.ethereum import HTTPAccBalanceLatencyMetric as EthereumBalance
 from metrics.robinhood import HTTPAccBalanceLatencyMetric as RobinhoodBalance
 
-ALLOWED_REGIONS: set[str] = {"fra1"}
+ALLOWED_REGIONS = {"fra1"}
 
 # Cap on one chain's round. Its steps run in sequence with up to 15 s each, so
 # without a cap one slow chain can run past the 59 s function limit and cost
@@ -64,10 +64,10 @@ _CHAIN_DEADLINE_S = 40
 # sample different values at VERIFY_BLOCK.
 #
 # Base and Arc are deferred: eth_getProof is not available at a usable
-# VERIFY_BLOCK depth for them, so no proof can be anchored. They keep their v1
+# VERIFY_BLOCK depth for them, so no proof can be anchored. They keep their
 # balance_observed + latency metrics; add them here once historical proofs are
 # available.
-PROBE_ADDRESSES: dict[str, str] = {
+PROBE_ADDRESSES = {
     "Ethereum": EthereumBalance.probe_address,
     "Arbitrum": ArbitrumBalance.probe_address,
     "BNB": BnbBalance.probe_address,
@@ -76,7 +76,7 @@ PROBE_ADDRESSES: dict[str, str] = {
 
 METRIC_NAME = f"{MetricsServiceConfig.METRIC_PREFIX}response_latency_seconds"
 
-# Verifier status codes (per spec).
+# Verifier status codes; the dashboards map them to text.
 STATUS_OK = 0
 STATUS_STATEROOT_DISAGREEMENT = 1
 STATUS_PROOF_MATH_INVALID = 2
@@ -106,10 +106,10 @@ def _format_balance_observed_verified_line(
 ) -> str:
     """Format an Influx line for per-provider ``balance_observed_verified``.
 
-    Distinct from v1's ``balance_observed`` (which is emitted at v1's deep
-    OLD_BLOCK alongside the latency cron) so dashboards can pair each
-    provider's report at VERIFY_BLOCK with the proof-anchored truth at the
-    same block without colliding on the legacy v1 series.
+    Distinct from the probes' ``balance_observed`` (taken at the state's much
+    older block) so dashboards can pair each provider's report at VERIFY_BLOCK
+    with the proof-anchored truth at the same block without mixing the two
+    series.
     """
     return (
         f"{METRIC_NAME},"
@@ -162,7 +162,7 @@ async def _probe_observed_balances(
     ]
     balances = await asyncio.gather(*tasks, return_exceptions=True)
 
-    lines: list[str] = []
+    lines = []
     for (name, _url), balance in zip(provider_entries, balances, strict=True):
         if isinstance(balance, BaseException) or balance is None:
             continue
@@ -225,7 +225,7 @@ async def _verify_chain(
             _format_verifier_status_line(chain, STATUS_STATEROOT_DISAGREEMENT, ts_ns)
         ]
     except AnchorPartialResponseError as e:
-        logging.warning(f"verify_state: anchor partial for {chain}: {e}")
+        logging.warning(f"verify_state: anchor partial for {chain}: {error_text(e)}")
         return [_format_verifier_status_line(chain, STATUS_ANCHOR_UNAVAILABLE, ts_ns)]
 
     # 2. Proof from Chainstack.
@@ -290,7 +290,7 @@ async def _verify_all() -> str:
             return_exceptions=True,
         )
 
-    lines: list[str] = []
+    lines = []
     fallback_ts_ns = time.time_ns()
     for chain, r in zip(chains, results, strict=True):
         if isinstance(r, list):
@@ -318,6 +318,7 @@ class handler(BaseHTTPRequestHandler):
         """Authenticate, gate by region, run verifier, push metrics."""
         if not cron_request_authorized(self.headers.get("Authorization")):
             self.send_response(401)
+            self.send_header("Content-type", "text/plain")
             self.end_headers()
             self.wfile.write(b"Unauthorized")
             return
@@ -329,10 +330,10 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(b"Skipped (wrong region)")
             return
 
-        loop: asyncio.AbstractEventLoop = asyncio.new_event_loop()
+        loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         try:
-            metrics_text: str = loop.run_until_complete(_verify_all())
+            metrics_text = loop.run_until_complete(_verify_all())
             if metrics_text:
                 loop.run_until_complete(
                     push_influx(metrics_text, GrafanaConfig.from_env())

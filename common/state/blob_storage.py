@@ -1,9 +1,8 @@
-"""Blob storage handler for managing blobs in Vercel Blob Storage."""
+"""Writes the blockchain state to Vercel Blob Storage."""
 
 import json
 import time
 from dataclasses import dataclass
-from typing import Any
 
 import aiohttp
 
@@ -22,7 +21,7 @@ class BlobConfig:
 
 
 class BlobStorageHandler:
-    """Handles read and write operations against Vercel Blob Storage."""
+    """Writes the state blob to Vercel Blob Storage."""
 
     def __init__(self, config: BlobConfig) -> None:
         """Initialise handler with blob storage config and set auth headers."""
@@ -32,54 +31,21 @@ class BlobStorageHandler:
             "Content-Type": "application/json",
             "x-store-id": config.store_id,
             "x-add-random-suffix": "false",
+            "x-allow-overwrite": "1",
             "x-access": "private",
             "x-cache-control-max-age": "0",
             "x-mime-type": "application/json",
         }
 
-    async def _make_request(
-        self, method: str, url: str, data: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
+    async def update_data(self, blockchain_data: dict[str, dict[str, str]]) -> None:
+        """Overwrite the state blob in place, so readers always find one."""
+        data = {**blockchain_data, "updated_at": int(time.time())}
+        url = f"{self.config.base_url}/{self.config.folder}/{self.config.filename}"
         timeout = aiohttp.ClientTimeout(total=BlobStorageConfig.BLOB_REQUEST_TIMEOUT)
         async with aiohttp.ClientSession(timeout=timeout) as session:
-            async with session.request(
-                method,
-                url,
-                headers=self._headers,
-                data=json.dumps(data) if data else None,
+            async with session.put(
+                url, headers=self._headers, data=json.dumps(data)
             ) as resp:
                 if resp.status not in (200, 201):
                     text = await resp.text()
-                    raise Exception(f"Blob operation failed: {resp.status} - {text}")
-                body: dict[str, Any] = await resp.json()
-                return body
-
-    async def list_files(self) -> list[dict[str, str]]:
-        """Return all blobs in the configured folder."""
-        list_url: str = f"{self.config.base_url}?prefix={self.config.folder}/"
-        response = await self._make_request("GET", list_url)
-        blobs: list[dict[str, str]] = response.get("blobs", [])
-        return blobs
-
-    async def delete_blobs(self, urls: list[str]) -> None:
-        """Delete blobs at the given URLs."""
-        if not urls:
-            return
-        delete_url = f"{self.config.base_url}/delete"
-        await self._make_request("POST", delete_url, {"urls": urls})
-
-    async def delete_all_files(self) -> None:
-        """Delete all blobs in the configured folder."""
-        files: list[dict[str, str]] = await self.list_files()
-        if files:
-            urls: list[str] = [file["url"] for file in files]
-            await self.delete_blobs(urls)
-
-    async def update_data(self, blockchain_data: dict[str, dict[str, str]]) -> None:
-        """Replace all blobs with a fresh snapshot of blockchain_data."""
-        await self.delete_all_files()
-        data = {**blockchain_data, "updated_at": int(time.time())}
-        blob_url: str = (
-            f"{self.config.base_url}/{self.config.folder}/{self.config.filename}"
-        )
-        await self._make_request("PUT", blob_url, data)
+                    raise RuntimeError(f"Blob write failed: {resp.status} - {text}")

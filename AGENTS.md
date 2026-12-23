@@ -42,4 +42,5 @@ ruff and mypy enforce the rest. These they can't check:
 - `BLOCK_OFFSET_RANGES` in `config/defaults.py` lists the chains `update_state` must cover: one listed chain without a Chainstack entry in a region's `ENDPOINTS` fails `update_state`, and no chain gets fresh state. A correct local `endpoints.json` proves nothing about production.
 - `.vercelignore` is an allow-list. A new top-level path the functions need must be added as `!/<path>`. Production installs the runtime dependencies from `uv.lock`.
 - `vercel.json` is a copy of `vercel.fra1.json` that deploys overwrite. Change function settings in every `vercel.<region>.json`.
+- With Fluid compute, one process can serve two requests at once, in threads. Anything a request changes at module or class level is shared, so probe handlers refuse a second round while one runs (`_round_lock`).
 - Provider HTTP 401/403/404/429 are logged as warnings and write no sample, so they don't lower the success rate. Other probe errors are logged as errors. A Grafana push that fails all attempts makes the cron return 500.

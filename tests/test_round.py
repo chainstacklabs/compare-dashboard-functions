@@ -3,15 +3,19 @@
 Fails if timed metrics overlap or lose their provider order, if a WebSocket
 style (gate-exempt) metric starts before they finish, if one broken provider,
 crashing metric or hung endpoint costs the others more than the budget allows,
-or if a metric the round never started is reported as a provider failure.
+if a metric the round never started is reported as a provider failure, or if two
+rounds run at once in one process.
 """
 
 import asyncio
+import http.client
 import json
 import logging
 import os
 import sys
+import threading
 import time
+from http.server import ThreadingHTTPServer
 from itertools import pairwise
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from common.base_metric import BaseMetric
 from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
-from common.metrics_handler import MetricsHandler
+from common.metrics_handler import BaseVercelHandler, MetricsHandler
 from common.state.blockchain_state import BlockchainState
 from config.defaults import MetricsServiceConfig
 
@@ -119,6 +123,46 @@ async def check_budget() -> None:
     assert [e[0] for e in LOG] == ["Timed"] and not late.failed, LOG
 
 
+def check_one_round_at_a_time() -> None:
+    """A second call during a round is refused; the round after it runs, even
+    if the previous one failed.
+    """
+    started, finish = threading.Event(), threading.Event()
+
+    class SlowRound:
+        blockchain = "Stub"
+
+        async def handle(self) -> str:
+            started.set()
+            finish.wait(5)
+            raise RuntimeError("failed round")
+
+    class Handler(BaseVercelHandler):
+        metrics_handler = cast(MetricsHandler, SlowRound())
+
+        def log_message(self, *args: Any) -> None:
+            pass
+
+    def call() -> int:
+        conn = http.client.HTTPConnection("127.0.0.1", server.server_address[1])
+        conn.request("GET", "/")
+        return conn.getresponse().status
+
+    os.environ["SKIP_AUTH"] = "true"
+    # Vercel's Python runtime serves requests from a threading server too.
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    first: list[int] = []
+    thread = threading.Thread(target=lambda: first.append(call()))
+    thread.start()
+    assert started.wait(5), "the first round did not start"
+    assert call() == 409, "a second round ran during the first"
+    finish.set()
+    thread.join()
+    assert first == [500] and call() == 500, "a failed round blocked the next one"
+    server.shutdown()
+
+
 async def main() -> None:
     await check_order()
     await check_budget()
@@ -128,3 +172,5 @@ async def main() -> None:
 if __name__ == "__main__":
     logging.disable(logging.CRITICAL)  # failures log by design
     asyncio.run(main())
+    check_one_round_at_a_time()
+    print("OK: a round never overlaps another in the same process")

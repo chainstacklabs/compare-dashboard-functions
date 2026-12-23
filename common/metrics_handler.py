@@ -5,6 +5,7 @@ import collections
 import json
 import logging
 import os
+import threading
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
@@ -537,6 +538,11 @@ class BaseVercelHandler(BaseHTTPRequestHandler):
     # Set by each api/ entry point subclass.
     metrics_handler: ClassVar[MetricsHandler]
 
+    # Fluid compute can run two requests in one process, and Vercel can deliver a
+    # cron call twice. Two rounds at once would overwrite each other's results and
+    # count each other's work as provider latency, so the second one is refused.
+    _round_lock = threading.Lock()
+
     def do_GET(self) -> None:
         """Handle GET request: authenticate, run metrics, respond with results."""
         if not cron_request_authorized(self.headers.get("Authorization")):
@@ -546,6 +552,24 @@ class BaseVercelHandler(BaseHTTPRequestHandler):
             self.wfile.write(b"Unauthorized")
             return
 
+        if not self._round_lock.acquire(blocking=False):
+            logging.warning(
+                f"A {self.metrics_handler.blockchain} round is already running in "
+                "this instance, skipping this one"
+            )
+            self.send_response(409)
+            self.send_header("Content-type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"A round is already running")
+            return
+
+        try:
+            self._run_round()
+        finally:
+            self._round_lock.release()
+
+    def _run_round(self) -> None:
+        """Run one metrics round and respond with its result."""
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
 

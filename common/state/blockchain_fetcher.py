@@ -120,9 +120,7 @@ class BlockchainDataFetcher:
                 return BlockchainData.empty()
 
             latest_number = int(latest_block["number"], 16)
-            offset_range = MetricsServiceConfig.BLOCK_OFFSET_RANGES.get(
-                blockchain.lower(), (7200, 14400)
-            )
+            offset_range = MetricsServiceConfig.BLOCK_OFFSET_RANGES[blockchain.lower()]
             offset = random.randint(offset_range[0], offset_range[1])
             old_number = max(0, latest_number - offset)
 
@@ -166,9 +164,7 @@ class BlockchainDataFetcher:
 
             tx_sig = latest_block.get("signatures", [""])[0]
 
-            offset_range = MetricsServiceConfig.BLOCK_OFFSET_RANGES.get(
-                "solana", (432000, 648000)
-            )
+            offset_range = MetricsServiceConfig.BLOCK_OFFSET_RANGES["solana"]
             offset = random.randint(offset_range[0], offset_range[1])
             target_slot = max(0, actual_latest_slot - offset)
             old_slot, _ = await self._get_block_in_range(target_slot - 10, target_slot)
@@ -184,22 +180,7 @@ class BlockchainDataFetcher:
             return BlockchainData.empty()
 
     async def fetch_latest_data(self, blockchain: str) -> BlockchainData:
-        """Fetches latest block and transaction data for specified blockchain."""
-        try:
-            if blockchain.lower() in (
-                "ethereum",
-                "base",
-                "arbitrum",
-                "bnb",
-                "hyperliquid",
-                "robinhood",
-                "arc",
-            ):
-                return await self._fetch_evm_data(blockchain)
-            elif blockchain.lower() == "solana":
-                return await self._fetch_solana_data()
-            raise ValueError(f"Unsupported blockchain: {blockchain}")
-
-        except Exception as e:
-            self._logger.error(f"Failed to fetch {blockchain} data: {error_text(e)}")
-            return BlockchainData.empty()
+        """Fetch the chain's latest block and transaction; empty on failure."""
+        if blockchain.lower() == "solana":
+            return await self._fetch_solana_data()
+        return await self._fetch_evm_data(blockchain)

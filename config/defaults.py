@@ -75,7 +75,8 @@ class MetricsServiceConfig:
     SOURCE_TRACE_URL = "https://chainstack.com/cdn-cgi/trace"
     SOURCE_TRACE_TIMEOUT = 1.5
 
-    # Block offset configuration (N blocks back from latest)
+    # Every supported chain, with how far behind the latest block its old block is
+    # picked. update_state fetches state for each chain listed here.
     BLOCK_OFFSET_RANGES: ClassVar[dict[str, tuple[int, int]]] = {
         "ethereum": (7200, 10000),
         "base": (7200, 10000),

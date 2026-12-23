@@ -12,18 +12,9 @@ from common.cron_auth import cron_request_authorized
 from common.state.blob_storage import BlobConfig, BlobStorageHandler
 from common.state.blockchain_fetcher import BlockchainData, BlockchainDataFetcher
 from common.state.blockchain_state import BlockchainState
-from config.defaults import BlobStorageConfig
+from config.defaults import BlobStorageConfig, MetricsServiceConfig
 
-SUPPORTED_BLOCKCHAINS: list[str] = [
-    "ethereum",
-    "solana",
-    "base",
-    "arbitrum",
-    "bnb",
-    "hyperliquid",
-    "robinhood",
-    "arc",
-]
+SUPPORTED_BLOCKCHAINS: list[str] = list(MetricsServiceConfig.BLOCK_OFFSET_RANGES)
 ALLOWED_PROVIDERS: set[str] = {
     "Chainstack"
 }  # To reduce number of RPC calls, use only one provider here

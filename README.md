@@ -119,7 +119,7 @@ mkdir -p .vercel && vercel api /v9/projects/chainstack-rpc-dashboard-germany --s
 2. `api/read/<chain>.py` — handler listing them, plus the shared probes that need no chain data (`eth_blockNumber`, receipts, traces).
 3. `config/defaults.py` — `BLOCK_OFFSET_RANGES`.
 4. `api/support/update_state.py` — `SUPPORTED_BLOCKCHAINS`; for EVM chains also the EVM tuple in `common/state/blockchain_fetcher.py`.
-5. For data correctness on an EVM chain: `VERIFY_BLOCK_OFFSET_RANGES` in `config/defaults.py`, and the chain's `probe_address` in `metrics/<chain>.py` copied into `PROBE_ADDRESSES` in `api/support/verify_state.py`. The dashboards join on it, so the two must match.
+5. For data correctness on an EVM chain: `VERIFY_BLOCK_OFFSET_RANGES` in `config/defaults.py`, and an entry in `PROBE_ADDRESSES` in `api/support/verify_state.py` pointing at the chain's `probe_address` in `metrics/<chain>.py`. The dashboards compare the two probes' balances, so the verifier reads the address from there rather than keeping its own copy.
 6. Cron entries in `vercel.json` and each `vercel.<region>.json` the chain runs in.
 7. Add the chain's endpoints to every region's `ENDPOINTS` before deploying.
 

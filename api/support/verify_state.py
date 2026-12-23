@@ -43,6 +43,10 @@ from common.verify import (
     verify_account_proof,
 )
 from config.defaults import MetricsServiceConfig
+from metrics.arbitrum import HTTPAccBalanceLatencyMetric as ArbitrumBalance
+from metrics.bnbsc import HTTPAccBalanceLatencyMetric as BnbBalance
+from metrics.ethereum import HTTPAccBalanceLatencyMetric as EthereumBalance
+from metrics.robinhood import HTTPAccBalanceLatencyMetric as RobinhoodBalance
 
 ALLOWED_REGIONS: set[str] = {"fra1"}
 
@@ -52,24 +56,21 @@ ALLOWED_REGIONS: set[str] = {"fra1"}
 # with 1 s between) stays under 59 s.
 _CHAIN_DEADLINE_S = 40
 
-# Probe addresses: canonical wrap contracts on each chain (WETH / WBNB).
-# Held balances are high and change on every wrap/unwrap, so successive
-# rounds sample meaningfully different values at VERIFY_BLOCK.
+# Probe addresses come from each chain's eth_getBalance probe: the dashboards
+# compare that probe's balance_observed with balance_verified for the same
+# account, so the two must use one address. Canonical wrap contracts (WETH /
+# WBNB): high balances that change on every wrap/unwrap, so successive rounds
+# sample different values at VERIFY_BLOCK.
+#
+# Base and Arc are deferred: eth_getProof is not available at a usable
+# VERIFY_BLOCK depth for them, so no proof can be anchored. They keep their v1
+# balance_observed + latency metrics; add them here once historical proofs are
+# available.
 PROBE_ADDRESSES: dict[str, str] = {
-    "Ethereum": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",  # WETH9
-    # Base is deferred: eth_getProof is not currently available at a usable
-    # VERIFY_BLOCK depth for this chain, so v2 verification can't run. Base keeps
-    # its v1 balance_observed + latency metrics; re-add here once historical
-    # proofs are available. (Same shape as the Robinhood v2 deferral.)
-    "Arbitrum": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",  # WETH
-    "BNB": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",  # WBNB
-    # WETH on Robinhood — same address as the v1 balance probe
-    # (metrics/robinhood.py) so the observed↔verified dashboard join lines up.
-    "Robinhood": "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
-    # Arc is deferred for the same reason as Base: eth_getProof is served
-    # only at the chain tip, so there is no VERIFY_BLOCK depth at which a
-    # proof can be anchored. Arc keeps its v1 balance_observed + latency
-    # metrics; re-add here once historical proofs are available.
+    "Ethereum": EthereumBalance.probe_address,
+    "Arbitrum": ArbitrumBalance.probe_address,
+    "BNB": BnbBalance.probe_address,
+    "Robinhood": RobinhoodBalance.probe_address,
 }
 
 METRIC_NAME = f"{MetricsServiceConfig.METRIC_PREFIX}response_latency_seconds"

@@ -36,7 +36,7 @@ def _keccak256(data: bytes) -> bytes:
 
 def _bytes_to_nibbles(data: bytes) -> list[int]:
     """Split each byte into two 4-bit nibbles (high nibble first)."""
-    out: list[int] = []
+    out = []
     for byte in data:
         out.append(byte >> 4)
         out.append(byte & 0x0F)
@@ -61,7 +61,7 @@ def _decode_hp_path(encoded: bytes) -> tuple[list[int], bool]:
         raise ProofError(f"invalid HP flag nibble: {flag}")
     is_leaf = (flag & 2) != 0
     is_odd = (flag & 1) != 0
-    nibbles: list[int] = []
+    nibbles = []
     if is_odd:
         nibbles.append(encoded[0] & 0x0F)
     for byte in encoded[1:]:
@@ -152,7 +152,7 @@ def _step_two_element(
 
 def _decode_account_value(account_value: bytes) -> int:
     """Decode rlp([nonce, balance, storage_hash, code_hash]) and return balance."""
-    fields: Any = rlp.decode(account_value)
+    fields = rlp.decode(account_value)
     if not isinstance(fields, list) or len(fields) != 4:
         raise ProofError(
             f"account leaf has {len(fields) if isinstance(fields, list) else '?'} "
@@ -190,17 +190,14 @@ def verify_account_proof(
         raise ProofError(f"state_root must be 32 bytes, got {len(state_root)}")
 
     # Build hash → rlp lookup so traversal doesn't depend on proof array order.
-    proof_by_hash: dict[bytes, bytes] = {
-        _keccak256(node_rlp): node_rlp for node_rlp in account_proof
-    }
+    proof_by_hash = {_keccak256(node_rlp): node_rlp for node_rlp in account_proof}
 
     if state_root not in proof_by_hash:
         raise ProofError("accountProof does not start at the agreed state root")
 
     key_nibbles = _bytes_to_nibbles(_keccak256(address))
-    current_node: Any = rlp.decode(proof_by_hash[state_root])
+    current_node = rlp.decode(proof_by_hash[state_root])
     path_index = 0
-    account_value: bytes | None = None
 
     while True:
         if isinstance(current_node, list) and len(current_node) == 17:
@@ -217,9 +214,4 @@ def verify_account_proof(
         if excluded:
             return None
         if leaf is not None:
-            account_value = leaf
-            break
-
-    if account_value is None:
-        return None
-    return _decode_account_value(account_value)
+            return _decode_account_value(leaf)

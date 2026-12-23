@@ -4,13 +4,12 @@ import asyncio
 import json
 import logging
 import os
-from collections.abc import Coroutine
 from http.server import BaseHTTPRequestHandler
 from typing import Any
 
 from common.cron_auth import cron_request_authorized
 from common.state.blob_storage import BlobConfig, BlobStorageHandler
-from common.state.blockchain_fetcher import BlockchainData, BlockchainDataFetcher
+from common.state.blockchain_fetcher import BlockchainDataFetcher
 from common.state.blockchain_state import BlockchainState
 from common.verify.providers import CHAINSTACK_PROVIDER_NAME
 from config.defaults import BlobStorageConfig, MetricsServiceConfig
@@ -25,8 +24,8 @@ class MissingEndpointsError(Exception):
 
     def __init__(self, missing_chains: set[str]) -> None:
         """Initialise with the set of chains that have no configured endpoint."""
-        self.missing_chains: set[str] = missing_chains
-        chains: str = ", ".join(missing_chains)
+        self.missing_chains = missing_chains
+        chains = ", ".join(missing_chains)
         super().__init__(f"Missing Chainstack endpoints for: {chains}")
 
 
@@ -40,8 +39,8 @@ class StateUpdateManager:
 
     def __init__(self) -> None:
         """Initialise blob storage config from environment variables."""
-        store_id: str | None = os.getenv("STORE_ID")
-        token: str | None = os.getenv("VERCEL_BLOB_TOKEN")
+        store_id = os.getenv("STORE_ID")
+        token = os.getenv("VERCEL_BLOB_TOKEN")
         if not store_id or not token:
             raise ValueError("Missing required blob storage configuration")
 
@@ -50,8 +49,8 @@ class StateUpdateManager:
     async def _get_chainstack_endpoints(self) -> dict[str, str]:
         """Get Chainstack endpoints for supported blockchains."""
         endpoints = json.loads(os.getenv("ENDPOINTS", "{}"))
-        chainstack_endpoints: dict[str, str] = {}
-        missing_chains: set[str] = set(SUPPORTED_BLOCKCHAINS)
+        chainstack_endpoints = {}
+        missing_chains = set(SUPPORTED_BLOCKCHAINS)
 
         for provider in endpoints.get("providers", []):
             blockchain = provider["blockchain"].lower()
@@ -87,7 +86,7 @@ class StateUpdateManager:
         ) -> tuple[str, dict[str, str]]:
             try:
                 fetcher = BlockchainDataFetcher(endpoint)
-                data: BlockchainData = await asyncio.wait_for(
+                data = await asyncio.wait_for(
                     fetcher.fetch_latest_data(blockchain),
                     BlobStorageConfig.STATE_FETCH_DEADLINE,
                 )
@@ -118,7 +117,7 @@ class StateUpdateManager:
                 logging.warning(f"Returning empty data for {blockchain}")
                 return blockchain, {"block": "", "tx": "", "old_block": ""}
 
-        tasks: list[Coroutine[Any, Any, tuple[str, dict[str, str]]]] = [
+        tasks = [
             fetch_single(blockchain, endpoint)
             for blockchain, endpoint in providers.items()
         ]
@@ -133,12 +132,10 @@ class StateUpdateManager:
             return "Region not authorized for state updates"
 
         try:
-            previous_data: dict[str, Any] = await self._get_previous_data()
+            previous_data = await self._get_previous_data()
 
-            chainstack_endpoints: dict[
-                str, str
-            ] = await self._get_chainstack_endpoints()
-            blockchain_data: dict[str, Any] = await self._collect_blockchain_data(
+            chainstack_endpoints = await self._get_chainstack_endpoints()
+            blockchain_data = await self._collect_blockchain_data(
                 chainstack_endpoints, previous_data
             )
 
@@ -166,11 +163,11 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(b"Unauthorized")
             return
 
-        loop: asyncio.AbstractEventLoop = asyncio.new_event_loop()
+        loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
 
         try:
-            result: str = loop.run_until_complete(StateUpdateManager().update())
+            result = loop.run_until_complete(StateUpdateManager().update())
             self.send_response(200)
             self.send_header("Content-type", "text/plain")
             self.end_headers()

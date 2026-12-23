@@ -2,8 +2,6 @@
 
 from typing import Any
 
-import aiohttp
-
 from common.metric_types import HttpCallLatencyMetricBase
 
 
@@ -23,28 +21,9 @@ class HyperliquidInfoMetricBase(HttpCallLatencyMetricBase):
         """Get parameters from state data. Override in subclasses if needed."""
         return {}
 
-    def get_info_endpoint(self) -> str:
-        """Transform EVM endpoint to info endpoint."""
-        base_endpoint: str = self.get_endpoint().rstrip("/")
-
+    def get_endpoint(self) -> str:
+        """Turn the chain's EVM endpoint into its /info endpoint."""
+        base_endpoint = super().get_endpoint().rstrip("/")
         if base_endpoint.endswith("/info"):
             return base_endpoint
-
-        if base_endpoint.endswith("/evm"):
-            base_endpoint = base_endpoint[:-4]
-
-        return f"{base_endpoint}/info"
-
-    async def _send_request(
-        self, session: aiohttp.ClientSession, endpoint: str
-    ) -> aiohttp.ClientResponse:
-        """Override to use Hyperliquid info endpoint and request format."""
-        info_endpoint: str = self.get_info_endpoint()
-        return await session.post(
-            info_endpoint,
-            headers={
-                "Accept": "application/json",
-                "Content-Type": "application/json",
-            },
-            json=self._base_request,
-        )
+        return f"{base_endpoint.removesuffix('/evm')}/info"

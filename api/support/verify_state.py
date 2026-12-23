@@ -162,7 +162,7 @@ async def _probe_observed_balances(
     ]
     balances = await asyncio.gather(*tasks, return_exceptions=True)
 
-    lines: list[str] = []
+    lines = []
     for (name, _url), balance in zip(provider_entries, balances, strict=True):
         if isinstance(balance, BaseException) or balance is None:
             continue
@@ -290,7 +290,7 @@ async def _verify_all() -> str:
             return_exceptions=True,
         )
 
-    lines: list[str] = []
+    lines = []
     fallback_ts_ns = time.time_ns()
     for chain, r in zip(chains, results, strict=True):
         if isinstance(r, list):
@@ -329,10 +329,10 @@ class handler(BaseHTTPRequestHandler):
             self.wfile.write(b"Skipped (wrong region)")
             return
 
-        loop: asyncio.AbstractEventLoop = asyncio.new_event_loop()
+        loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         try:
-            metrics_text: str = loop.run_until_complete(_verify_all())
+            metrics_text = loop.run_until_complete(_verify_all())
             if metrics_text:
                 loop.run_until_complete(
                     push_influx(metrics_text, GrafanaConfig.from_env())

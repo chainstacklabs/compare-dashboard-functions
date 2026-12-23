@@ -31,7 +31,7 @@ def create_metrics(
     ws_endpoint = provider.get("websocket_endpoint")
     tx_endpoint = provider.get("tx_endpoint")
 
-    metrics: list[BaseMetric] = []
+    metrics = []
     for metric_class, metric_name in specs:
         targets = [(name, http_endpoint)]
         if metric_class.probes_tx_endpoint and tx_endpoint:

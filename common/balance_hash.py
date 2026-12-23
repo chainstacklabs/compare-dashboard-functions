@@ -32,7 +32,7 @@ def hash_balance_to_float(balance: int) -> float:
     """
     if balance < 0:
         raise ValueError(f"balance must be non-negative, got {balance}")
-    digest: bytes = hashlib.sha256(str(balance).encode("utf-8")).digest()
+    digest = hashlib.sha256(str(balance).encode("utf-8")).digest()
     return float(int.from_bytes(digest[:7], "big") & _MASK_52)
 
 
@@ -51,5 +51,5 @@ def hash_bytes_to_float(payload: bytes) -> float:
         The low 52 bits of ``sha256(payload)`` as a float, exactly
         representable in float64.
     """
-    digest: bytes = hashlib.sha256(payload).digest()
+    digest = hashlib.sha256(payload).digest()
     return float(int.from_bytes(digest[:7], "big") & _MASK_52)

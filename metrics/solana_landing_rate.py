@@ -106,7 +106,6 @@ class SolanaLandingMetric(HttpMetric):
         self.keypair = Keypair.from_bytes(
             base58.b58decode(os.environ["SOLANA_PRIVATE_KEY"])
         )
-        self._slot_diff: int = 0
 
     def _log_ctx(self) -> str:
         """Return short structured context (provider, region) for log lines."""
@@ -234,11 +233,11 @@ class SolanaLandingMetric(HttpMetric):
         self, session: aiohttp.ClientSession, signature: str, timeout: int
     ) -> int:
         """Poll getTransaction until the tx confirms or the timeout elapses."""
-        end_time: float = time.monotonic() + timeout
+        end_time = time.monotonic() + timeout
         polls = 0
         while time.monotonic() < end_time:
             polls += 1
-            confirmation_slot: int | None = await self._check_status(session, signature)
+            confirmation_slot = await self._check_status(session, signature)
             if confirmation_slot is not None:
                 return confirmation_slot
             await asyncio.sleep(self.POLL_INTERVAL)
@@ -252,7 +251,7 @@ class SolanaLandingMetric(HttpMetric):
     async def _prepare_memo_transaction(
         self, session: aiohttp.ClientSession
     ) -> VersionedTransaction:
-        memo_text: str = generate_memo(
+        memo_text = generate_memo(
             self.labels.require_label(MetricLabelKey.SOURCE_REGION),
             self.labels.require_label(MetricLabelKey.PROVIDER),
         )
@@ -334,43 +333,42 @@ class SolanaLandingMetric(HttpMetric):
         a separate value-type so the dashboard can distinguish fee-wallet
         drain from RPC outages.
         """
-        # Since we use here an additional value (metric_type),
-        # let's initialize all used metric types.
+        # Set both value types up front, so a failure zeroes both.
         self.update_metric_value(0, "response_time")
         self.update_metric_value(0, "slot_latency")
 
         async with aiohttp.ClientSession() as session:
             await self._capture_signer_balance(session)
-            tx: VersionedTransaction = await self._prepare_memo_transaction(session)
+            tx = await self._prepare_memo_transaction(session)
 
-            start_slot: int = await self._get_slot(session)
-            start_time: float = time.monotonic()
+            start_slot = await self._get_slot(session)
+            start_time = time.monotonic()
 
-            signature: str = await self._submit(session, tx)
+            signature = await self._submit(session, tx)
             logging.info(
                 f"{LOG_TAG} submitted sig={signature} start_slot={start_slot} "
                 f"{self._log_ctx()}"
             )
 
-            confirmation_slot: int = await self._wait_for_confirmation(
+            confirmation_slot = await self._wait_for_confirmation(
                 session, signature, self.config.timeout
             )
 
             # `response_time` is not representative,
             # we don't use it in the visualizations
-            response_time: float = time.monotonic() - start_time
-            self._slot_diff = confirmation_slot - start_slot
-            if self._slot_diff < 0:
+            response_time = time.monotonic() - start_time
+            slot_diff = confirmation_slot - start_slot
+            if slot_diff < 0:
                 logging.warning(
                     f"{LOG_TAG} negative slot diff sig={signature} "
                     f"confirmation_slot={confirmation_slot} "
                     f"start_slot={start_slot} {self._log_ctx()}"
                 )
                 raise ValueError(
-                    f"negative slot diff: {self._slot_diff} "
+                    f"negative slot diff: {slot_diff} "
                     f"(confirmation={confirmation_slot}, start={start_slot})"
                 )
-            self.update_metric_value(self._slot_diff, "slot_latency")
+            self.update_metric_value(slot_diff, "slot_latency")
             return response_time
 
     def process_data(self, value: float) -> float:

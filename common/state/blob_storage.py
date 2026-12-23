@@ -25,8 +25,8 @@ class BlobStorageHandler:
 
     def __init__(self, config: BlobConfig) -> None:
         """Initialise handler with blob storage config and set auth headers."""
-        self.config: BlobConfig = config
-        self._headers: dict[str, str] = {
+        self.config = config
+        self._headers = {
             "Authorization": f"Bearer {config.token}",
             "Content-Type": "application/json",
             "x-store-id": config.store_id,

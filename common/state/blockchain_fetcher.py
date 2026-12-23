@@ -35,11 +35,11 @@ class BlockchainDataFetcher:
 
     def __init__(self, http_endpoint: str) -> None:
         """Initialise fetcher with the HTTP endpoint URL and retry settings."""
-        self.http_endpoint: str = http_endpoint
-        self._headers: dict[str, str] = {"Content-Type": "application/json"}
+        self.http_endpoint = http_endpoint
+        self._headers = {"Content-Type": "application/json"}
         self._timeout = aiohttp.ClientTimeout(total=BlobStorageConfig.STATE_RPC_TIMEOUT)
         self._max_retries = 3
-        self._retry_delay: float = 5
+        self._retry_delay = 5.0
 
     async def _make_rpc_request(
         self, method: str, params: list[Any] | dict[str, Any] | None = None

@@ -69,10 +69,10 @@ class BaseMetric(ABC):
         state_data: dict[str, Any] | None = None,
     ) -> None:
         """Set up the metric and register it with the handler."""
-        self.metric_name: str = metric_name
-        self.labels: MetricLabels = labels
-        self.config: MetricConfig = config
-        self.state_data: dict[str, Any] = state_data or {}
+        self.metric_name = metric_name
+        self.labels = labels
+        self.config = config
+        self.state_data = state_data or {}
         self.values: dict[str, MetricValue] = {}
         handler._instances.append(self)
 
@@ -97,7 +97,7 @@ class BaseMetric(ABC):
             raise ValueError("No metric values set")
 
         metrics = []
-        base_tags: str = ",".join(
+        base_tags = ",".join(
             [f"{label.key.value}={label.value}" for label in self.labels.labels]
         )
         reserved_keys = {label.key.value for label in self.labels.labels} | {
@@ -105,7 +105,7 @@ class BaseMetric(ABC):
         }
 
         for value_type, metric_value in self.values.items():
-            tags: str = base_tags
+            tags = base_tags
             if tags:
                 tags = f"{base_tags},metric_type={value_type}"
             else:
@@ -120,7 +120,7 @@ class BaseMetric(ABC):
                 if extra:
                     tags = f"{tags},{extra}"
 
-            metric_line: str = metric_value.measurement or self.metric_name
+            metric_line = metric_value.measurement or self.metric_name
             if tags:
                 metric_line += f",{tags}"
             metric_line += f" value={metric_value.value}"
@@ -177,7 +177,7 @@ class BaseMetric(ABC):
     def handle_error(self, error: Exception) -> None:
         """Logs error and sets default value if none exists."""
         if isinstance(error, aiohttp.ClientResponseError):
-            status_code: int = error.status
+            status_code = error.status
             if status_code in MetricsServiceConfig.IGNORED_HTTP_ERRORS:
                 logging.warning(
                     f"Ignoring HTTP error [{status_code}] for "

@@ -61,7 +61,7 @@ async def fetch_agreed_anchor(
     tasks = [_fetch_state_root(session, url, block_hex) for url in providers]
     results = await asyncio.gather(*tasks, return_exceptions=True)
 
-    state_roots: set[bytes] = set()
+    state_roots = set()
     for result in results:
         if isinstance(result, BaseException):
             raise AnchorPartialResponseError(
@@ -90,7 +90,7 @@ async def _fetch_state_root(
         (HTTP error, RPC error, missing fields). Wrapped in caller's exception
         handling.
     """
-    payload: dict[str, Any] = {
+    payload = {
         "jsonrpc": "2.0",
         "id": 1,
         "method": "eth_getBlockByNumber",
@@ -128,7 +128,7 @@ async def _rpc_hex_int(
 
     Failure covers HTTP errors, RPC errors, malformed responses and timeouts.
     """
-    payload: dict[str, Any] = {
+    payload = {
         "jsonrpc": "2.0",
         "id": 1,
         "method": method,
@@ -194,7 +194,7 @@ async def fetch_account_proof(
     Raises:
         RuntimeError: On HTTP error, RPC error, or malformed response.
     """
-    payload: dict[str, Any] = {
+    payload = {
         "jsonrpc": "2.0",
         "id": 1,
         "method": "eth_getProof",

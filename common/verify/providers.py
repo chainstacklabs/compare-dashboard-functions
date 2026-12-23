@@ -39,7 +39,7 @@ def all_provider_entries_for(chain: str) -> list[tuple[str, str]]:
     """
     config = _load_endpoints_config()
     target = chain.lower()
-    out: list[tuple[str, str]] = []
+    out = []
     for provider in config.get("providers", []):
         if not isinstance(provider, dict):
             continue
@@ -54,16 +54,7 @@ def all_provider_entries_for(chain: str) -> list[tuple[str, str]]:
 
 def chainstack_endpoint_for(chain: str) -> str | None:
     """Return the Chainstack HTTP endpoint for the chain, or None."""
-    config = _load_endpoints_config()
-    target = chain.lower()
-    for provider in config.get("providers", []):
-        if not isinstance(provider, dict):
-            continue
-        if provider.get("blockchain", "").lower() != target:
-            continue
-        if provider.get("name") != CHAINSTACK_PROVIDER_NAME:
-            continue
-        endpoint = provider.get("http_endpoint")
-        if isinstance(endpoint, str) and endpoint:
+    for name, endpoint in all_provider_entries_for(chain):
+        if name == CHAINSTACK_PROVIDER_NAME:
             return endpoint
     return None

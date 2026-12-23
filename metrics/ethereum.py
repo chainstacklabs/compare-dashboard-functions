@@ -43,7 +43,7 @@ def block_arrival_latency(block_timestamp: int, now: datetime) -> float:
         ValueError: If the block arrived further ahead of its timestamp.
     """
     block_time = datetime.fromtimestamp(block_timestamp, timezone.utc)
-    latency: float = (now - block_time).total_seconds()
+    latency = (now - block_time).total_seconds()
     if latency < -EARLY_BLOCK_TOLERANCE_SECONDS:
         raise ValueError(
             f"Negative block latency: {latency:.3f}s "
@@ -112,9 +112,9 @@ class WSBlockLatencyMetric(WebSocketMetric):
         """Receive a message with a timeout."""
         try:
             raw = await asyncio.wait_for(websocket.recv(), timeout)
-            message: str = raw.decode("utf-8") if isinstance(raw, bytes) else raw
+            message = raw.decode("utf-8") if isinstance(raw, bytes) else raw
             # Log incoming message size in bytes
-            message_size: int = len(message.encode("utf-8"))
+            message_size = len(message.encode("utf-8"))
             logging.info(
                 f"WebSocket received {message_size} bytes from "
                 f"{self.labels.get_prometheus_labels()}"
@@ -137,7 +137,7 @@ class WSBlockLatencyMetric(WebSocketMetric):
         # Use standard eth_subscribe format without optional parameters
         # The False parameter caused Quicknode to silently accept but never
         # send data
-        subscription_msg: str = json.dumps(
+        subscription_msg = json.dumps(
             {
                 "id": 1,
                 "jsonrpc": "2.0",
@@ -147,7 +147,7 @@ class WSBlockLatencyMetric(WebSocketMetric):
         )
 
         await self.send_with_timeout(websocket, subscription_msg, WS_DEFAULT_TIMEOUT)
-        response: str = await self.recv_with_timeout(websocket, WS_DEFAULT_TIMEOUT)
+        response = await self.recv_with_timeout(websocket, WS_DEFAULT_TIMEOUT)
         subscription_data = json.loads(response)
 
         if subscription_data.get("result") is None:
@@ -166,7 +166,7 @@ class WSBlockLatencyMetric(WebSocketMetric):
             logging.warning("No subscription ID available, skipping unsubscribe.")
             return
 
-        unsubscribe_msg: str = json.dumps(
+        unsubscribe_msg = json.dumps(
             {
                 "id": 2,
                 "jsonrpc": "2.0",
@@ -191,7 +191,7 @@ class WSBlockLatencyMetric(WebSocketMetric):
         Raises:
             asyncio.TimeoutError: If no message received within timeout period
         """
-        response: str = await self.recv_with_timeout(websocket, WS_DEFAULT_TIMEOUT)
+        response = await self.recv_with_timeout(websocket, WS_DEFAULT_TIMEOUT)
         response_data = json.loads(response)
         if "params" in response_data:
             block: dict[str, Any] = response_data["params"]["result"]

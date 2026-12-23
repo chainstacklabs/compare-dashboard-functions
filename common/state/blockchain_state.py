@@ -32,7 +32,7 @@ class BlockchainState:
         list_url = (
             f"{BlobStorageConfig.BLOB_BASE_URL}?prefix={BlobStorageConfig.BLOB_FOLDER}/"
         )
-        headers: dict[str, str] = BlockchainState._get_headers()
+        headers = BlockchainState._get_headers()
 
         async with session.get(list_url, headers=headers) as response:
             if response.status != 200:
@@ -50,12 +50,12 @@ class BlockchainState:
         session: aiohttp.ClientSession, blob_url: str
     ) -> dict[str, Any]:
         """Fetch state data from blob storage."""
-        headers: dict[str, str] = BlockchainState._get_headers()
+        headers = BlockchainState._get_headers()
 
         async with session.get(blob_url, headers=headers) as response:
             if response.status != 200:
                 raise ValueError(f"Failed to fetch state: {response.status}")
-            data: Any = await response.json()
+            data = await response.json()
             if not isinstance(data, dict):
                 raise ValueError(f"State is not a JSON object: {type(data).__name__}")
             return data
@@ -77,7 +77,7 @@ class BlockchainState:
                 async with aiohttp.ClientSession(
                     timeout=BlockchainState._TIMEOUT
                 ) as session:
-                    blob_url: str = await BlockchainState._get_blob_url(session)
+                    blob_url = await BlockchainState._get_blob_url(session)
                     return await BlockchainState._fetch_state_data(session, blob_url)
             except Exception as e:
                 last_exception = str(e) if str(e) else "Unknown error occurred"

@@ -1,6 +1,7 @@
 """Configuration classes for metrics."""
 
 import logging
+from dataclasses import dataclass, field
 from enum import Enum
 
 
@@ -15,47 +16,28 @@ class MetricLabelKey(Enum):
     RESPONSE_STATUS = "response_status"
 
 
+@dataclass
 class EndpointConfig:
-    """Configuration for RPC endpoints."""
+    """A provider's HTTP and WebSocket URLs for one chain."""
 
-    def __init__(
-        self,
-        main_endpoint: str | None = None,
-        ws_endpoint: str | None = None,
-    ) -> None:
-        """Initialise endpoint config with optional HTTP and WebSocket URLs."""
-        self.main_endpoint: str | None = main_endpoint
-        self.ws_endpoint: str | None = ws_endpoint
-
-    def get_endpoint(self) -> str | None:
-        """Returns appropriate endpoint based on method."""
-        return self.main_endpoint
+    main_endpoint: str | None = None
+    ws_endpoint: str | None = None
 
 
+@dataclass
 class MetricConfig:
     """Configuration settings for metric collection."""
 
-    def __init__(
-        self,
-        timeout: int,
-        endpoints: EndpointConfig | None = None,
-    ) -> None:
-        """Initialise metric config with timeout and endpoints."""
-        self.timeout: int = timeout
-        self.endpoints: EndpointConfig = endpoints or EndpointConfig()
+    timeout: int
+    endpoints: EndpointConfig = field(default_factory=EndpointConfig)
 
 
+@dataclass
 class MetricLabel:
-    """Single metric label container."""
+    """Single metric label."""
 
-    def __init__(self, key: MetricLabelKey, value: str) -> None:
-        """Initialise label, raising ValueError if key is not a MetricLabelKey."""
-        if not isinstance(key, MetricLabelKey):
-            raise ValueError(
-                f"Invalid key, must be an instance of MetricLabelKey Enum: {key}"
-            )
-        self.key: MetricLabelKey = key
-        self.value: str = value
+    key: MetricLabelKey
+    value: str
 
 
 class MetricLabels:
@@ -71,7 +53,7 @@ class MetricLabels:
         response_status: str = "pending",
     ) -> None:
         """Initialise the standard set of metric labels for a provider endpoint."""
-        self.labels: list[MetricLabel] = [
+        self.labels = [
             MetricLabel(MetricLabelKey.SOURCE_REGION, source_region),
             MetricLabel(MetricLabelKey.TARGET_REGION, target_region),
             MetricLabel(MetricLabelKey.BLOCKCHAIN, blockchain),

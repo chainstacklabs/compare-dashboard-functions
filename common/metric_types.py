@@ -85,7 +85,7 @@ class WebSocketMetric(BaseMetric):
     ``BaseMetric.serialise_measurement``.
     """
 
-    serialise_measurement: ClassVar[bool] = False
+    serialise_measurement = False
 
     subscription_id: int | None = None
 
@@ -110,14 +110,13 @@ class WebSocketMetric(BaseMetric):
             raise ValueError("No WebSocket endpoint configured for this metric")
         # websockets rejects an ssl argument for a plain ws:// URI.
         secure = urlsplit(endpoint).scheme == "wss"
-        websocket: websockets.WebSocketClientProtocol = await websockets.connect(
+        return await websockets.connect(
             endpoint,
             ssl=WS_SSL_CONTEXT if secure else None,
             ping_timeout=10,
             open_timeout=10,
             close_timeout=WS_CLEANUP_TIMEOUT,
         )
-        return websocket
 
     async def collect_metric(self) -> None:
         """Collects single WebSocket message."""
@@ -137,7 +136,7 @@ class WebSocketMetric(BaseMetric):
             data = await asyncio.wait_for(
                 _collect_ws_data(), timeout=self.config.timeout
             )
-            latency: int | float = self.process_data(data)
+            latency = self.process_data(data)
             self.update_metric_value(latency)
             self.mark_success()
 
@@ -185,8 +184,11 @@ class HttpMetric(BaseMetric):
         """Fetches HTTP endpoint data."""
 
     def get_endpoint(self) -> str:
-        """Returns appropriate endpoint based on method."""
-        return str(self.config.endpoints.get_endpoint())
+        """Return the HTTP endpoint the metric calls."""
+        endpoint = self.config.endpoints.main_endpoint
+        if endpoint is None:
+            raise ValueError("No HTTP endpoint configured for this metric")
+        return endpoint
 
     async def collect_metric(self) -> None:
         """Collect a single HTTP metric, applying timeout and error handling."""
@@ -195,7 +197,7 @@ class HttpMetric(BaseMetric):
                 self.fetch_data(), timeout=self.config.timeout
             )
             if data is not None:
-                latency: int | float = self.process_data(data)
+                latency = self.process_data(data)
                 self.update_metric_value(latency)
                 self.mark_success()
                 return
@@ -314,13 +316,11 @@ class HttpCallLatencyMetricBase(HttpMetric):
 
     async def fetch_data(self) -> float:
         """Measure single request latency with detailed timing."""
-        endpoint: str | None = self.config.endpoints.get_endpoint()
-        if endpoint is None:
-            raise ValueError("No HTTP endpoint configured for this metric")
+        endpoint = self.get_endpoint()
 
         # Add trace config for detailed timing
         trace_config = aiohttp.TraceConfig()
-        timing: dict[str, float] = {}
+        timing = {}
 
         async def on_connection_create_start(
             session: Any, context: Any, params: Any
@@ -347,7 +347,7 @@ class HttpCallLatencyMetricBase(HttpMetric):
             response = None
 
             for retry_count in range(MAX_RETRIES):
-                start_time: float = time.monotonic()
+                start_time = time.monotonic()
                 response = await self._send_request(session, endpoint)
                 response_time = time.monotonic() - start_time
                 self._captured_peer_ip = peer.ip
@@ -580,7 +580,7 @@ class EVMGetLogsLatencyMetric(HttpCallLatencyMetricBase):
     @classmethod
     def get_params_from_state(cls, state_data: dict[str, Any]) -> list[Any]:
         """Build an eth_getLogs filter over the subclass's contract."""
-        from_block_hex: str = state_data["old_block"]
+        from_block_hex = state_data["old_block"]
         log_filter: dict[str, Any] = {
             "fromBlock": from_block_hex,
             "toBlock": hex(int(from_block_hex, 16) + GET_LOGS_BLOCK_SPAN),

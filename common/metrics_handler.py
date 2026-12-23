@@ -126,9 +126,9 @@ class MetricsHandler:
         it; handlers without it, such as the Solana landing probe, skip it.
         """
         self._instances: list[BaseMetric] = []
-        self.blockchain: str = blockchain
-        self.metrics: Sequence[MetricSpec] = metrics
-        self.head_query: HeadQuery | None = head_query
+        self.blockchain = blockchain
+        self.metrics = metrics
+        self.head_query = head_query
         self.grafana_config = GrafanaConfig.from_env()
 
     def _emit_block_numbers(self) -> None:
@@ -268,7 +268,7 @@ class MetricsHandler:
     def get_metrics_text(self) -> str:
         """Returns all metrics as a newline-joined Influx line protocol string."""
         current_time = int(time.time_ns())
-        metrics: list[str] = self.get_metrics_influx_format()
+        metrics = self.get_metrics_influx_format()
         return "\n".join(f"{metric} {current_time}" for metric in metrics)
 
     @staticmethod
@@ -285,7 +285,7 @@ class MetricsHandler:
         instead: with no values it is skipped at push time and reads as "no
         data" in Grafana, not as a provider failure it did not cause.
         """
-        remaining: float = deadline - time.monotonic()
+        remaining = deadline - time.monotonic()
         if remaining <= 0:
             logging.warning(
                 "Measurement budget exhausted before metric started: "
@@ -469,7 +469,7 @@ class MetricsHandler:
             # Budget the whole invocation, not just the measurements: the
             # state fetch shares the same maxDuration, so starting the clock
             # after it would let a slow fetch push the round over the limit.
-            deadline: float = (
+            deadline = (
                 time.monotonic() + MetricsServiceConfig.MEASUREMENT_BUDGET_SECONDS
             )
 
@@ -484,7 +484,7 @@ class MetricsHandler:
             # method, so each measurement reflects the provider rather than how
             # many other requests happened to share the invocation.
             gate = asyncio.Semaphore(1)
-            metrics: list[BaseMetric] = []
+            metrics = []
             for provider in rpc_providers:
                 # One provider's bad config must not cost the others the round.
                 try:
@@ -522,7 +522,7 @@ class MetricsHandler:
             if route_instances:
                 self._emit_routes(route_instances, await self._fetch_source())
 
-            metrics_text: str = self.get_metrics_text()
+            metrics_text = self.get_metrics_text()
             if metrics_text:
                 await self.push_to_grafana(metrics_text)
             else:
@@ -550,7 +550,7 @@ class BaseVercelHandler(BaseHTTPRequestHandler):
             self.wfile.write(b"Unauthorized")
             return
 
-        loop: asyncio.AbstractEventLoop = asyncio.new_event_loop()
+        loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
 
         try:
@@ -558,7 +558,7 @@ class BaseVercelHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-type", "text/plain")
             self.end_headers()
-            response: str = (
+            response = (
                 f"{self.metrics_handler.blockchain} metrics collection "
                 f"completed\n\nMetrics:\n{metrics_text}"
             )

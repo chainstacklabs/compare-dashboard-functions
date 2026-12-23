@@ -115,8 +115,8 @@ mkdir -p .vercel && vercel api /v9/projects/chainstack-rpc-dashboard-germany --s
 
 ### Adding a chain
 
-1. `metrics/<chain>.py` — metric classes.
-2. `api/read/<chain>.py` — handler listing them.
+1. `metrics/<chain>.py` — the chain's own data. For an EVM chain, subclass the shared probes in `common/metric_types.py`: `call_to`/`call_data` for `eth_call`, `probe_address` for `eth_getBalance`, `log_address`/`log_topics` for `eth_getLogs`.
+2. `api/read/<chain>.py` — handler listing them, plus the shared probes that need no chain data (`eth_blockNumber`, receipts, traces).
 3. `config/defaults.py` — `BLOCK_OFFSET_RANGES`.
 4. `api/support/update_state.py` — `SUPPORTED_BLOCKCHAINS`; for EVM chains also the EVM tuple in `common/state/blockchain_fetcher.py`.
 5. For data correctness on an EVM chain: `VERIFY_BLOCK_OFFSET_RANGES` in `config/defaults.py`, and the chain's `probe_address` in `metrics/<chain>.py` copied into `PROBE_ADDRESSES` in `api/support/verify_state.py`. The dashboards join on it, so the two must match.

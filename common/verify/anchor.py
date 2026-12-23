@@ -13,6 +13,8 @@ from typing import Any
 
 import aiohttp
 
+from common.error_text import error_text
+
 _RPC_TIMEOUT = aiohttp.ClientTimeout(total=15)
 # Every chain's VERIFY_BLOCK sits inside the node's 128-block proof window,
 # where eth_getProof answers in ~0.1-0.5 s. All chains share one 59 s
@@ -63,7 +65,9 @@ async def fetch_agreed_anchor(
     state_roots: set[bytes] = set()
     for result in results:
         if isinstance(result, BaseException):
-            raise AnchorPartialResponseError(f"provider call failed: {result!r}")
+            raise AnchorPartialResponseError(
+                f"provider call failed: {error_text(result)}"
+            )
         if result is None:
             raise AnchorPartialResponseError("provider returned no stateRoot")
         state_roots.add(result)

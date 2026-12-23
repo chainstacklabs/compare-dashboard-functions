@@ -18,6 +18,7 @@ from solders.message import MessageV1, TransactionConfig
 from solders.pubkey import Pubkey
 from solders.transaction import VersionedTransaction
 
+from common.error_text import error_text
 from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
 from common.metric_types import HttpMetric
 from common.metrics_handler import MetricsHandler
@@ -176,7 +177,8 @@ class SolanaLandingMetric(HttpMetric):
                 self.update_metric_value(result["value"], "signer_balance")
         except Exception as e:
             logging.warning(
-                f"{LOG_TAG} signer balance fetch failed {self._log_ctx()}: {e!r}"
+                f"{LOG_TAG} signer balance fetch failed {self._log_ctx()}: "
+                f"{error_text(e)}"
             )
 
     async def _get_slot(self, session: aiohttp.ClientSession) -> int:
@@ -324,11 +326,14 @@ class SolanaLandingMetric(HttpMetric):
                 )
             else:
                 logging.error(
-                    f"{LOG_TAG} sendTransaction failed {self._log_ctx()}: {e!r}"
+                    f"{LOG_TAG} sendTransaction failed {self._log_ctx()}: "
+                    f"{error_text(e)}"
                 )
             raise
         except Exception as e:
-            logging.error(f"{LOG_TAG} sendTransaction failed {self._log_ctx()}: {e!r}")
+            logging.error(
+                f"{LOG_TAG} sendTransaction failed {self._log_ctx()}: {error_text(e)}"
+            )
             raise
         if not isinstance(signature, str) or not signature:
             raise ValueError(

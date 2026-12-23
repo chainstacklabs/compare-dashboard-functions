@@ -107,9 +107,9 @@ def _format_balance_observed_verified_line(
     """Format an Influx line for per-provider ``balance_observed_verified``.
 
     Distinct from the probes' ``balance_observed`` (taken at the state's much
-    older block) so dashboards can pair each
-    provider's report at VERIFY_BLOCK with the proof-anchored truth at the
-    same block without mixing the two series.
+    older block) so dashboards can pair each provider's report at VERIFY_BLOCK
+    with the proof-anchored truth at the same block without mixing the two
+    series.
     """
     return (
         f"{METRIC_NAME},"

@@ -130,25 +130,13 @@ class StateUpdateManager:
         if os.getenv("VERCEL_REGION") not in ALLOWED_REGIONS:
             return "Region not authorized for state updates"
 
-        try:
-            previous_data = await self._get_previous_data()
-
-            chainstack_endpoints = await self._get_chainstack_endpoints()
-            blockchain_data = await self._collect_blockchain_data(
-                chainstack_endpoints, previous_data
-            )
-
-            blob_handler = BlobStorageHandler(self.blob_config)
-            await blob_handler.update_data(blockchain_data)
-
-            return "State updated successfully"
-
-        except MissingEndpointsError as e:
-            logging.error(f"Configuration error: {error_text(e)}")
-            raise
-        except Exception as e:
-            logging.error(f"State update failed: {error_text(e)}")
-            raise
+        previous_data = await self._get_previous_data()
+        chainstack_endpoints = await self._get_chainstack_endpoints()
+        blockchain_data = await self._collect_blockchain_data(
+            chainstack_endpoints, previous_data
+        )
+        await BlobStorageHandler(self.blob_config).update_data(blockchain_data)
+        return "State updated successfully"
 
 
 class handler(BaseHTTPRequestHandler):
@@ -172,7 +160,8 @@ class handler(BaseHTTPRequestHandler):
             self.send_header("Content-type", "text/plain")
             self.end_headers()
             self.wfile.write(result.encode())
-        except Exception:
+        except Exception as e:
+            logging.error(f"State update failed: {error_text(e)}")
             self.send_response(500)
             self.send_header("Content-type", "text/plain")
             self.end_headers()

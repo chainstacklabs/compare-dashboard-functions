@@ -39,9 +39,9 @@ def generate_memo(region: str, provider: str) -> str:
     Layout: ``{region}_{provider}_{rand}_{ts_ms}``. Provider is the existing
     metric ``provider`` label, which already disambiguates an endpoint's
     ``http_endpoint`` (e.g. ``Chainstack``) from its ``tx_endpoint``
-    (``Chainstack_tx``) via ``common/factory.py``. Length
-    varies by provider (10-17 chars); no measurable impact on landing rate
-    (tx well under 1232-byte cap, memo CU well under ``COMPUTE_LIMIT``).
+    (``Chainstack_tx``), see ``common/factory.py``. Length varies by provider
+    (10-17 chars); no measurable impact on landing rate (tx well under 1232-byte
+    cap, memo CU well under ``COMPUTE_LIMIT``).
     """
     region_id = getattr(RegionCode, region.upper(), RegionCode.DEFAULT).value
     timestamp = int(time.time() * 1000)

@@ -8,7 +8,7 @@ Run after every change; all must pass:
 
 ```bash
 uv run ruff format . && uv run ruff check . && uv run mypy .
-for t in tests/test_*.py; do uv run python "$t" || break; done
+(for t in tests/test_*.py; do uv run python "$t" || exit 1; done)
 ```
 
 The files in `tests/` are offline scripts, not pytest: each prints `OK` or fails. After a dependency, `vercel*.json` or import change, also run `uv run scripts/vercel_build_check.py --config vercel.<region>.json`. In `dashboards/`, run `uv run pytest`. Use `uv run`, not `uvx`: ruff and mypy are pinned in `uv.lock`.
@@ -28,4 +28,4 @@ The files in `tests/` are offline scripts, not pytest: each prints `OK` or fails
 - `SUPPORTED_BLOCKCHAINS` in `api/support/update_state.py` is a completeness check: one listed chain without a Chainstack entry in a region's `ENDPOINTS` fails `update_state`, and no chain gets fresh state. A correct local `endpoints.json` proves nothing about production.
 - `.vercelignore` is an allow-list. A new top-level path the functions need must be added as `!/<path>`. Production installs the runtime dependencies from `uv.lock`.
 - `vercel.json` is a copy of `vercel.fra1.json` that deploys overwrite. Change function settings in every `vercel.<region>.json`.
-- Logs: provider HTTP 401/403/404/429 are warnings, other probe errors are errors. A Grafana push that fails all attempts makes the cron return 500.
+- Provider HTTP 401/403/404/429 are logged as warnings and write no sample, so they don't lower the success rate. Other probe errors are logged as errors. A Grafana push that fails all attempts makes the cron return 500.

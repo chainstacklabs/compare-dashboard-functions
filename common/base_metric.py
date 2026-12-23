@@ -173,7 +173,7 @@ class BaseMetric(ABC):
                     f"Ignoring HTTP error [{status_code}] for "
                     f"{self.labels.get_prometheus_labels()}"
                 )
-                return  # Suppress noisy log; mark_failure already recorded the metric
+                return  # No sample is written, so this doesn't count as a failure
 
         if isinstance(error, websockets.exceptions.InvalidStatusCode):
             status_code = error.status_code
@@ -182,7 +182,7 @@ class BaseMetric(ABC):
                     f"Ignoring WebSocket connection error [{status_code}] for "
                     f"{self.labels.get_prometheus_labels()}"
                 )
-                return  # Suppress noisy log; mark_failure already recorded the metric
+                return  # No sample is written, so this doesn't count as a failure
 
         if not self.values:
             self.update_metric_value(0)

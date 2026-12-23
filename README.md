@@ -11,7 +11,7 @@ Regions: Frankfurt (fra1), US West (pdx1), Singapore (sin1), Tokyo (hnd1). Each 
 
 Most series share the metric `response_latency_seconds` and differ by the `metric_type` tag:
 
-- `response_time`: latency of each RPC method per provider, and on the EVM chains except Hyperliquid the time a new block takes to arrive over WebSocket. A failed call is written as `0` with `response_status="failed"`.
+- `response_time`: latency of each RPC method per provider, and on the EVM chains except Hyperliquid the time a new block takes to arrive over WebSocket. A failed call is written as `0` with `response_status="failed"`, except HTTP 401, 403, 404 and 429, which write nothing.
 - `block_number`, `block_lag`, `head_answered`: the head each provider reports, and from a reading of every provider at the same moment, how many blocks each is behind the highest head and whether it answered.
 - `balance_observed` (EVM) and `account_observed` (Solana): a hash of what each provider returns for a fixed account at an older block. Matching hashes mean the providers agree.
 - `balance_verified`, `balance_observed_verified`, `verifier_status`: on Ethereum, Arbitrum, BNB Smart Chain and Robinhood, the same balance proven with `eth_getProof` against a stateRoot several providers agree on, each provider's answer at that block, and the outcome of the round.

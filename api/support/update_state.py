@@ -105,10 +105,13 @@ class StateUpdateManager:
                     BlobStorageConfig.STATE_FETCH_DEADLINE,
                 )
 
-                if data.block_id and data.transaction_id:
+                # A block can be empty; its number is still fresh, so only the
+                # transaction comes from the previous state then.
+                tx = data.transaction_id or previous_data.get(blockchain, {}).get("tx")
+                if data.block_id and tx:
                     return blockchain, {
                         "block": data.block_id,
-                        "tx": data.transaction_id,
+                        "tx": tx,
                         "old_block": data.old_block_id,
                     }
 

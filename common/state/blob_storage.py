@@ -42,10 +42,10 @@ class BlobStorageHandler:
         data = {**blockchain_data, "updated_at": int(time.time())}
         url = f"{self.config.base_url}/{self.config.folder}/{self.config.filename}"
         timeout = aiohttp.ClientTimeout(total=BlobStorageConfig.BLOB_REQUEST_TIMEOUT)
-        async with aiohttp.ClientSession(timeout=timeout) as session:
-            async with session.put(
-                url, headers=self._headers, data=json.dumps(data)
-            ) as resp:
-                if resp.status not in (200, 201):
-                    text = await resp.text()
-                    raise RuntimeError(f"Blob write failed: {resp.status} - {text}")
+        async with (
+            aiohttp.ClientSession(timeout=timeout) as session,
+            session.put(url, headers=self._headers, data=json.dumps(data)) as resp,
+        ):
+            if resp.status not in (200, 201):
+                text = await resp.text()
+                raise RuntimeError(f"Blob write failed: {resp.status} - {text}")

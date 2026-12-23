@@ -7,7 +7,7 @@ import socket
 import ssl
 import time
 from abc import abstractmethod
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 from urllib.parse import urlsplit
 
 import aiohttp
@@ -15,7 +15,9 @@ import websockets
 
 from common.base_metric import BaseMetric
 from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
-from common.metrics_handler import MetricsHandler
+
+if TYPE_CHECKING:
+    from common.metrics_handler import MetricsHandler
 
 MAX_RETRIES = 2
 
@@ -221,7 +223,6 @@ class HttpCallLatencyMetricBase(HttpMetric):
     @abstractmethod
     def method(self) -> str:
         """RPC method name to be implemented by subclasses."""
-        pass
 
     def __init__(
         self,

@@ -4,7 +4,7 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timezone
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import websockets
 
@@ -16,9 +16,6 @@ from common.metric_types import (
     EVMGetLogsLatencyMetric,
     WebSocketMetric,
 )
-
-if TYPE_CHECKING:
-    pass
 
 WS_DEFAULT_TIMEOUT = 20
 

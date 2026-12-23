@@ -12,6 +12,10 @@ from common.error_text import error_text
 from config.defaults import BlobStorageConfig, MetricsServiceConfig
 
 
+class BlockNotAvailableError(Exception):
+    """Raised when a Solana node has no block for the requested slot."""
+
+
 @dataclass
 class BlockchainData:
     """Container for blockchain state data."""
@@ -37,47 +41,37 @@ class BlockchainDataFetcher:
         self._max_retries = 3
         self._retry_delay: float = 5
 
-        logging.basicConfig(
-            level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
-        )
-        self._logger: logging.Logger = logging.getLogger(__name__)
-
     async def _make_rpc_request(
         self, method: str, params: list[Any] | dict[str, Any] | None = None
     ) -> Any:
         """Makes a JSON-RPC request with retries."""
         request = {"jsonrpc": "2.0", "method": method, "params": params or [], "id": 1}
 
-        for attempt in range(1, self._max_retries + 1):
+        attempt = 1
+        while True:
             try:
-                async with aiohttp.ClientSession(timeout=self._timeout) as session:
-                    async with session.post(
+                async with (
+                    aiohttp.ClientSession(timeout=self._timeout) as session,
+                    session.post(
                         self.http_endpoint, headers=self._headers, json=request
-                    ) as response:
-                        data = await response.json()
+                    ) as response,
+                ):
+                    data = await response.json()
+                if "error" in data:
+                    error = data["error"]
+                    if error.get("code") == -32004:
+                        raise BlockNotAvailableError(str(error))
+                    raise ValueError(f"RPC error: {error}")
+                return data.get("result")
 
-                        if "error" in data:
-                            error = data["error"]
-                            if error.get("code") == -32004:
-                                raise ValueError(f"Block not available: {error}")
-                            if attempt < self._max_retries:
-                                self._logger.warning(
-                                    f"Attempt {attempt} failed: {error}"
-                                )
-                                await asyncio.sleep(self._retry_delay)
-                                continue
-                            raise ValueError(f"RPC error after all retries: {error}")
-
-                        return data.get("result")
-
-            except Exception as e:
-                if "Block not available" in str(e):
-                    raise
-                if attempt < self._max_retries:
-                    self._logger.warning(f"Attempt {attempt} failed: {error_text(e)}")
-                    await asyncio.sleep(self._retry_delay)
-                    continue
+            except BlockNotAvailableError:
                 raise
+            except Exception as e:
+                if attempt == self._max_retries:
+                    raise
+                logging.warning(f"Attempt {attempt} failed: {error_text(e)}")
+                await asyncio.sleep(self._retry_delay)
+                attempt += 1
 
     async def _get_block_in_range(
         self, slot_start: int, slot_end: int
@@ -102,11 +96,8 @@ class BlockchainDataFetcher:
                     return current_slot, block
                 current_slot -= 1
 
-            except ValueError as e:
-                if "Block not available" in str(e):
-                    current_slot -= 1
-                    continue
-                raise
+            except BlockNotAvailableError:
+                current_slot -= 1
 
         return None, None
 
@@ -140,7 +131,7 @@ class BlockchainDataFetcher:
             )
 
         except Exception as e:
-            self._logger.error(f"EVM fetch failed: {error_text(e)}")
+            logging.error(f"EVM fetch failed: {error_text(e)}")
             return BlockchainData.empty()
 
     async def _fetch_solana_data(self) -> BlockchainData:
@@ -176,7 +167,7 @@ class BlockchainDataFetcher:
             )
 
         except Exception as e:
-            self._logger.error(f"Solana fetch failed: {error_text(e)}")
+            logging.error(f"Solana fetch failed: {error_text(e)}")
             return BlockchainData.empty()
 
     async def fetch_latest_data(self, blockchain: str) -> BlockchainData:

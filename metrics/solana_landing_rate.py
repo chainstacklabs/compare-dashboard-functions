@@ -328,7 +328,7 @@ class SolanaLandingMetric(HttpMetric):
     async def fetch_data(self) -> float | None:
         """Send a memo transaction and return elapsed wall-clock time.
 
-        Initializes both response_time and slot_latency metric types, submits
+        Initialises both response_time and slot_latency metric types, submits
         a signed memo transaction, waits for confirmation, and stores the slot
         difference as slot_latency. Also captures the signer's SOL balance via
         a separate value-type so the dashboard can distinguish fee-wallet

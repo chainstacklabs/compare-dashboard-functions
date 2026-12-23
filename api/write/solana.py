@@ -7,7 +7,7 @@ from config.defaults import MetricsServiceConfig
 from metrics.solana_landing_rate import SolanaLandingMetric
 
 METRIC_NAME = f"{MetricsServiceConfig.METRIC_PREFIX}transaction_landing_latency"
-ALLOWED_REGIONS = ["fra1"]
+ALLOWED_REGIONS = {"fra1"}
 
 # Run this metric only in allowed regions
 METRICS: list[tuple[type[SolanaLandingMetric], str]] = (

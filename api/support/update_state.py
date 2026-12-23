@@ -18,9 +18,7 @@ SUPPORTED_BLOCKCHAINS: list[str] = list(MetricsServiceConfig.BLOCK_OFFSET_RANGES
 ALLOWED_PROVIDERS: set[str] = {
     "Chainstack"
 }  # To reduce number of RPC calls, use only one provider here
-ALLOWED_REGIONS: set[str] = {
-    "fra1"
-}  # To reduce number of RPC calls, use only one region here
+ALLOWED_REGIONS = {"fra1"}  # To reduce number of RPC calls, use only one region here
 
 
 class MissingEndpointsError(Exception):
@@ -49,7 +47,6 @@ class StateUpdateManager:
             raise ValueError("Missing required blob storage configuration")
 
         self.blob_config = BlobConfig(store_id=store_id, token=token)
-        self.logger: logging.Logger = logging.getLogger(__name__)
 
     async def _get_chainstack_endpoints(self) -> dict[str, str]:
         """Get Chainstack endpoints for supported blockchains."""
@@ -77,7 +74,7 @@ class StateUpdateManager:
         try:
             state = await BlockchainState.get_all()
         except Exception as e:
-            self.logger.warning(f"Failed to get previous state data: {e}")
+            logging.warning(f"Failed to get previous state data: {e}")
             return {}
         return {
             chain: state[chain] for chain in SUPPORTED_BLOCKCHAINS if state.get(chain)
@@ -107,21 +104,19 @@ class StateUpdateManager:
                     }
 
                 if blockchain in previous_data:
-                    self.logger.warning(f"Using previous data for {blockchain}")
+                    logging.warning(f"Using previous data for {blockchain}")
                     return blockchain, previous_data[blockchain]
 
-                self.logger.warning(f"Returning empty data for {blockchain}")
+                logging.warning(f"Returning empty data for {blockchain}")
                 return blockchain, {"block": "", "tx": "", "old_block": ""}
             except Exception as e:
-                self.logger.error(
+                logging.error(
                     f"Failed to fetch {blockchain} data: {type(e).__name__}: {e}"
                 )
                 if blockchain in previous_data:
-                    self.logger.warning(
-                        f"Using previous data for {blockchain} after error"
-                    )
+                    logging.warning(f"Using previous data for {blockchain} after error")
                     return blockchain, previous_data[blockchain]
-                self.logger.warning(f"Returning empty data for {blockchain}")
+                logging.warning(f"Returning empty data for {blockchain}")
                 return blockchain, {"block": "", "tx": "", "old_block": ""}
 
         tasks: list[Coroutine[Any, Any, tuple[str, dict[str, str]]]] = [
@@ -154,10 +149,10 @@ class StateUpdateManager:
             return "State updated successfully"
 
         except MissingEndpointsError as e:
-            self.logger.error(f"Configuration error: {e}")
+            logging.error(f"Configuration error: {e}")
             raise
         except Exception as e:
-            self.logger.error(f"State update failed: {e}")
+            logging.error(f"State update failed: {e}")
             raise
 
 

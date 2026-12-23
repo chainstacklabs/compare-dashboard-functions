@@ -19,14 +19,11 @@ import collections
 import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import aiohttp
 
 from common.base_metric import BaseMetric
-
-if TYPE_CHECKING:
-    pass
 
 
 @dataclass(frozen=True)

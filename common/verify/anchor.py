@@ -8,7 +8,6 @@ codes (3 and 1 respectively).
 """
 
 import asyncio
-import json
 from typing import Any
 
 import aiohttp
@@ -99,8 +98,7 @@ async def _fetch_state_root(
     }
     async with session.post(
         url,
-        headers={"Content-Type": "application/json"},
-        data=json.dumps(payload),
+        json=payload,
         timeout=_RPC_TIMEOUT,
     ) as response:
         if response.status != 200:
@@ -139,8 +137,7 @@ async def _rpc_hex_int(
     try:
         async with session.post(
             url,
-            headers={"Content-Type": "application/json"},
-            data=json.dumps(payload),
+            json=payload,
             timeout=_RPC_TIMEOUT,
         ) as response:
             if response.status != 200:
@@ -205,8 +202,7 @@ async def fetch_account_proof(
     }
     async with session.post(
         url,
-        headers={"Content-Type": "application/json"},
-        data=json.dumps(payload),
+        json=payload,
         timeout=_PROOF_TIMEOUT,
     ) as response:
         if response.status != 200:

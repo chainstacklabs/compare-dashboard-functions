@@ -79,8 +79,9 @@ async def push_influx(metrics_text: str, cfg: GrafanaConfig) -> None:
     last_error = ""
     for attempt in range(1, cfg.push_retries + 1):
         try:
-            async with aiohttp.ClientSession() as session:
-                async with session.post(
+            async with (
+                aiohttp.ClientSession() as session,
+                session.post(
                     url,
                     headers={
                         "Content-Type": "text/plain",
@@ -91,11 +92,12 @@ async def push_influx(metrics_text: str, cfg: GrafanaConfig) -> None:
                     },
                     data=metrics_text,
                     timeout=aiohttp.ClientTimeout(total=cfg.push_timeout),
-                ) as response:
-                    if response.status in (200, 204):
-                        return
-                    body = (await response.text())[:200]
-                    last_error = f"HTTP {response.status}: {body}"
+                ) as response,
+            ):
+                if response.status in (200, 204):
+                    return
+                body = (await response.text())[:200]
+                last_error = f"HTTP {response.status}: {body}"
         except Exception as e:
             last_error = f"{type(e).__name__}: {e}"
         logging.warning(
@@ -134,9 +136,6 @@ class MetricsHandler:
 
         Stores the block number as metric_type="block_number" so Grafana can
         compute relative lag at query time using max(block_number) - provider_value.
-
-        Returns:
-            None
         """
         for instance in self._instances:
             block_number = instance._captured_block_number
@@ -154,9 +153,6 @@ class MetricsHandler:
 
         Only ``EVMAccBalanceLatencyMetric`` subclasses set both
         ``_captured_balance`` and ``_old_block_hex``.
-
-        Returns:
-            None
         """
         for instance in self._instances:
             balance = instance._captured_balance
@@ -181,9 +177,6 @@ class MetricsHandler:
         ``common.balance_hash.hash_bytes_to_float``). The per-value
         ``block_number`` label carries the round's old slot, which groups one
         round's answers so the Grafana panel compares providers within it.
-
-        Returns:
-            None
         """
         for instance in self._instances:
             account_hash = instance._captured_account_hash
@@ -218,15 +211,17 @@ class MetricsHandler:
         """
         fields = {"ip": "unknown", "loc": "unknown", "colo": "unknown"}
         try:
-            async with aiohttp.ClientSession() as session:
-                async with session.get(
+            async with (
+                aiohttp.ClientSession() as session,
+                session.get(
                     MetricsServiceConfig.SOURCE_TRACE_URL,
                     timeout=aiohttp.ClientTimeout(
                         total=MetricsServiceConfig.SOURCE_TRACE_TIMEOUT
                     ),
-                ) as response:
-                    response.raise_for_status()
-                    text = await response.text()
+                ) as response,
+            ):
+                response.raise_for_status()
+                text = await response.text()
             pairs = dict(
                 line.split("=", 1) for line in text.splitlines() if "=" in line
             )
@@ -243,9 +238,6 @@ class MetricsHandler:
         Mirrors ``_emit_block_numbers``. The values go out under
         ``ROUTE_METRIC_NAME``, not the instance's metric name, so the IPs never
         reach the public dashboards that read ``response_latency_seconds``.
-
-        Returns:
-            None
         """
         for instance in instances:
             labels = {

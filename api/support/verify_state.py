@@ -49,7 +49,7 @@ from metrics.bnbsc import HTTPAccBalanceLatencyMetric as BnbBalance
 from metrics.ethereum import HTTPAccBalanceLatencyMetric as EthereumBalance
 from metrics.robinhood import HTTPAccBalanceLatencyMetric as RobinhoodBalance
 
-ALLOWED_REGIONS: set[str] = {"fra1"}
+ALLOWED_REGIONS = {"fra1"}
 
 # Cap on one chain's round. Its steps run in sequence with up to 15 s each, so
 # without a cap one slow chain can run past the 59 s function limit and cost

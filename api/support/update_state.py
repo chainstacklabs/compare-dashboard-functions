@@ -12,13 +12,12 @@ from common.cron_auth import cron_request_authorized
 from common.state.blob_storage import BlobConfig, BlobStorageHandler
 from common.state.blockchain_fetcher import BlockchainData, BlockchainDataFetcher
 from common.state.blockchain_state import BlockchainState
+from common.verify.providers import CHAINSTACK_PROVIDER_NAME
 from config.defaults import BlobStorageConfig, MetricsServiceConfig
 
-SUPPORTED_BLOCKCHAINS: list[str] = list(MetricsServiceConfig.BLOCK_OFFSET_RANGES)
-ALLOWED_PROVIDERS: set[str] = {
-    "Chainstack"
-}  # To reduce number of RPC calls, use only one provider here
-ALLOWED_REGIONS = {"fra1"}  # To reduce number of RPC calls, use only one region here
+SUPPORTED_BLOCKCHAINS = list(MetricsServiceConfig.BLOCK_OFFSET_RANGES)
+# One region and one provider are enough: every region reads the same state.
+ALLOWED_REGIONS = {"fra1"}
 
 
 class MissingEndpointsError(Exception):
@@ -58,7 +57,7 @@ class StateUpdateManager:
             blockchain = provider["blockchain"].lower()
             if (
                 blockchain in SUPPORTED_BLOCKCHAINS
-                and provider["name"] in ALLOWED_PROVIDERS
+                and provider["name"] == CHAINSTACK_PROVIDER_NAME
                 and blockchain not in chainstack_endpoints
             ):
                 chainstack_endpoints[blockchain] = provider["http_endpoint"]

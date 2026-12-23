@@ -67,7 +67,7 @@ _CHAIN_DEADLINE_S = 40
 # VERIFY_BLOCK depth for them, so no proof can be anchored. They keep their v1
 # balance_observed + latency metrics; add them here once historical proofs are
 # available.
-PROBE_ADDRESSES: dict[str, str] = {
+PROBE_ADDRESSES = {
     "Ethereum": EthereumBalance.probe_address,
     "Arbitrum": ArbitrumBalance.probe_address,
     "BNB": BnbBalance.probe_address,

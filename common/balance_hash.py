@@ -14,7 +14,7 @@ so observed and verified samples match when underlying balances match.
 
 import hashlib
 
-_MASK_52: int = 0x0F_FFFF_FFFF_FFFF
+_MASK_52 = 0x0F_FFFF_FFFF_FFFF
 
 
 def hash_balance_to_float(balance: int) -> float:

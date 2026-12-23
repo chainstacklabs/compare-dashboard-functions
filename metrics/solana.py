@@ -127,7 +127,7 @@ class HTTPGetBlockLatencyMetric(HttpCallLatencyMetricBase):
 # a provider serves stale or non-canonical state, or, rarely, when the supply
 # changes between two providers' reads. ``minContextSlot`` is only a floor: a
 # provider that has not reached that slot returns an error instead.
-_AGREEMENT_PROBE_ACCOUNT: str = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+_AGREEMENT_PROBE_ACCOUNT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 
 
 class HTTPAccountAgreementMetric(HttpCallLatencyMetricBase):

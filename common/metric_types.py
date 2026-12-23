@@ -474,13 +474,13 @@ class EVMAccBalanceLatencyMetric(HttpCallLatencyMetricBase):
                 self._captured_balance = int(result, 16)
 
 
+# Topic 0 of the ERC-20 ``Transfer(address,address,uint256)`` event.
 ERC20_TRANSFER_TOPIC = (
     "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 )
-"""Topic 0 of the ERC-20 ``Transfer(address,address,uint256)`` event."""
 
+# Blocks in each eth_getLogs query, counted from the state's old block.
 GET_LOGS_BLOCK_SPAN = 100
-"""Blocks in each eth_getLogs query, counted from the state's old block."""
 
 
 class EVMEthCallLatencyMetric(HttpCallLatencyMetricBase):

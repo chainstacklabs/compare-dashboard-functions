@@ -129,9 +129,9 @@ class BlobStorageConfig:
     # gets STATE_FETCH_DEADLINE seconds, then falls back to its previous
     # state, which leaves time to write the blob. A single RPC request or
     # blob request is capped separately.
-    STATE_FETCH_DEADLINE: float = 35
-    STATE_RPC_TIMEOUT: float = 10
-    BLOB_REQUEST_TIMEOUT: float = 10
+    STATE_FETCH_DEADLINE = 35.0
+    STATE_RPC_TIMEOUT = 10.0
+    BLOB_REQUEST_TIMEOUT = 10.0
 
     BLOB_BASE_URL = "https://blob.vercel-storage.com"
     BLOB_FILENAME = "blockchain-data.json"

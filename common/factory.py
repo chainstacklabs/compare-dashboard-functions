@@ -9,8 +9,8 @@ from common.metric_config import EndpointConfig, MetricConfig, MetricLabels
 if TYPE_CHECKING:
     from common.metrics_handler import MetricsHandler
 
+# A metric class and the metric name it reports under.
 MetricSpec = tuple[type[BaseMetric], str]
-"""A metric class and the metric name it reports under."""
 
 
 def create_metrics(

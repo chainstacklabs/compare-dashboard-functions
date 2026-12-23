@@ -500,8 +500,10 @@ class MetricsHandler:
             rpc_providers = [
                 p
                 for p in config.get("providers", [])
-                if p["blockchain"] == self.blockchain
+                if p["blockchain"].lower() == self.blockchain.lower()
             ]
+            if not rpc_providers:
+                raise ValueError(f"No {self.blockchain} providers in ENDPOINTS")
 
             # Budget the whole invocation, not just the measurements: the
             # state fetch shares the same maxDuration, so starting the clock

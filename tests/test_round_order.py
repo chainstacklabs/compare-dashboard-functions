@@ -72,7 +72,7 @@ async def no_push(self: MetricsHandler, metrics_text: str) -> None:
 async def main() -> None:
     providers = ["P0", "P1", BROKEN, "P2"]
     os.environ["ENDPOINTS"] = json.dumps(
-        {"providers": [{"blockchain": CHAIN, "name": p} for p in providers]}
+        {"providers": [{"blockchain": CHAIN.lower(), "name": p} for p in providers]}
     )
     os.environ.pop("VERCEL_ENV", None)
     state: Any = BlockchainState

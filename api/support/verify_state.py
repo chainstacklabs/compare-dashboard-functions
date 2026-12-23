@@ -29,6 +29,7 @@ import aiohttp
 
 from common.balance_hash import hash_balance_to_float
 from common.cron_auth import cron_request_authorized
+from common.error_text import error_text
 from common.metrics_handler import GrafanaConfig, push_influx
 from common.verify import (
     AnchorDisagreementError,
@@ -231,10 +232,8 @@ async def _verify_chain(
     try:
         proof = await fetch_account_proof(session, chainstack_url, addr_hex, block_hex)
     except Exception as e:
-        # Use type(e).__name__ + repr so silent failures like
-        # asyncio.TimeoutError (which has an empty str()) are visible.
         logging.warning(
-            f"verify_state: proof fetch failed for {chain}: {type(e).__name__}: {e!r}"
+            f"verify_state: proof fetch failed for {chain}: {error_text(e)}"
         )
         return [_format_verifier_status_line(chain, STATUS_PROOF_UNAVAILABLE, ts_ns)]
 

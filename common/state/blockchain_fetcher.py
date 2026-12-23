@@ -8,6 +8,7 @@ from typing import Any
 
 import aiohttp
 
+from common.error_text import error_text
 from config.defaults import BlobStorageConfig, MetricsServiceConfig
 
 
@@ -73,7 +74,7 @@ class BlockchainDataFetcher:
                 if "Block not available" in str(e):
                     raise
                 if attempt < self._max_retries:
-                    self._logger.warning(f"Attempt {attempt} failed: {e}")
+                    self._logger.warning(f"Attempt {attempt} failed: {error_text(e)}")
                     await asyncio.sleep(self._retry_delay)
                     continue
                 raise
@@ -141,7 +142,7 @@ class BlockchainDataFetcher:
             )
 
         except Exception as e:
-            self._logger.error(f"EVM fetch failed: {e!s}")
+            self._logger.error(f"EVM fetch failed: {error_text(e)}")
             return BlockchainData.empty()
 
     async def _fetch_solana_data(self) -> BlockchainData:
@@ -179,7 +180,7 @@ class BlockchainDataFetcher:
             )
 
         except Exception as e:
-            self._logger.error(f"Solana fetch failed: {e!s}")
+            self._logger.error(f"Solana fetch failed: {error_text(e)}")
             return BlockchainData.empty()
 
     async def fetch_latest_data(self, blockchain: str) -> BlockchainData:
@@ -200,5 +201,5 @@ class BlockchainDataFetcher:
             raise ValueError(f"Unsupported blockchain: {blockchain}")
 
         except Exception as e:
-            self._logger.error(f"Failed to fetch {blockchain} data: {e}")
+            self._logger.error(f"Failed to fetch {blockchain} data: {error_text(e)}")
             return BlockchainData.empty()

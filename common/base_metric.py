@@ -1,6 +1,7 @@
 """Metrics collection and processing base class."""
 
 import logging
+import traceback
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar
@@ -9,6 +10,7 @@ import aiohttp
 import websockets
 import websockets.exceptions
 
+from common.error_text import error_text, redact_urls
 from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
 from config.defaults import MetricsServiceConfig
 
@@ -171,7 +173,7 @@ class BaseMetric(ABC):
                     f"Ignoring HTTP error [{status_code}] for "
                     f"{self.labels.get_prometheus_labels()}"
                 )
-                return  # Suppress noisy log; mark_failure already recorded the metric
+                return  # No sample is written, so this doesn't count as a failure
 
         if isinstance(error, websockets.exceptions.InvalidStatusCode):
             status_code = error.status_code
@@ -180,16 +182,14 @@ class BaseMetric(ABC):
                     f"Ignoring WebSocket connection error [{status_code}] for "
                     f"{self.labels.get_prometheus_labels()}"
                 )
-                return  # Suppress noisy log; mark_failure already recorded the metric
+                return  # No sample is written, so this doesn't count as a failure
 
         if not self.values:
             self.update_metric_value(0)
 
-        error_type: str = error.__class__.__name__
-        error_details = getattr(error, "error_msg", str(error))
-
+        # The traceback repeats the error text, so it is redacted too.
+        details = redact_urls("".join(traceback.format_exception(error)))
         logging.error(
-            f"Metric error [{error_type}] {self.labels.get_prometheus_labels()}: "
-            f"{error_details}",
-            exc_info=True,
+            f"Metric error {self.labels.get_prometheus_labels()}: "
+            f"{error_text(error)}\n{details}"
         )

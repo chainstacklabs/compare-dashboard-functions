@@ -18,6 +18,7 @@ The files in `tests/` are offline scripts, not pytest: each prints `OK` or fails
 - Deploy to Vercel only when the maintainer asks, one region at a time (README.md → Deployment). The crons are production.
 - Never run `vercel link`, `vercel env` or `vercel pull`. `vercel link --yes` writes the project's production environment variables into `.env.local` and appends `.env*` to `.gitignore`.
 - Push dashboards to Grafana only when the maintainer asks. Grafana is the source of truth: `pull` before editing, then edit the files and `push`. Don't save dashboards in the Grafana UI.
+- Annotate a variable only when its type can't be inferred (mypy says so). Log exceptions with `error_text(e)`: raw error text can hold a provider's key.
 - Build metric names from `MetricsServiceConfig.METRIC_PREFIX`. It is `dev_` unless `VERCEL_ENV=production`, so local runs never write production series.
 
 ## What the code doesn't tell you

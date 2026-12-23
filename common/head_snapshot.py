@@ -26,8 +26,7 @@ import aiohttp
 from common.base_metric import BaseMetric
 
 if TYPE_CHECKING:
-    from common.metric_config import MetricConfig, MetricLabels
-    from common.metrics_handler import MetricsHandler
+    pass
 
 
 @dataclass(frozen=True)
@@ -173,16 +172,6 @@ class HeadSnapshotRecord(BaseMetric):
     """
 
     serialise_measurement = False
-
-    def __init__(
-        self,
-        handler: "MetricsHandler",
-        metric_name: str,
-        labels: "MetricLabels",
-        config: "MetricConfig",
-    ) -> None:
-        """Register the record with the handler so it is pushed."""
-        super().__init__(handler, metric_name, labels, config)
 
     async def collect_metric(self) -> None:
         """Nothing to collect: values are set by the handler."""

@@ -16,7 +16,7 @@ import aiohttp
 from common.balance_hash import hash_balance_to_float
 from common.base_metric import BaseMetric
 from common.cron_auth import cron_request_authorized
-from common.factory import MetricFactory, MetricSpec
+from common.factory import MetricSpec, create_metrics
 from common.head_snapshot import (
     HeadQuery,
     HeadSnapshotRecord,
@@ -325,31 +325,6 @@ class MetricsHandler:
         async with gate:
             await MetricsHandler._run_within_budget(metric, deadline)
 
-    def _create_provider_metrics(
-        self,
-        provider: dict[str, Any],
-        config: dict[str, Any],
-        state_data: dict[str, Any],
-    ) -> list[BaseMetric]:
-        """Create all metric instances for a single provider."""
-        metric_config = MetricConfig(
-            timeout=self.grafana_config.metric_request_timeout,
-            endpoints=None,  # Will be set in factory
-        )
-
-        return MetricFactory.create_metrics(
-            blockchain_name=self.blockchain,
-            metrics_handler=self,
-            config=metric_config,
-            provider=provider["name"],
-            source_region=self.grafana_config.current_region,
-            target_region=config.get("region", "default"),
-            ws_endpoint=provider.get("websocket_endpoint"),
-            http_endpoint=provider.get("http_endpoint"),
-            tx_endpoint=provider.get("tx_endpoint"),
-            state_data=state_data,
-        )
-
     async def _head_snapshot(
         self,
         rpc_providers: Sequence[dict[str, Any]],
@@ -491,8 +466,6 @@ class MetricsHandler:
             if endpoints_json is None:
                 raise ValueError("ENDPOINTS environment variable is not set")
             config = json.loads(endpoints_json)
-            MetricFactory._registry.clear()
-            MetricFactory.register({self.blockchain: self.metrics})
             rpc_providers = [
                 p
                 for p in config.get("providers", [])
@@ -524,7 +497,14 @@ class MetricsHandler:
                 # One provider's bad config must not cost the others the round.
                 try:
                     metrics.extend(
-                        self._create_provider_metrics(provider, config, state_data)
+                        create_metrics(
+                            self,
+                            self.metrics,
+                            provider,
+                            config.get("region", "default"),
+                            self.grafana_config.metric_request_timeout,
+                            state_data,
+                        )
                     )
                 except Exception:
                     logging.error(

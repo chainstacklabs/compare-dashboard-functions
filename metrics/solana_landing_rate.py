@@ -19,9 +19,8 @@ from solders.pubkey import Pubkey
 from solders.transaction import VersionedTransaction
 
 from common.error_text import error_text
-from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
+from common.metric_config import MetricLabelKey
 from common.metric_types import HttpMetric
-from common.metrics_handler import MetricsHandler
 from config.defaults import MetricsServiceConfig
 
 LOG_TAG = "[solana-landing]"
@@ -41,7 +40,7 @@ def generate_memo(region: str, provider: str) -> str:
     Layout: ``{region}_{provider}_{rand}_{ts_ms}``. Provider is the existing
     metric ``provider`` label, which already disambiguates an endpoint's
     ``http_endpoint`` (e.g. ``Chainstack``) from its ``tx_endpoint``
-    (``Chainstack_tx``) via the factory in ``common/factory.py``. Length
+    (``Chainstack_tx``) via ``common/factory.py``. Length
     varies by provider (10-17 chars); no measurable impact on landing rate
     (tx well under 1232-byte cap, memo CU well under ``COMPUTE_LIMIT``).
     """
@@ -94,34 +93,19 @@ class SolanaLandingMetric(HttpMetric):
     """
 
     serialise_measurement = False
+    probes_tx_endpoint = True
 
     POLL_INTERVAL = 5.0  # seconds between getTransaction polls
     MEMO_PROGRAM_ID = "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo"
 
-    def __init__(
-        self,
-        handler: "MetricsHandler",
-        metric_name: str,
-        labels: MetricLabels,
-        config: MetricConfig,
-        **kwargs: object,
-    ) -> None:
-        """Initialize with handler, metric name, labels, config, and endpoint kwargs."""
-        http_endpoint = kwargs.get("http_endpoint")
-        if http_endpoint is not None and not isinstance(http_endpoint, str):
-            raise TypeError(f"http_endpoint must be str, got {type(http_endpoint)}")
-        super().__init__(
-            handler=handler,
-            metric_name=metric_name,
-            labels=labels,
-            config=config,
-            http_endpoint=http_endpoint,
-        )
-        self.method = "sendTransaction"
-        self.labels.update_label(MetricLabelKey.API_METHOD, self.method)
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Set the API method label and load the signing key."""
+        super().__init__(*args, **kwargs)
+        self.labels.update_label(MetricLabelKey.API_METHOD, "sendTransaction")
 
-        self.private_key: bytes = base58.b58decode(os.environ["SOLANA_PRIVATE_KEY"])
-        self.keypair: Keypair = Keypair.from_bytes(self.private_key)
+        self.keypair = Keypair.from_bytes(
+            base58.b58decode(os.environ["SOLANA_PRIVATE_KEY"])
+        )
         self._slot_diff: int = 0
 
     def _log_ctx(self) -> str:

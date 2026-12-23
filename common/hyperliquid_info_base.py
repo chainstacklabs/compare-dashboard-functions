@@ -4,9 +4,7 @@ from typing import Any
 
 import aiohttp
 
-from common.metric_config import MetricConfig, MetricLabels
 from common.metric_types import HttpCallLatencyMetricBase
-from common.metrics_handler import MetricsHandler
 
 
 class HyperliquidInfoMetricBase(HttpCallLatencyMetricBase):
@@ -16,34 +14,9 @@ class HyperliquidInfoMetricBase(HttpCallLatencyMetricBase):
     measurement for Hyperliquid info API endpoints.
     """
 
-    def __init__(
-        self,
-        handler: "MetricsHandler",
-        metric_name: str,
-        labels: MetricLabels,
-        config: MetricConfig,
-        **kwargs: Any,
-    ) -> None:
-        """Initialize Hyperliquid info metric with state-based parameters."""
-        # Extract state data before passing to parent
-        state_data = kwargs.get("state_data", {})
-        params: dict[str, str] = self.get_params_from_state(state_data)
-        self.user_address: str = params["user"]
-
-        # Call parent constructor with method_params set to None since we
-        # override _build_base_request
-        super().__init__(
-            handler=handler,
-            metric_name=metric_name,
-            labels=labels,
-            config=config,
-            method_params=None,
-            **kwargs,
-        )
-
     def _build_base_request(self) -> dict[str, Any]:
         """Override to build Hyperliquid-specific request payload."""
-        return {"type": self.method, "user": self.user_address}
+        return {"type": self.method, **self.get_params_from_state(self.state_data)}
 
     @staticmethod
     def get_params_from_state(state_data: dict[str, Any]) -> dict[str, str]:

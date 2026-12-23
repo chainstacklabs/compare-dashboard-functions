@@ -48,6 +48,9 @@ class BaseMetric(ABC):
 
     serialise_measurement: ClassVar[bool] = True
 
+    # Also measure the provider's tx_endpoint, reported as "<provider>_tx".
+    probes_tx_endpoint: ClassVar[bool] = False
+
     # What a probe captured besides its latency. The handler emits what is set.
     _captured_block_number: int | None = None
     _captured_balance: int | None = None
@@ -63,15 +66,13 @@ class BaseMetric(ABC):
         metric_name: str,
         labels: MetricLabels,
         config: MetricConfig,
-        ws_endpoint: str | None = None,
-        http_endpoint: str | None = None,
+        state_data: dict[str, Any] | None = None,
     ) -> None:
-        """Initialise metric with handler, name, labels, config, and endpoints."""
+        """Set up the metric and register it with the handler."""
         self.metric_name: str = metric_name
         self.labels: MetricLabels = labels
         self.config: MetricConfig = config
-        self.ws_endpoint: str | None = ws_endpoint
-        self.http_endpoint: str | None = http_endpoint
+        self.state_data: dict[str, Any] = state_data or {}
         self.values: dict[str, MetricValue] = {}
         handler._instances.append(self)
 

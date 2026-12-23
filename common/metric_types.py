@@ -85,20 +85,7 @@ class WebSocketMetric(BaseMetric):
 
     serialise_measurement: ClassVar[bool] = False
 
-    def __init__(
-        self,
-        handler: "MetricsHandler",
-        metric_name: str,
-        labels: MetricLabels,
-        config: MetricConfig,
-        ws_endpoint: str | None = None,
-        http_endpoint: str | None = None,
-    ) -> None:
-        """Initialise WebSocket metric and set up subscription ID tracking."""
-        super().__init__(
-            handler, metric_name, labels, config, ws_endpoint, http_endpoint
-        )
-        self.subscription_id: int | None = None
+    subscription_id: int | None = None
 
     @abstractmethod
     async def subscribe(self, websocket: websockets.WebSocketClientProtocol) -> None:
@@ -116,12 +103,13 @@ class WebSocketMetric(BaseMetric):
 
     async def connect(self) -> websockets.WebSocketClientProtocol:
         """Creates WebSocket connection."""
-        if self.ws_endpoint is None:
+        endpoint = self.config.endpoints.ws_endpoint
+        if endpoint is None:
             raise ValueError("No WebSocket endpoint configured for this metric")
         # websockets rejects an ssl argument for a plain ws:// URI.
-        secure = urlsplit(self.ws_endpoint).scheme == "wss"
+        secure = urlsplit(endpoint).scheme == "wss"
         websocket: websockets.WebSocketClientProtocol = await websockets.connect(
-            self.ws_endpoint,
+            endpoint,
             ssl=WS_SSL_CONTEXT if secure else None,
             ping_timeout=10,
             open_timeout=10,
@@ -241,26 +229,14 @@ class HttpCallLatencyMetricBase(HttpMetric):
         metric_name: str,
         labels: MetricLabels,
         config: MetricConfig,
-        method_params: dict[str, Any] | list[Any] | None = None,
-        **kwargs: Any,
+        state_data: dict[str, Any] | None = None,
     ) -> None:
-        """Initialise metric, validate state, and build the base JSON-RPC request."""
-        state_data = kwargs.get("state_data", {})
-        if not self.validate_state(state_data):
+        """Validate the state, then build the request from it."""
+        if not self.validate_state(state_data or {}):
             raise ValueError(f"Invalid state data for {self.method}")
+        super().__init__(handler, metric_name, labels, config, state_data)
 
-        super().__init__(
-            handler=handler,
-            metric_name=metric_name,
-            labels=labels,
-            config=config,
-        )
-
-        self.method_params: dict[str, Any] | list[Any] = (
-            self.get_params_from_state(state_data)
-            if method_params is None
-            else method_params
-        )
+        self.method_params = self.get_params_from_state(self.state_data)
         self.labels.update_label(MetricLabelKey.API_METHOD, self.method)
         self._base_request = self._build_base_request()
 
@@ -470,10 +446,9 @@ class EVMAccBalanceLatencyMetric(HttpCallLatencyMetricBase):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Stash the historical block hex for the balance_observed emit step."""
-        state_data = kwargs.get("state_data") or {}
         super().__init__(*args, **kwargs)
         # validate_state guarantees old_block is present, so direct access is safe.
-        self._old_block_hex = state_data["old_block"]
+        self._old_block_hex = self.state_data["old_block"]
 
     @property
     def method(self) -> str:

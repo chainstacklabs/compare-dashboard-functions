@@ -19,7 +19,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import websockets
 
-from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
+from common.metric_config import (
+    EndpointConfig,
+    MetricConfig,
+    MetricLabelKey,
+    MetricLabels,
+)
 from common.metric_types import WS_CLEANUP_TIMEOUT, WS_SSL_CONTEXT, WebSocketMetric
 from common.metrics_handler import MetricsHandler
 
@@ -38,8 +43,7 @@ class SilentProviderMetric(WebSocketMetric):
                 blockchain="test",
                 provider="test",
             ),
-            MetricConfig(timeout=55),
-            ws_endpoint=ws_endpoint,
+            MetricConfig(55, EndpointConfig(ws_endpoint=ws_endpoint)),
         )
 
     async def subscribe(self, websocket: websockets.WebSocketClientProtocol) -> None:

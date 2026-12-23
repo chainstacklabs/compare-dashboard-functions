@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 import websockets
 
-from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
+from common.metric_config import MetricLabelKey
 from common.metric_types import (
     ERC20_TRANSFER_TOPIC,
     EVMAccBalanceLatencyMetric,
@@ -18,7 +18,7 @@ from common.metric_types import (
 )
 
 if TYPE_CHECKING:
-    from common.metrics_handler import MetricsHandler
+    pass
 
 WS_DEFAULT_TIMEOUT = 20
 
@@ -88,33 +88,9 @@ class WSBlockLatencyMetric(WebSocketMetric):
     and disconnects.
     """
 
-    def __init__(
-        self,
-        handler: "MetricsHandler",
-        metric_name: str,
-        labels: MetricLabels,
-        config: MetricConfig,
-        **kwargs: object,
-    ) -> None:
-        """Initialize WebSocket block latency metric.
-
-        Args:
-            handler: Metrics handler instance
-            metric_name: Name of the metric
-            labels: Metric labels container
-            config: Metric configuration
-            **kwargs: Additional arguments including ws_endpoint
-        """
-        ws_endpoint = kwargs.pop("ws_endpoint", None)
-        if ws_endpoint is not None and not isinstance(ws_endpoint, str):
-            raise TypeError(f"ws_endpoint must be str, got {type(ws_endpoint)}")
-        super().__init__(
-            handler=handler,
-            metric_name=metric_name,
-            labels=labels,
-            config=config,
-            ws_endpoint=ws_endpoint,
-        )
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Set the API method label."""
+        super().__init__(*args, **kwargs)
         self.labels.update_label(MetricLabelKey.API_METHOD, "eth_subscribe")
 
     async def send_with_timeout(

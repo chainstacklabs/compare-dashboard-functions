@@ -14,6 +14,7 @@ import aiohttp
 import websockets
 
 from common.base_metric import BaseMetric
+from common.error_text import error_text
 from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
 
 if TYPE_CHECKING:
@@ -91,20 +92,20 @@ class WebSocketMetric(BaseMetric):
 
     @abstractmethod
     async def subscribe(self, websocket: websockets.WebSocketClientProtocol) -> None:
-        """Sets up WebSocket subscription."""
+        """Set up WebSocket subscription."""
 
     @abstractmethod
     async def unsubscribe(self, websocket: websockets.WebSocketClientProtocol) -> None:
-        """Cleans up WebSocket subscription."""
+        """Clean up WebSocket subscription."""
 
     @abstractmethod
     async def listen_for_data(
         self, websocket: websockets.WebSocketClientProtocol
     ) -> dict[str, Any] | None:
-        """Receives WebSocket data."""
+        """Receive WebSocket data."""
 
     async def connect(self) -> websockets.WebSocketClientProtocol:
-        """Creates WebSocket connection."""
+        """Create WebSocket connection."""
         endpoint = self.config.endpoints.ws_endpoint
         if endpoint is None:
             raise ValueError("No WebSocket endpoint configured for this metric")
@@ -119,7 +120,7 @@ class WebSocketMetric(BaseMetric):
         )
 
     async def collect_metric(self) -> None:
-        """Collects single WebSocket message."""
+        """Collect single WebSocket message."""
         websocket = None
 
         async def _collect_ws_data() -> Any:
@@ -163,7 +164,9 @@ class WebSocketMetric(BaseMetric):
                 except asyncio.CancelledError:
                     logging.info("Unsubscribe interrupted by cancellation")
                 except Exception as e:
-                    logging.debug(f"Unsubscribe attempt on closed connection: {e!s}")
+                    logging.debug(
+                        f"Unsubscribe attempt on closed connection: {error_text(e)}"
+                    )
 
                 # Close can be called even on closed connections (it's idempotent).
                 # Not wrapped in a timeout: close_timeout bounds it, and cutting
@@ -173,7 +176,7 @@ class WebSocketMetric(BaseMetric):
                 except asyncio.CancelledError:
                     logging.info("WebSocket close interrupted by cancellation")
                 except Exception as e:
-                    logging.debug(f"WebSocket close attempt: {e!s}")
+                    logging.debug(f"WebSocket close attempt: {error_text(e)}")
 
 
 class HttpMetric(BaseMetric):
@@ -181,7 +184,7 @@ class HttpMetric(BaseMetric):
 
     @abstractmethod
     async def fetch_data(self) -> float | None:
-        """Fetches HTTP endpoint data."""
+        """Fetch HTTP endpoint data."""
 
     def get_endpoint(self) -> str:
         """Return the HTTP endpoint the metric calls."""
@@ -394,7 +397,7 @@ class HttpCallLatencyMetricBase(HttpMetric):
         )
 
     def _on_json_response(self, json_response: dict[str, Any]) -> None:
-        """Hook called after a successful JSON-RPC response.
+        """Capture fields from a successful JSON-RPC response.
 
         Override in subclasses to capture response fields (e.g. block number).
         The default implementation does nothing.

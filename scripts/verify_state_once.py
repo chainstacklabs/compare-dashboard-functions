@@ -9,9 +9,9 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-os.environ["ENDPOINTS"] = (ROOT / "endpoints.json").read_text()
-sys.path.insert(0, str(ROOT))
+REPO = Path(__file__).resolve().parents[1]
+os.environ["ENDPOINTS"] = (REPO / "endpoints.json").read_text()
+sys.path.insert(0, str(REPO))
 
 from api.support.verify_state import _verify_all  # noqa: E402
 

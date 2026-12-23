@@ -33,6 +33,7 @@ select = [
     "C",   # mccabe complexity
     "N",   # naming
     "D",   # pydocstyle
+    "D401", # imperative docstrings; the google convention leaves it out
     "UP",  # pyupgrade
     "ANN", # annotations
     "RUF", # ruff-specific rules

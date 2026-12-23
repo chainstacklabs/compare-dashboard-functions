@@ -78,14 +78,14 @@ class BaseMetric(ABC):
 
     @abstractmethod
     async def collect_metric(self) -> None:
-        """Collects metric data."""
+        """Collect metric data."""
 
     @abstractmethod
     def process_data(self, data: Any) -> int | float:
-        """Processes raw data into metric value."""
+        """Process raw data into metric value."""
 
     def get_influx_format(self) -> list[str]:
-        """Returns metrics in Influx line protocol format.
+        """Return metrics in Influx line protocol format.
 
         Per-value labels passed via ``update_metric_value(labels=...)`` are
         appended to the tag line for that ``value_type`` only. Keys that
@@ -136,7 +136,7 @@ class BaseMetric(ABC):
         labels: dict[str, str] | None = None,
         measurement: str | None = None,
     ) -> None:
-        """Updates metric value, preserving existing labels if present.
+        """Update metric value, preserving existing labels if present.
 
         ``labels`` attaches per-value tags that ``get_influx_format`` appends
         to the output line for this ``value_type`` only. Keys that collide
@@ -164,18 +164,18 @@ class BaseMetric(ABC):
         )
 
     def mark_success(self) -> None:
-        """Sets response status to success."""
+        """Set the response status to success."""
         self.labels.update_label(MetricLabelKey.RESPONSE_STATUS, "success")
 
     def mark_failure(self) -> None:
-        """Sets failure status and zeros all existing metric types."""
+        """Set the failed status and zero all existing metric types."""
         self.labels.update_label(MetricLabelKey.RESPONSE_STATUS, "failed")
         value_types = list(self.values.keys())
         for value_type in value_types:
             self.update_metric_value(0, value_type)
 
     def handle_error(self, error: Exception) -> None:
-        """Logs error and sets default value if none exists."""
+        """Log the error and set a default value if none exists."""
         if isinstance(error, aiohttp.ClientResponseError):
             status_code = error.status
             if status_code in MetricsServiceConfig.IGNORED_HTTP_ERRORS:

@@ -69,4 +69,5 @@ async def main() -> None:
     print("OK: failures are logged with the host and status, without the key")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

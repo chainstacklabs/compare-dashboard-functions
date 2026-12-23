@@ -44,7 +44,7 @@ class BlockchainDataFetcher:
     async def _make_rpc_request(
         self, method: str, params: list[Any] | dict[str, Any] | None = None
     ) -> Any:
-        """Makes a JSON-RPC request with retries."""
+        """Make a JSON-RPC request with retries."""
         request = {"jsonrpc": "2.0", "method": method, "params": params or [], "id": 1}
 
         attempt = 1
@@ -102,7 +102,7 @@ class BlockchainDataFetcher:
         return None, None
 
     async def _fetch_evm_data(self, blockchain: str) -> BlockchainData:
-        """Fetches latest block data from EVM-compatible chains."""
+        """Fetch latest block data from EVM-compatible chains."""
         try:
             latest_block = await self._make_rpc_request(
                 "eth_getBlockByNumber", ["latest", False]
@@ -135,7 +135,7 @@ class BlockchainDataFetcher:
             return BlockchainData.empty()
 
     async def _fetch_solana_data(self) -> BlockchainData:
-        """Fetches latest block data from Solana."""
+        """Fetch latest block data from Solana."""
         try:
             block_info = await self._make_rpc_request(
                 "getLatestBlockhash", [{"commitment": "finalized"}]

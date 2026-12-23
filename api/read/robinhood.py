@@ -10,9 +10,7 @@ from common.metric_types import (
 )
 from common.metrics_handler import BaseVercelHandler, MetricsHandler
 from config.defaults import MetricsServiceConfig
-from metrics.ethereum import (
-    WSBlockLatencyMetric,
-)
+from metrics.ethereum import WSBlockLatencyMetric
 from metrics.robinhood import (
     HTTPAccBalanceLatencyMetric,
     HTTPEthCallLatencyMetric,

@@ -63,11 +63,11 @@ class MetricLabels:
         ]
 
     def get_prometheus_labels(self) -> str:
-        """Returns Prometheus formatted labels."""
+        """Return Prometheus formatted labels."""
         return ",".join(f'{label.key.value}="{label.value}"' for label in self.labels)
 
     def update_label(self, label_name: MetricLabelKey, new_value: str) -> None:
-        """Updates existing label value."""
+        """Update existing label value."""
         for label in self.labels:
             if label.key == label_name:
                 label.value = new_value
@@ -75,14 +75,14 @@ class MetricLabels:
         logging.warning(f"Label '{label_name.value}' not found!")
 
     def get_label(self, label_name: MetricLabelKey) -> str | None:
-        """Returns label value by key."""
+        """Return label value by key."""
         for label in self.labels:
             if label.key == label_name:
                 return label.value
         return None
 
     def require_label(self, label_name: MetricLabelKey) -> str:
-        """Returns label value by key, raising if the label is not set."""
+        """Return label value by key, raising if the label is not set."""
         value = self.get_label(label_name)
         if value is None:
             raise ValueError(f"Label {label_name.value} is not set")

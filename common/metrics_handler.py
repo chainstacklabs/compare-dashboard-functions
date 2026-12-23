@@ -16,13 +16,9 @@ import aiohttp
 from common.balance_hash import hash_balance_to_float
 from common.base_metric import BaseMetric
 from common.cron_auth import cron_request_authorized
+from common.error_text import error_text
 from common.factory import MetricSpec, create_metrics
-from common.head_snapshot import (
-    HeadQuery,
-    HeadSnapshotRecord,
-    block_lags,
-    read_heads,
-)
+from common.head_snapshot import HeadQuery, HeadSnapshotRecord, block_lags, read_heads
 from common.metric_config import MetricConfig, MetricLabelKey, MetricLabels
 from common.state.blockchain_state import BlockchainState
 from common.verify.providers import CHAINSTACK_PROVIDER_NAME
@@ -99,7 +95,7 @@ async def push_influx(metrics_text: str, cfg: GrafanaConfig) -> None:
                 body = (await response.text())[:200]
                 last_error = f"HTTP {response.status}: {body}"
         except Exception as e:
-            last_error = f"{type(e).__name__}: {e}"
+            last_error = error_text(e)
         logging.warning(
             f"Grafana push attempt {attempt}/{cfg.push_retries} failed: {last_error}"
         )
@@ -258,7 +254,7 @@ class MetricsHandler:
                     )
 
     def get_metrics_influx_format(self) -> list[str]:
-        """Returns all metric values in Influx format."""
+        """Return all metric values in Influx format."""
         metrics = []
         for instance in self._instances:
             if instance.values:
@@ -266,7 +262,7 @@ class MetricsHandler:
         return metrics
 
     def get_metrics_text(self) -> str:
-        """Returns all metrics as a newline-joined Influx line protocol string."""
+        """Return all metrics as a newline-joined Influx line protocol string."""
         current_time = int(time.time_ns())
         metrics = self.get_metrics_influx_format()
         return "\n".join(f"{metric} {current_time}" for metric in metrics)
@@ -451,7 +447,7 @@ class MetricsHandler:
         await push_influx(metrics_text, self.grafana_config)
 
     async def handle(self) -> tuple[str, str]:
-        """Main handler for metric collection and pushing."""
+        """Collect the round's metrics and push them."""
         self._instances = []
         try:
             endpoints_json = os.getenv("ENDPOINTS")
@@ -499,10 +495,9 @@ class MetricsHandler:
                         )
                     )
                 except Exception:
-                    logging.error(
+                    logging.exception(
                         f"Could not create {self.blockchain} metrics for "
-                        f"{provider.get('name')}",
-                        exc_info=True,
+                        f"{provider.get('name')}"
                     )
             await self._collect_round(
                 metrics,
@@ -531,7 +526,9 @@ class MetricsHandler:
             return "done", metrics_text
 
         except Exception as e:
-            logging.error(f"Error in {self.blockchain} metrics handler: {e!s}")
+            logging.error(
+                f"Error in {self.blockchain} metrics handler: {error_text(e)}"
+            )
             raise
 
 
@@ -562,13 +559,13 @@ class BaseVercelHandler(BaseHTTPRequestHandler):
                 f"{self.metrics_handler.blockchain} metrics collection "
                 f"completed\n\nMetrics:\n{metrics_text}"
             )
-            self.wfile.write(response.encode("utf-8"))
+            self.wfile.write(response.encode())
 
-        except Exception as e:
+        except Exception:
             self.send_response(500)
             self.send_header("Content-type", "text/plain")
             self.end_headers()
-            self.wfile.write(str(e).encode("utf-8"))
+            self.wfile.write(b"Internal Server Error")
 
         finally:
             loop.close()

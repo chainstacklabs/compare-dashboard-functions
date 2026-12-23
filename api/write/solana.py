@@ -10,10 +10,10 @@ from metrics.solana_landing_rate import SolanaLandingMetric
 METRIC_NAME = f"{MetricsServiceConfig.METRIC_PREFIX}transaction_landing_latency"
 ALLOWED_REGIONS = {"fra1"}
 
-# Run this metric only in allowed regions
+# Run from one region only: every run sends a paid transaction.
 METRICS: list[MetricSpec] = (
     [(SolanaLandingMetric, METRIC_NAME)]
-    if os.getenv("VERCEL_REGION") in ALLOWED_REGIONS  # System env var, standard name
+    if os.getenv("VERCEL_REGION") in ALLOWED_REGIONS
     else []
 )
 

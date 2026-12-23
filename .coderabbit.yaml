@@ -17,14 +17,13 @@ reviews:
 
     - path: "metrics/*.py"
       instructions: |
-        Each file must define a class subclassing BaseMetric and implement both
-        collect_metric() and process_data(). Flag any business logic that belongs
-        in common/ instead, and any deviation from the BaseMetric pattern.
+        Each file holds one chain's data: subclasses of the shared probes in
+        common/metric_types.py. Flag any business logic that belongs in common/.
 
     - path: "api/read/*.py"
       instructions: |
-        These are Vercel cron entry points. They must stay thin — only wiring up
-        MetricFactory and delegating to it. Flag any business logic added here.
+        These are Vercel cron entry points. They must stay thin — only listing
+        the chain's probes and passing them to MetricsHandler. Flag any business logic added here.
 
     - path: "api/write/*.py"
       instructions: |

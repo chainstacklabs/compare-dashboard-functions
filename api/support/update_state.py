@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler
 from typing import Any
 
 from common.cron_auth import cron_request_authorized
+from common.error_text import error_text
 from common.state.blob_storage import BlobConfig, BlobStorageHandler
 from common.state.blockchain_fetcher import BlockchainDataFetcher
 from common.state.blockchain_state import BlockchainState
@@ -72,7 +73,7 @@ class StateUpdateManager:
         try:
             state = await BlockchainState.get_all()
         except Exception as e:
-            logging.warning(f"Failed to get previous state data: {e}")
+            logging.warning(f"Failed to get previous state data: {error_text(e)}")
             return {}
         return {
             chain: state[chain] for chain in SUPPORTED_BLOCKCHAINS if state.get(chain)
@@ -108,9 +109,7 @@ class StateUpdateManager:
                 logging.warning(f"Returning empty data for {blockchain}")
                 return blockchain, {"block": "", "tx": "", "old_block": ""}
             except Exception as e:
-                logging.error(
-                    f"Failed to fetch {blockchain} data: {type(e).__name__}: {e}"
-                )
+                logging.error(f"Failed to fetch {blockchain} data: {error_text(e)}")
                 if blockchain in previous_data:
                     logging.warning(f"Using previous data for {blockchain} after error")
                     return blockchain, previous_data[blockchain]
@@ -145,10 +144,10 @@ class StateUpdateManager:
             return "State updated successfully"
 
         except MissingEndpointsError as e:
-            logging.error(f"Configuration error: {e}")
+            logging.error(f"Configuration error: {error_text(e)}")
             raise
         except Exception as e:
-            logging.error(f"State update failed: {e}")
+            logging.error(f"State update failed: {error_text(e)}")
             raise
 
 
@@ -159,6 +158,7 @@ class handler(BaseHTTPRequestHandler):
         """Handle GET request: authenticate then run state update."""
         if not cron_request_authorized(self.headers.get("Authorization")):
             self.send_response(401)
+            self.send_header("Content-type", "text/plain")
             self.end_headers()
             self.wfile.write(b"Unauthorized")
             return
@@ -172,10 +172,10 @@ class handler(BaseHTTPRequestHandler):
             self.send_header("Content-type", "text/plain")
             self.end_headers()
             self.wfile.write(result.encode())
-        except Exception as e:
+        except Exception:
             self.send_response(500)
             self.send_header("Content-type", "text/plain")
             self.end_headers()
-            self.wfile.write(str(e).encode())
+            self.wfile.write(b"Internal Server Error")
         finally:
             loop.close()

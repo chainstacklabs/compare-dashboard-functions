@@ -221,4 +221,5 @@ async def main() -> None:
     print("OK: block lag comes from simultaneous readings; misses are not lag")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

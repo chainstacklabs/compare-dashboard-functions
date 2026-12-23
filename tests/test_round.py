@@ -120,10 +120,11 @@ async def check_budget() -> None:
 
 
 async def main() -> None:
-    logging.disable(logging.CRITICAL)  # failures log by design
     await check_order()
     await check_budget()
     print("OK: a round keeps its order and budget, and a failure costs only itself")
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    logging.disable(logging.CRITICAL)  # failures log by design
+    asyncio.run(main())

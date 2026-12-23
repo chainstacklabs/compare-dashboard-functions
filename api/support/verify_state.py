@@ -225,7 +225,7 @@ async def _verify_chain(
             _format_verifier_status_line(chain, STATUS_STATEROOT_DISAGREEMENT, ts_ns)
         ]
     except AnchorPartialResponseError as e:
-        logging.warning(f"verify_state: anchor partial for {chain}: {e}")
+        logging.warning(f"verify_state: anchor partial for {chain}: {error_text(e)}")
         return [_format_verifier_status_line(chain, STATUS_ANCHOR_UNAVAILABLE, ts_ns)]
 
     # 2. Proof from Chainstack.
@@ -318,6 +318,7 @@ class handler(BaseHTTPRequestHandler):
         """Authenticate, gate by region, run verifier, push metrics."""
         if not cron_request_authorized(self.headers.get("Authorization")):
             self.send_response(401)
+            self.send_header("Content-type", "text/plain")
             self.end_headers()
             self.wfile.write(b"Unauthorized")
             return

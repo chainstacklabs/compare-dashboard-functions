@@ -189,7 +189,7 @@ class WSBlockLatencyMetric(WebSocketMetric):
             Block data dict if received successfully, None otherwise
 
         Raises:
-            asyncio.TimeoutError: If no message received within timeout period
+            TimeoutError: If no message received within timeout period
         """
         response = await self.recv_with_timeout(websocket, WS_DEFAULT_TIMEOUT)
         response_data = json.loads(response)
@@ -202,10 +202,10 @@ class WSBlockLatencyMetric(WebSocketMetric):
         """Calculate block latency in seconds.
 
         Args:
-            block (dict): Block data containing timestamp
+            block: Block data containing timestamp
 
         Returns:
-            float: Latency in seconds between block timestamp and current time;
+            Latency in seconds between block timestamp and current time;
             0 for a block that arrived slightly ahead of its timestamp (see
             ``EARLY_BLOCK_TOLERANCE_SECONDS``).
 

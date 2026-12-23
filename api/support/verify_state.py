@@ -62,10 +62,10 @@ _CHAIN_DEADLINE_S = 40
 # WBNB): high balances that change on every wrap/unwrap, so successive rounds
 # sample different values at VERIFY_BLOCK.
 #
-# Base and Arc are deferred: Chainstack serves eth_getProof for them only at
-# the chain tip, so there is no VERIFY_BLOCK depth at which a proof can be
-# anchored. They keep their v1 balance_observed + latency metrics; add them
-# here once historical proofs are available.
+# Base and Arc are deferred: eth_getProof is not available at a usable
+# VERIFY_BLOCK depth for them, so no proof can be anchored. They keep their v1
+# balance_observed + latency metrics; add them here once historical proofs are
+# available.
 PROBE_ADDRESSES: dict[str, str] = {
     "Ethereum": EthereumBalance.probe_address,
     "Arbitrum": ArbitrumBalance.probe_address,

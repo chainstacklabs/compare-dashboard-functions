@@ -1,8 +1,8 @@
 """Multi-provider stateRoot quorum + Chainstack proof fetch.
 
-The quorum policy is "all or none" per spec: if any provider in fra1 fails to
-return a valid stateRoot, raise ``AnchorPartialResponse``. If all respond but
-not all agree, raise ``AnchorDisagreement``. The orchestration code in
+The quorum policy is "all or none": if any provider in fra1 fails to
+return a valid stateRoot, raise ``AnchorPartialResponseError``. If all respond but
+not all agree, raise ``AnchorDisagreementError``. The orchestration code in
 ``api/support/verify_state.py`` maps these to the correct ``verifier_status``
 codes (3 and 1 respectively).
 """

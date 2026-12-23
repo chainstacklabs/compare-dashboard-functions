@@ -144,8 +144,7 @@ class MetricsHandler:
         Mirrors ``_emit_block_numbers``. For each instance with a captured
         balance, emits ``metric_type=balance_observed`` with the per-value
         ``block_number`` label set to the verbatim hex string from
-        ``state_data["old_block"]`` — so query-time joins (observed↔verified
-        in v2; observed-vs-observed in v1) match on identical strings.
+        ``state_data["old_block"]``, so providers are compared on identical strings.
 
         Only ``EVMAccBalanceLatencyMetric`` subclasses set both
         ``_captured_balance`` and ``_old_block_hex``.
@@ -446,8 +445,8 @@ class MetricsHandler:
         """Push metrics text to Grafana; see ``push_influx``."""
         await push_influx(metrics_text, self.grafana_config)
 
-    async def handle(self) -> tuple[str, str]:
-        """Collect the round's metrics and push them."""
+    async def handle(self) -> str:
+        """Collect the round's metrics, push them and return the pushed text."""
         self._instances = []
         try:
             endpoints_json = os.getenv("ENDPOINTS")
@@ -523,7 +522,7 @@ class MetricsHandler:
             else:
                 logging.warning("Nothing to push to Grafana.")
 
-            return "done", metrics_text
+            return metrics_text
 
         except Exception as e:
             logging.error(
@@ -551,7 +550,7 @@ class BaseVercelHandler(BaseHTTPRequestHandler):
         asyncio.set_event_loop(loop)
 
         try:
-            _, metrics_text = loop.run_until_complete(self.metrics_handler.handle())
+            metrics_text = loop.run_until_complete(self.metrics_handler.handle())
             self.send_response(200)
             self.send_header("Content-type", "text/plain")
             self.end_headers()

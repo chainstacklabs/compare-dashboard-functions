@@ -30,7 +30,6 @@ class RegionCode(str, Enum):
     """Region codes for memo text generation."""
 
     FRA1 = "02"
-    SIN1 = "03"
     DEFAULT = "00"
 
 

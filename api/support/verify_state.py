@@ -64,7 +64,7 @@ _CHAIN_DEADLINE_S = 40
 # sample different values at VERIFY_BLOCK.
 #
 # Base and Arc are deferred: eth_getProof is not available at a usable
-# VERIFY_BLOCK depth for them, so no proof can be anchored. They keep their v1
+# VERIFY_BLOCK depth for them, so no proof can be anchored. They keep their
 # balance_observed + latency metrics; add them here once historical proofs are
 # available.
 PROBE_ADDRESSES = {
@@ -76,7 +76,7 @@ PROBE_ADDRESSES = {
 
 METRIC_NAME = f"{MetricsServiceConfig.METRIC_PREFIX}response_latency_seconds"
 
-# Verifier status codes (per spec).
+# Verifier status codes; the dashboards map them to text.
 STATUS_OK = 0
 STATUS_STATEROOT_DISAGREEMENT = 1
 STATUS_PROOF_MATH_INVALID = 2
@@ -106,10 +106,10 @@ def _format_balance_observed_verified_line(
 ) -> str:
     """Format an Influx line for per-provider ``balance_observed_verified``.
 
-    Distinct from v1's ``balance_observed`` (which is emitted at v1's deep
-    OLD_BLOCK alongside the latency cron) so dashboards can pair each
+    Distinct from the probes' ``balance_observed`` (taken at the state's much
+    older block) so dashboards can pair each
     provider's report at VERIFY_BLOCK with the proof-anchored truth at the
-    same block without colliding on the legacy v1 series.
+    same block without mixing the two series.
     """
     return (
         f"{METRIC_NAME},"

@@ -15,7 +15,6 @@
         {
             "blockchain": "Solana",
             "name": "Alchemy-Growth",
-            "websocket_endpoint": "not_supported",
             "http_endpoint": "https://solana-mainnet.g.alchemy.com/v2/..."
         },
         {

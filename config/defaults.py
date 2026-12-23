@@ -86,7 +86,7 @@ class MetricsServiceConfig:
         "arc": (7200, 14400),
     }
 
-    # Per-chain offset for the v2 verifier (eth_getProof at VERIFY_BLOCK).
+    # Per-chain offset for the verifier (eth_getProof at VERIFY_BLOCK).
     # Sized to fit Chainstack's empirically-measured proof-retention window
     # per chain — proofs are MPT trie nodes which prune ~128 blocks deep on
     # geth-family clients, much shallower than the snapshot-served balance

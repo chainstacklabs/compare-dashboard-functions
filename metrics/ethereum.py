@@ -67,7 +67,7 @@ class HTTPAccBalanceLatencyMetric(EVMAccBalanceLatencyMetric):
 
     # WETH9 — canonical wrap contract on Ethereum mainnet. Holds millions of
     # ETH; native balance changes on every wrap/unwrap, so successive cron
-    # rounds sample meaningfully different values at OLD_BLOCK.
+    # rounds sample meaningfully different values at the old block.
     probe_address = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
 
 

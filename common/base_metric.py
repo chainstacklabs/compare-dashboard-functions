@@ -105,12 +105,7 @@ class BaseMetric(ABC):
         }
 
         for value_type, metric_value in self.values.items():
-            tags = base_tags
-            if tags:
-                tags = f"{base_tags},metric_type={value_type}"
-            else:
-                tags = f"metric_type={value_type}"
-
+            tags = f"{base_tags},metric_type={value_type}"
             if metric_value.labels:
                 extra = ",".join(
                     f"{k}={v}"
@@ -120,12 +115,8 @@ class BaseMetric(ABC):
                 if extra:
                     tags = f"{tags},{extra}"
 
-            metric_line = metric_value.measurement or self.metric_name
-            if tags:
-                metric_line += f",{tags}"
-            metric_line += f" value={metric_value.value}"
-
-            metrics.append(metric_line)
+            measurement = metric_value.measurement or self.metric_name
+            metrics.append(f"{measurement},{tags} value={metric_value.value}")
 
         return metrics
 

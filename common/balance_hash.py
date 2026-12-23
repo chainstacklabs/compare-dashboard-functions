@@ -7,9 +7,9 @@ form and keep the low 52 bits — exactly representable in float64 (integers
 up to 2^53 are exact). Identical inputs produce identical floats; collisions
 are ~1 / 4.5e15 per comparison.
 
-The decimal string is the shared form: v1 hashes int(hex_result, 16); v2's
-MPT verifier produces the int from RLP. Both decimal-stringify before hashing
-so observed and verified samples match when underlying balances match.
+The decimal string is the shared form: probes parse the balance from a hex
+result, the verifier's MPT walk decodes it from RLP. Both decimal-stringify
+before hashing, so observed and verified samples match when balances match.
 """
 
 import hashlib

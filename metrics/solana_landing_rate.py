@@ -95,7 +95,8 @@ class SolanaLandingMetric(HttpMetric):
     serialise_measurement = False
     probes_tx_endpoint = True
 
-    POLL_INTERVAL = 5.0  # seconds between getTransaction polls
+    # Seconds between getTransaction polls.
+    POLL_INTERVAL = 5.0
     MEMO_PROGRAM_ID = "Memo1UhkJRfHyvLMcVucJwxXeuD728EqVDDwQDxFMNo"
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:

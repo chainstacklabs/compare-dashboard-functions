@@ -7,8 +7,9 @@ from common.metric_types import (
     EVMGetLogsLatencyMetric,
 )
 
-# Verified active contracts on Robinhood mainnet (chain 4663), 2026-07-20.
-USDG = "0x5fc5360d0400a0fd4f2af552add042d716f1d168"  # busiest stablecoin (6 dec)
+# Busiest stablecoin (6 decimals), verified active on Robinhood mainnet (chain
+# 4663), 2026-07-20.
+USDG = "0x5fc5360d0400a0fd4f2af552add042d716f1d168"
 
 
 class HTTPEthCallLatencyMetric(EVMEthCallLatencyMetric):

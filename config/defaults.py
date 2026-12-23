@@ -59,9 +59,7 @@ class MetricsServiceConfig:
     # plus 64 bytes per account for the program and the fee payer.
     LOADED_ACCOUNTS_DATA_SIZE_LIMIT = 32_768
 
-    METRIC_PREFIX = (
-        "dev_" if os.getenv("VERCEL_ENV") != "production" else ""
-    )  # System env var, standard name
+    METRIC_PREFIX = "dev_" if os.getenv("VERCEL_ENV") != "production" else ""
 
     # Route of each Chainstack HTTP probe, for internal diagnosis only: the egress
     # IP it was sent from and that IP's location, the IP it connected to, and its

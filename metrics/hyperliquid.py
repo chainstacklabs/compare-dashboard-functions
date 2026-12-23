@@ -10,7 +10,8 @@ from common.metric_types import (
     EVMGetLogsLatencyMetric,
 )
 
-WHYPE = "0x5555555555555555555555555555555555555555"  # Wrapped HYPE
+# Wrapped HYPE.
+WHYPE = "0x5555555555555555555555555555555555555555"
 
 
 class HTTPEthCallLatencyMetric(EVMEthCallLatencyMetric):

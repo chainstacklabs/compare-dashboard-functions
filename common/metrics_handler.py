@@ -134,14 +134,12 @@ class MetricsHandler:
 
         Stores the block number as metric_type="block_number" so Grafana can
         compute relative lag at query time using max(block_number) - provider_value.
-        Only HTTP JSON-RPC metrics (HttpCallLatencyMetricBase subclasses) carry
-        the _captured_block_number attribute; others are skipped via getattr.
 
         Returns:
             None
         """
         for instance in self._instances:
-            block_number = getattr(instance, "_captured_block_number", None)
+            block_number = instance._captured_block_number
             if block_number is not None:
                 instance.update_metric_value(block_number, "block_number")
 
@@ -154,19 +152,17 @@ class MetricsHandler:
         ``state_data["old_block"]`` — so query-time joins (observed↔verified
         in v2; observed-vs-observed in v1) match on identical strings.
 
-        Only ``EVMAccBalanceLatencyMetric`` subclasses carry both
-        ``_captured_balance`` and ``_old_block_hex``; everything else is
-        skipped via getattr. Hyperliquid joined this path 2026-05-19 (Data
-        agreement on HyperEVM balances at depth where dRPC/Alchemy converge).
+        Only ``EVMAccBalanceLatencyMetric`` subclasses set both
+        ``_captured_balance`` and ``_old_block_hex``.
 
         Returns:
             None
         """
         for instance in self._instances:
-            balance = getattr(instance, "_captured_balance", None)
+            balance = instance._captured_balance
             if balance is None:
                 continue
-            block_hex = getattr(instance, "_old_block_hex", None)
+            block_hex = instance._old_block_hex
             if not block_hex:
                 continue
             instance.update_metric_value(
@@ -190,10 +186,10 @@ class MetricsHandler:
             None
         """
         for instance in self._instances:
-            account_hash = getattr(instance, "_captured_account_hash", None)
+            account_hash = instance._captured_account_hash
             if account_hash is None:
                 continue
-            anchor_hex = getattr(instance, "_anchor_slot_hex", None)
+            anchor_hex = instance._anchor_slot_hex
             if not anchor_hex:
                 continue
             instance.update_metric_value(
@@ -209,7 +205,7 @@ class MetricsHandler:
             for instance in self._instances
             if instance.labels.get_label(MetricLabelKey.PROVIDER)
             == CHAINSTACK_PROVIDER_NAME
-            and getattr(instance, "_captured_peer_ip", None) is not None
+            and instance._captured_peer_ip is not None
             and "response_time" in instance.values
         ]
 
@@ -253,12 +249,12 @@ class MetricsHandler:
         """
         for instance in instances:
             labels = {
-                "peer_ip": str(getattr(instance, "_captured_peer_ip", "")),
+                "peer_ip": str(instance._captured_peer_ip),
                 **source,
             }
             phases = {
                 "route_rpc": instance.values["response_time"].value,
-                "route_connect": getattr(instance, "_captured_conn_time", None),
+                "route_connect": instance._captured_conn_time,
             }
             for value_type, value in phases.items():
                 if value is not None:

@@ -263,10 +263,6 @@ class HttpCallLatencyMetricBase(HttpMetric):
         )
         self.labels.update_label(MetricLabelKey.API_METHOD, self.method)
         self._base_request = self._build_base_request()
-        self._captured_block_number: int | None = None
-        self._captured_balance: int | None = None
-        self._captured_peer_ip: str | None = None
-        self._captured_conn_time: float | None = None
 
     def mark_failure(self) -> None:
         """Mark metric as failed and clear any captured response fields."""
@@ -477,7 +473,7 @@ class EVMAccBalanceLatencyMetric(HttpCallLatencyMetricBase):
         state_data = kwargs.get("state_data") or {}
         super().__init__(*args, **kwargs)
         # validate_state guarantees old_block is present, so direct access is safe.
-        self._old_block_hex: str = state_data["old_block"]
+        self._old_block_hex = state_data["old_block"]
 
     @property
     def method(self) -> str:

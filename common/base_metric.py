@@ -48,6 +48,15 @@ class BaseMetric(ABC):
 
     serialise_measurement: ClassVar[bool] = True
 
+    # What a probe captured besides its latency. The handler emits what is set.
+    _captured_block_number: int | None = None
+    _captured_balance: int | None = None
+    _old_block_hex: str | None = None
+    _captured_account_hash: float | None = None
+    _anchor_slot_hex: str | None = None
+    _captured_peer_ip: str | None = None
+    _captured_conn_time: float | None = None
+
     def __init__(
         self,
         handler: "MetricsHandler",

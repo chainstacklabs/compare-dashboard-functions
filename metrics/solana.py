@@ -172,8 +172,7 @@ class HTTPAccountAgreementMetric(HttpCallLatencyMetricBase):
         state_data = kwargs.get("state_data") or {}
         super().__init__(*args, **kwargs)
         anchor_slot = int(state_data["old_block"])
-        self._anchor_slot_hex: str = hex(anchor_slot)
-        self._captured_account_hash: float | None = None
+        self._anchor_slot_hex = hex(anchor_slot)
 
     def mark_failure(self) -> None:
         """Clear the captured hash on failure to suppress the emit."""

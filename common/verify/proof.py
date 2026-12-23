@@ -195,8 +195,7 @@ def verify_account_proof(
     }
 
     if state_root not in proof_by_hash:
-        # Empty trie — canonical exclusion (also possible for a brand-new chain).
-        return None
+        raise ProofError("accountProof does not start at the agreed state root")
 
     key_nibbles = _bytes_to_nibbles(_keccak256(address))
     current_node: Any = rlp.decode(proof_by_hash[state_root])

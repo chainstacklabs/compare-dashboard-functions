@@ -220,8 +220,8 @@ async def fetch_account_proof(
         if not isinstance(result, dict):
             raise RuntimeError("eth_getProof result is not an object")
         account_proof = result.get("accountProof")
-        if not isinstance(account_proof, list):
-            raise RuntimeError("eth_getProof accountProof is not a list")
+        if not isinstance(account_proof, list) or not account_proof:
+            raise RuntimeError("eth_getProof accountProof is not a non-empty list")
         # Reject any non-string node so a malformed proof fails fast here rather
         # than getting silently truncated and misreported as proof-math-invalid.
         if not all(isinstance(node, str) for node in account_proof):

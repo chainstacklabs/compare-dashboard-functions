@@ -35,6 +35,19 @@ WS_SSL_CONTEXT = ssl.create_default_context()
 WS_CLEANUP_TIMEOUT = 1.0
 
 
+def _describe_timeout(error: Exception, started: float) -> Exception:
+    """Return ``error``, or one with the time spent if it has no message.
+
+    A step's own shorter timeout ends up in the same handler as the metric's,
+    so the metric's limit is not necessarily the one that expired.
+    """
+    if str(error):
+        return error
+    return TimeoutError(
+        f"Metric collection timed out after {time.monotonic() - started:.1f}s"
+    )
+
+
 class PeerAddressRecorder:
     """Record the IP address a session's requests are connected to.
 
@@ -122,6 +135,7 @@ class WebSocketMetric(BaseMetric):
     async def collect_metric(self) -> None:
         """Collect single WebSocket message."""
         websocket = None
+        started = time.monotonic()
 
         async def _collect_ws_data() -> Any:
             nonlocal websocket
@@ -141,14 +155,9 @@ class WebSocketMetric(BaseMetric):
             self.update_metric_value(latency)
             self.mark_success()
 
-        except asyncio.TimeoutError:
+        except asyncio.TimeoutError as e:
             self.mark_failure()
-            self.handle_error(
-                TimeoutError(
-                    f"WebSocket metric collection exceeded "
-                    f"{self.config.timeout}s timeout"
-                )
-            )
+            self.handle_error(_describe_timeout(e, started))
 
         except Exception as e:
             self.mark_failure()
@@ -195,6 +204,7 @@ class HttpMetric(BaseMetric):
 
     async def collect_metric(self) -> None:
         """Collect a single HTTP metric, applying timeout and error handling."""
+        started = time.monotonic()
         try:
             data = await asyncio.wait_for(
                 self.fetch_data(), timeout=self.config.timeout
@@ -205,13 +215,9 @@ class HttpMetric(BaseMetric):
                 self.mark_success()
                 return
             raise ValueError("No data in response")
-        except asyncio.TimeoutError:
+        except asyncio.TimeoutError as e:
             self.mark_failure()
-            self.handle_error(
-                TimeoutError(
-                    f"Metric collection exceeded {self.config.timeout}s timeout"
-                )
-            )
+            self.handle_error(_describe_timeout(e, started))
         except Exception as e:
             self.mark_failure()
             self.handle_error(e)

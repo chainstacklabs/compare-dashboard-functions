@@ -16,6 +16,7 @@ from common.metric_types import (
     EVMGetLogsLatencyMetric,
     WebSocketMetric,
 )
+from config.defaults import MetricsServiceConfig
 
 WS_DEFAULT_TIMEOUT = 20
 
@@ -191,7 +192,9 @@ class WSBlockLatencyMetric(WebSocketMetric):
         Raises:
             TimeoutError: If no message received within timeout period
         """
-        response = await self.recv_with_timeout(websocket, WS_DEFAULT_TIMEOUT)
+        response = await self.recv_with_timeout(
+            websocket, MetricsServiceConfig.BLOCK_WAIT_SECONDS
+        )
         response_data = json.loads(response)
         if "params" in response_data:
             block: dict[str, Any] = response_data["params"]["result"]

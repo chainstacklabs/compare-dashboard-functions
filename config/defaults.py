@@ -32,13 +32,18 @@ class MetricsServiceConfig:
     # (METRIC_REQUEST_TIMEOUT) is larger than this budget.
     MEASUREMENT_BUDGET_SECONDS = 45
 
+    # How long a WebSocket probe waits for the next block. Ethereum has a 12s
+    # slot, and a missed one leaves 24s between blocks: a shorter wait records
+    # that gap as a failure of every provider.
+    BLOCK_WAIT_SECONDS = 30
+
     # Gate-exempt metrics (WebSocket block arrival) run after the timed ones.
     # If less than this is left of the budget by then, they are skipped for
     # the round: a probe cut off while waiting for the next block would be
     # recorded as a provider failure caused by the round, not the provider.
-    # Covers Ethereum's 12s block time plus connect and subscribe, with margin;
-    # normal rounds spend well under 15s on the timed metrics.
-    EXEMPT_PHASE_MIN_SECONDS = 20
+    # Covers the block wait plus connect and subscribe; normal rounds spend
+    # well under 10s on the timed metrics.
+    EXEMPT_PHASE_MIN_SECONDS = BLOCK_WAIT_SECONDS + 2
 
     # Block lag snapshot, run between the timed and the gate-exempt phase (see
     # common/head_snapshot.py): one warm-up round, then SAMPLES readings of every

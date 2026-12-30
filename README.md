@@ -126,7 +126,7 @@ Don't switch projects with `vercel link`: `vercel link --yes` also pulls the pro
 After a deploy, check that **Settings** > **Crons** in the project lists only the expected crons.
 
 - `update_state`, `verify_state` and the Solana landing test run only in fra1.
-- `vercel.pdx1.json` and `vercel.sfo1.json` pin their region with `regions`; the other projects take the function region from their project settings.
+- `vercel.pdx1.json` pins its region with `regions`; the other projects take the function region from their project settings.
 - US West is probed from two projects: Ethereum from sfo1, the other chains from pdx1. Dashboards and the comparison page treat `sfo1` and `pdx1` as one US West region, which is why their queries match both.
 
 ## License

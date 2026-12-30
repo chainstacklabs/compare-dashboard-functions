@@ -2,9 +2,6 @@
   "git": {
     "deploymentEnabled": false
   },
-  "regions": [
-    "sfo1"
-  ],
   "functions": {
     "api/read/ethereum.py": {
       "memory": 400,

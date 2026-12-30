@@ -8,7 +8,10 @@
   "functions": {
     "api/read/ethereum.py": {
       "memory": 400,
-      "maxDuration": 59
+      "maxDuration": 59,
+      "regions": [
+        "sfo1"
+      ]
     },
     "api/read/base.py": {
       "memory": 400,

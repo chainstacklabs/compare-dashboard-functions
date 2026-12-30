@@ -5,7 +5,7 @@ Vercel cron functions that probe RPC providers across blockchains and regions an
 📊 [Live dashboard](https://chainstack.grafana.net/public-dashboards/65c0fcb02f994faf845d4ec095771bd0?orgId=1) | 📚 [Documentation](https://docs.chainstack.com/docs/chainstack-compare-dashboard?utm_source=github&utm_medium=referral&utm_campaign=compare-dashboard-functions)
 
 Chains: Ethereum, Base, Arbitrum, BNB Smart Chain, Solana, Hyperliquid, Robinhood, Arc.
-Regions: Frankfurt (fra1), US West (pdx1), Singapore (sin1), Tokyo (hnd1). Each `vercel.<region>.json` lists the chains its region probes.
+Regions: Frankfurt (fra1), US West (pdx1, and sfo1 for Ethereum), Singapore (sin1), Tokyo (hnd1). Each `vercel.<region>.json` lists the chains its region probes.
 
 ## What gets measured
 
@@ -125,8 +125,8 @@ Don't switch projects with `vercel link`: `vercel link --yes` also pulls the pro
 After a deploy, check that **Settings** > **Crons** in the project lists only the expected crons.
 
 - `update_state`, `verify_state` and the Solana landing test run only in fra1.
-- `vercel.pdx1.json` pins its region with `regions`; the other projects take the function region from their project settings.
-- US West ran from sfo1 until October 2026. Dashboards and the comparison page treat `sfo1` and `pdx1` as one US West region, which is why their queries match both.
+- `vercel.pdx1.json` pins its region with `regions`, and overrides it for Ethereum, which runs from sfo1 in the same project. The other projects take the function region from their project settings.
+- Dashboards and the comparison page treat `sfo1` and `pdx1` as one US West region, which is why their queries match both. Moving a chain between the two needs no query change.
 
 ## License
 

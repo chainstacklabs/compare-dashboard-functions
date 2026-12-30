@@ -2,6 +2,9 @@
   "git": {
     "deploymentEnabled": false
   },
+  "regions": [
+    "hnd1"
+  ],
   "functions": {
     "api/read/base.py": {
       "memory": 400,

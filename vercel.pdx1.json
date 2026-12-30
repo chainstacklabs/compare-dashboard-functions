@@ -6,10 +6,6 @@
     "pdx1"
   ],
   "functions": {
-    "api/read/ethereum.py": {
-      "memory": 400,
-      "maxDuration": 59
-    },
     "api/read/base.py": {
       "memory": 400,
       "maxDuration": 59
@@ -40,10 +36,6 @@
     }
   },
   "crons": [
-    {
-      "path": "/api/read/ethereum",
-      "schedule": "*/3 * * * *"
-    },
     {
       "path": "/api/read/base",
       "schedule": "*/3 * * * *"

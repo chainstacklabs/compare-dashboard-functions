@@ -58,7 +58,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "<div style=\"display: inline-flex; align-items: center; margin: 5px; height: 70px;\">\n    <a href=\"https://chainstack.grafana.net/public-dashboards/65c0fcb02f994faf845d4ec095771bd0\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px; \n       background-color: #f8f9fa; border: 1px solid #dee2e6;\">\n        Global\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/c41b6d145f5a4f7ebd70cbf0d606b2d7\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        US West\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/7b313155f59740c086db5527c4409b11\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        EU\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/f675c8f915f247c8b114ab4fbfbc40bc\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        Asia\n    </a>\n</div>",
+        "content": "<div style=\"display: inline-flex; align-items: center; margin: 5px; height: 70px;\">\n    <a href=\"https://chainstack.grafana.net/public-dashboards/65c0fcb02f994faf845d4ec095771bd0\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px; \n       background-color: #f8f9fa; border: 1px solid #dee2e6;\">\n        Global\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/c41b6d145f5a4f7ebd70cbf0d606b2d7\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        US West\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/7b313155f59740c086db5527c4409b11\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        UK\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/f675c8f915f247c8b114ab4fbfbc40bc\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        Asia\n    </a>\n</div>",
         "mode": "html"
       },
       "pluginVersion": "13.0.0-23605486576",
@@ -81,7 +81,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "#### About this dashboard\n\nReal-time and historical performance of Ethereum RPC endpoints from major providers.\n\n* Use the region buttons to see results from one location\n* Change the time range to look further back\n* Hover over the info icons to see how each metric is measured\n\n#### Data collection\n\nOur Python service on [Vercel serverless functions](https://github.com/chainstacklabs/compare-dashboard-functions) sends requests every 3 minutes from three regions: US West, EU, and Singapore.\n\nRequests that take longer than 55 seconds count as failures. They lower the success rate and are left out of the response-time charts.\n\nMost requests use a recent block. `eth_getBalance` (\u231b) and `eth_getLogs` query older blocks, 7,200\u201310,000 blocks behind the latest.\n\n\u2139\ufe0f Each provider is monitored on its first paid plan, usually called Growth.\n\n#### How we rank providers\n\nThe score combines **speed** (p95 response time) and **reliability** (success rate) across three regions. The **lower** the score, the **better**.\n\n```plaintext\nScore = ResponseTime / SuccessRate\u00b3\n```\n\n* **ResponseTime** is the average of each method's p95, every method weighted equally. `eth_subscribe` is left out: its timing follows Ethereum's block cadence, not provider speed.\n* **SuccessRate** is the share of all requests that succeeded, `eth_subscribe` included.\n* The success rate is cubed: a drop from 99% to 97% raises the score by about 6%.\n* The score is computed for each region, then averaged with every region weighted equally, so one slow region can't be hidden by fast ones.",
+        "content": "#### About this dashboard\n\nReal-time and historical performance of Ethereum RPC endpoints from major providers.\n\n* Use the region buttons to see results from one location\n* Change the time range to look further back\n* Hover over the info icons to see how each metric is measured\n\n#### Data collection\n\nOur Python service on [Vercel serverless functions](https://github.com/chainstacklabs/compare-dashboard-functions) sends requests every 3 minutes from three regions: US West, the UK, and Singapore.\n\nRequests that take longer than 55 seconds count as failures. They lower the success rate and are left out of the response-time charts.\n\nMost requests use a recent block. `eth_getBalance` (\u231b) and `eth_getLogs` query older blocks, 7,200\u201310,000 blocks behind the latest.\n\n\u2139\ufe0f Each provider is monitored on its first paid plan, usually called Growth.\n\n#### How we rank providers\n\nThe score combines **speed** (p95 response time) and **reliability** (success rate) across three regions. The **lower** the score, the **better**.\n\n```plaintext\nScore = ResponseTime / SuccessRate\u00b3\n```\n\n* **ResponseTime** is the average of each method's p95, every method weighted equally. `eth_subscribe` is left out: its timing follows Ethereum's block cadence, not provider speed.\n* **SuccessRate** is the share of all requests that succeeded, `eth_subscribe` included.\n* The success rate is cubed: a drop from 99% to 97% raises the score by about 6%.\n* The score is computed for each region, then averaged with every region weighted equally, so one slow region can't be hidden by fast ones.",
         "mode": "markdown"
       },
       "pluginVersion": "13.0.0-23605486576",
@@ -205,7 +205,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "sort(\r\n  avg by (provider) (\r\n    avg by (provider, source_region) (\r\n      quantile_over_time(0.95, \r\n        (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\", api_method!=\"eth_subscribe\"} >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))[$__range:3m]\r\n      )\r\n    )\r\n    /\r\n    (\r\n      (\r\n        sum by (provider, source_region) (label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"))\r\n        /\r\n        sum by (provider, source_region) (label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"))\r\n      )\r\n      *\r\n      (\r\n        sum by (provider, source_region) (label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"))\r\n        /\r\n        sum by (provider, source_region) (label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"))\r\n      )\r\n      *\r\n      (\r\n        sum by (provider, source_region) (label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"))\r\n        /\r\n        sum by (provider, source_region) (label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"))\r\n      )\r\n    )\r\n  )\r\n)",
+          "expr": "sort(\r\n  avg by (provider) (\r\n    avg by (provider, source_region) (\r\n      quantile_over_time(0.95, \r\n        (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\", api_method!=\"eth_subscribe\"} >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))[$__range:3m]\r\n      )\r\n    )\r\n    /\r\n    (\r\n      (\r\n        sum by (provider, source_region) (label_replace(label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\"))\r\n        /\r\n        sum by (provider, source_region) (label_replace(label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\"))\r\n      )\r\n      *\r\n      (\r\n        sum by (provider, source_region) (label_replace(label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\"))\r\n        /\r\n        sum by (provider, source_region) (label_replace(label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\"))\r\n      )\r\n      *\r\n      (\r\n        sum by (provider, source_region) (label_replace(label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\"))\r\n        /\r\n        sum by (provider, source_region) (label_replace(label_replace(label_replace(count_over_time((response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\"} >= 0)[$__range:3m]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\"))\r\n      )\r\n    )\r\n  )\r\n)",
           "format": "time_series",
           "instant": true,
           "legendFormat": "__auto",
@@ -297,7 +297,7 @@
                     "options": {
                       "fra1": {
                         "index": 0,
-                        "text": "EU"
+                        "text": "UK"
                       },
                       "sin1": {
                         "index": 1,
@@ -379,7 +379,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "avg by (provider, source_region) (\r\n  quantile_over_time(0.95, \r\n    (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\", api_method!=\"eth_subscribe\"} > 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))[$__range:3m]\r\n  )\r\n)",
+          "expr": "avg by (provider, source_region) (\r\n  quantile_over_time(0.95, \r\n    (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\", api_method!=\"eth_subscribe\"} > 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))[$__range:3m]\r\n  )\r\n)",
           "format": "table",
           "instant": true,
           "legendFormat": "{{provider}}",
@@ -505,7 +505,7 @@
                     "options": {
                       "fra1": {
                         "index": 0,
-                        "text": "EU"
+                        "text": "UK"
                       },
                       "sin1": {
                         "index": 1,
@@ -568,7 +568,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": false,
-          "expr": "(\r\n  sum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)\r\n  or on(provider, source_region)\r\n  (0 * sum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region))\r\n)\r\n/\r\nsum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)",
+          "expr": "(\r\n  sum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)\r\n  or on(provider, source_region)\r\n  (0 * sum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region))\r\n)\r\n/\r\nsum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)",
           "format": "table",
           "fullMetaSearch": false,
           "includeNullMetadata": true,
@@ -672,7 +672,7 @@
                     "options": {
                       "fra1": {
                         "index": 0,
-                        "text": "EU"
+                        "text": "UK"
                       },
                       "sin1": {
                         "index": 1,
@@ -754,7 +754,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "avg by (provider, api_method) (\r\n  quantile_over_time(0.95, \r\n    (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\"} >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))[$__range:3m]\r\n  )\r\n)",
+          "expr": "avg by (provider, api_method) (\r\n  quantile_over_time(0.95, \r\n    (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\"} >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))[$__range:3m]\r\n  )\r\n)",
           "format": "table",
           "instant": true,
           "legendFormat": "{{provider}}",
@@ -916,7 +916,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "avg by (provider, api_method, source_region) (\r\n  quantile_over_time(0.95, \r\n    (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\", api_method=~\"(eth_call|eth_getBalance)\"} \r\n      >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))[$__range:3m]\r\n))",
+          "expr": "avg by (provider, api_method, source_region) (\r\n  quantile_over_time(0.95, \r\n    (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\", api_method=~\"(eth_call|eth_getBalance)\"} \r\n      >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))[$__range:3m]\r\n))",
           "format": "table",
           "instant": true,
           "legendFormat": "{{provider}}",
@@ -979,16 +979,16 @@
               "dRPC us-west": 12
             },
             "renameByName": {
-              "Alchemy-Growth fra1": "Alchemy-Growth - EU",
+              "Alchemy-Growth fra1": "Alchemy-Growth - UK",
               "Alchemy-Growth sin1": "Alchemy-Growth - SG",
               "Alchemy-Growth us-west": "Alchemy-Growth - US West",
-              "Chainstack fra1": "Chainstack-Growth - EU",
+              "Chainstack fra1": "Chainstack-Growth - UK",
               "Chainstack sin1": "Chainstack-Growth - SG",
               "Chainstack us-west": "Chainstack-Growth - US West",
-              "Quicknode-Growth fra1": "Quicknode-Growth - EU",
+              "Quicknode-Growth fra1": "Quicknode-Growth - UK",
               "Quicknode-Growth sin1": "Quicknode-Growth - SG",
               "Quicknode-Growth us-west": "Quicknode-Growth - US West",
-              "dRPC fra1": "dRPC-Growth - EU",
+              "dRPC fra1": "dRPC-Growth - UK",
               "dRPC sin1": "dRPC-Growth - SG",
               "dRPC us-west": "dRPC-Growth - US West"
             }
@@ -1092,7 +1092,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "avg by (provider, api_method, source_region) (\r\n  quantile_over_time(0.95, \r\n    (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\", api_method=~\"(eth_blockNumber|eth_getTransactionReceipt|eth_getLogs)\"} \r\n      >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))[$__range:3m]\r\n))",
+          "expr": "avg by (provider, api_method, source_region) (\r\n  quantile_over_time(0.95, \r\n    (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\", api_method=~\"(eth_blockNumber|eth_getTransactionReceipt|eth_getLogs)\"} \r\n      >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))[$__range:3m]\r\n))",
           "format": "table",
           "instant": true,
           "legendFormat": "{{provider}}",
@@ -1155,16 +1155,16 @@
               "dRPC us-west": 12
             },
             "renameByName": {
-              "Alchemy-Growth fra1": "Alchemy-Growth - EU",
+              "Alchemy-Growth fra1": "Alchemy-Growth - UK",
               "Alchemy-Growth sin1": "Alchemy-Growth - SG",
               "Alchemy-Growth us-west": "Alchemy-Growth - US West",
-              "Chainstack fra1": "Chainstack-Growth - EU",
+              "Chainstack fra1": "Chainstack-Growth - UK",
               "Chainstack sin1": "Chainstack-Growth - SG",
               "Chainstack us-west": "Chainstack-Growth - US West",
-              "Quicknode-Growth fra1": "Quicknode-Growth - EU",
+              "Quicknode-Growth fra1": "Quicknode-Growth - UK",
               "Quicknode-Growth sin1": "Quicknode-Growth - SG",
               "Quicknode-Growth us-west": "Quicknode-Growth - US West",
-              "dRPC fra1": "dRPC-Growth - EU",
+              "dRPC fra1": "dRPC-Growth - UK",
               "dRPC sin1": "dRPC-Growth - SG",
               "dRPC us-west": "dRPC-Growth - US West"
             }
@@ -1257,7 +1257,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "avg by (provider, api_method, source_region) (\r\n  quantile_over_time(0.95, \r\n    (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\", api_method=~\"(.*debug.*|eth_subscribe)\"} \r\n      >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))[$__range:3m]\r\n))",
+          "expr": "avg by (provider, api_method, source_region) (\r\n  quantile_over_time(0.95, \r\n    (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", response_status=\"success\", api_method=~\"(.*debug.*|eth_subscribe)\"} \r\n      >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))[$__range:3m]\r\n))",
           "format": "table",
           "instant": true,
           "legendFormat": "{{provider}}",
@@ -1320,16 +1320,16 @@
               "dRPC us-west": 12
             },
             "renameByName": {
-              "Alchemy-Growth fra1": "Alchemy-Growth - EU",
+              "Alchemy-Growth fra1": "Alchemy-Growth - UK",
               "Alchemy-Growth sin1": "Alchemy-Growth - SG",
               "Alchemy-Growth us-west": "Alchemy-Growth - US West",
-              "Chainstack fra1": "Chainstack-Growth - EU",
+              "Chainstack fra1": "Chainstack-Growth - UK",
               "Chainstack sin1": "Chainstack-Growth - SG",
               "Chainstack us-west": "Chainstack-Growth - US West",
-              "Quicknode-Growth fra1": "Quicknode-Growth - EU",
+              "Quicknode-Growth fra1": "Quicknode-Growth - UK",
               "Quicknode-Growth sin1": "Quicknode-Growth - SG",
               "Quicknode-Growth us-west": "Quicknode-Growth - US West",
-              "dRPC fra1": "dRPC-Growth - EU",
+              "dRPC fra1": "dRPC-Growth - UK",
               "dRPC sin1": "dRPC-Growth - SG",
               "dRPC us-west": "dRPC-Growth - US West"
             }
@@ -2301,7 +2301,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_call\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))",
+              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_call\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))",
               "legendFormat": "{{provider}} - {{source_region}}",
               "range": true,
               "refId": "C"
@@ -2339,16 +2339,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -2434,7 +2434,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -2498,7 +2498,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_call\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_call\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)",
+              "expr": "sum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_call\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_call\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)",
               "format": "table",
               "instant": true,
               "refId": "A"
@@ -2638,7 +2638,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getBalance\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))",
+              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getBalance\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))",
               "legendFormat": "{{provider}} - {{source_region}}",
               "range": true,
               "refId": "C"
@@ -2676,16 +2676,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -2771,7 +2771,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -2835,7 +2835,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getBalance\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getBalance\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)",
+              "expr": "sum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getBalance\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getBalance\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)",
               "format": "table",
               "instant": true,
               "refId": "A"
@@ -2971,7 +2971,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getLogs\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))",
+              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getLogs\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))",
               "legendFormat": "{{provider}} - {{source_region}}",
               "range": true,
               "refId": "C"
@@ -3009,16 +3009,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -3104,7 +3104,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -3168,7 +3168,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getLogs\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getLogs\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)",
+              "expr": "sum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getLogs\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getLogs\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)",
               "format": "table",
               "instant": true,
               "refId": "A"
@@ -3304,7 +3304,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getTransactionReceipt\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))",
+              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getTransactionReceipt\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))",
               "legendFormat": "{{provider}} - {{source_region}}",
               "range": true,
               "refId": "C"
@@ -3342,16 +3342,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -3437,7 +3437,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -3501,7 +3501,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getTransactionReceipt\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getTransactionReceipt\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)",
+              "expr": "sum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getTransactionReceipt\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_getTransactionReceipt\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)",
               "format": "table",
               "instant": true,
               "refId": "A"
@@ -3637,7 +3637,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceTransaction\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))",
+              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceTransaction\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))",
               "legendFormat": "{{provider}} - {{source_region}}",
               "range": true,
               "refId": "C"
@@ -3675,16 +3675,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -3770,7 +3770,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -3834,7 +3834,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceTransaction\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceTransaction\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)",
+              "expr": "sum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceTransaction\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceTransaction\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)",
               "format": "table",
               "instant": true,
               "refId": "A"
@@ -3971,7 +3971,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_blockNumber\", response_status=\"success\"} >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))",
+              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_blockNumber\", response_status=\"success\"} >= 0, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))",
               "instant": false,
               "legendFormat": "{{provider}} - {{source_region}}",
               "range": true,
@@ -4010,16 +4010,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -4105,7 +4105,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -4169,7 +4169,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_blockNumber\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_blockNumber\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)",
+              "expr": "sum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_blockNumber\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_blockNumber\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)",
               "format": "table",
               "instant": true,
               "refId": "A"
@@ -4305,7 +4305,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceBlockByNumber\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))",
+              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceBlockByNumber\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))",
               "legendFormat": "{{provider}} - {{source_region}}",
               "range": true,
               "refId": "C"
@@ -4343,16 +4343,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -4438,7 +4438,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -4502,7 +4502,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceBlockByNumber\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceBlockByNumber\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)",
+              "expr": "sum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceBlockByNumber\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"debug_traceBlockByNumber\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)",
               "format": "table",
               "instant": true,
               "refId": "A"
@@ -4638,7 +4638,7 @@
                 "uid": "grafanacloud-prom"
               },
               "editorMode": "code",
-              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_subscribe\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")))",
+              "expr": "sum by (provider, source_region) (avg without (probe_site) (label_replace(label_replace(label_replace(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_subscribe\", response_status=\"success\"}, \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")))",
               "legendFormat": "{{provider}} - {{source_region}}",
               "range": true,
               "refId": "C"
@@ -4676,17 +4676,17 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
                   "Time": "",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -4772,7 +4772,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -4836,7 +4836,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_subscribe\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_subscribe\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\")) by (provider, source_region)",
+              "expr": "sum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_subscribe\", response_status=\"success\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)\r\n/\r\nsum(label_replace(label_replace(label_replace(count_over_time(response_latency_seconds{metric_type=\"response_time\", blockchain=\"Ethereum\", api_method=\"eth_subscribe\"}[$__range]), \"probe_site\", \"$1\", \"source_region\", \"(.*)\"), \"source_region\", \"us-west\", \"source_region\", \"sfo1|pdx1\"), \"source_region\", \"fra1\", \"source_region\", \"lhr1\")) by (provider, source_region)",
               "format": "table",
               "instant": true,
               "refId": "A"
@@ -4926,6 +4926,6 @@
   "timezone": "browser",
   "title": "Compare Dashboard: Ethereum",
   "uid": "fe3mtxna6483ke-global",
-  "version": 139,
+  "version": 140,
   "weekStart": "monday"
 }

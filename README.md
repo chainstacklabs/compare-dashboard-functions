@@ -113,8 +113,8 @@ Each region is a separate Vercel project. Vercel runs every cron in `vercel.json
 The Vercel CLI doesn't reliably honor `--local-config`, so copy the region file over `vercel.json` before deploying, one line at a time. `--project` picks the project for that deploy without linking the checkout. Keep `--scope chainstack`: without it the CLI uses your default scope, which may hold a project with the same name.
 
 ```bash
-cp vercel.fra1.json vercel.json && vercel deploy --prod --scope chainstack --project chainstack-rpc-dashboard-germany
 cp vercel.lhr1.json vercel.json && vercel deploy --prod --scope chainstack --project chainstack-rpc-dashboard-eu-lhr1
+cp vercel.fra1.json vercel.json && vercel deploy --prod --scope chainstack --project chainstack-rpc-dashboard-germany
 cp vercel.pdx1.json vercel.json && vercel deploy --prod --scope chainstack --project chainstack-rpc-dashboard-us-west-pdx1
 cp vercel.sfo1.json vercel.json && vercel deploy --prod --scope chainstack --project chainstack-rpc-dashboard-us-west-sfo1
 cp vercel.sin1.json vercel.json && vercel deploy --prod --scope chainstack --project chainstack-rpc-dashboard-singapore

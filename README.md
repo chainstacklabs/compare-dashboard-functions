@@ -5,7 +5,7 @@ Vercel cron functions that probe RPC providers across blockchains and regions an
 📊 [Live dashboard](https://chainstack.grafana.net/public-dashboards/65c0fcb02f994faf845d4ec095771bd0?orgId=1) | 📚 [Documentation](https://docs.chainstack.com/docs/chainstack-compare-dashboard?utm_source=github&utm_medium=referral&utm_campaign=compare-dashboard-functions)
 
 Chains: Ethereum, Base, Arbitrum, BNB Smart Chain, Solana, Hyperliquid, Robinhood, Arc.
-Regions: EU (lhr1 for Ethereum, fra1 for the other chains), US West (sfo1 for Ethereum, pdx1 for the other chains), Singapore (sin1), Tokyo (hnd1). Each `vercel.<region>.json` lists the chains its region probes.
+Regions: Europe (lhr1 in the UK for Ethereum, fra1 in Germany for the other chains), US West (sfo1 for Ethereum, pdx1 for the other chains), Singapore (sin1), Tokyo (hnd1). Each `vercel.<region>.json` lists the chains its region probes.
 
 ## What gets measured
 
@@ -129,7 +129,7 @@ After a deploy, check that **Settings** > **Crons** in the project lists only th
 - `update_state`, `verify_state` and the Solana landing test run only in fra1.
 - Each `vercel.<region>.json` pins its region with `regions`. It overrides the function region in the project settings, so a wrong setting, or a config deployed to the wrong project, can't label samples with another region.
 - US West is probed from two projects: Ethereum from sfo1, the other chains from pdx1. Dashboards and the comparison page treat `sfo1` and `pdx1` as one US West region, which is why their queries match both.
-- EU is probed from two projects as well: Ethereum from lhr1, the other chains from fra1. `update_state` and `verify_state` still cover Ethereum from fra1. The Ethereum dashboards and the comparison page count `lhr1` as part of the EU region. Merged EU series keep the label `fra1`, because other services look it up in the global dashboards.
+- Europe is probed from two projects as well: Ethereum from lhr1, the other chains from fra1. `update_state` and `verify_state` still cover Ethereum from fra1. The Ethereum dashboards and the comparison page show this region as UK. They merge `lhr1` into the label `fra1`, because other services look it up in the global dashboards.
 
 ## License
 

@@ -58,7 +58,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "<div style=\"display: inline-flex; align-items: center; margin: 5px; height: 70px;\">\n    <a href=\"https://chainstack.grafana.net/public-dashboards/65c0fcb02f994faf845d4ec095771bd0\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px; \n       background-color: #f8f9fa; border: 1px solid #dee2e6;\">\n        Global\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/c41b6d145f5a4f7ebd70cbf0d606b2d7\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        US West\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/7b313155f59740c086db5527c4409b11\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        EU\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/f675c8f915f247c8b114ab4fbfbc40bc\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        Asia\n    </a>\n</div>",
+        "content": "<div style=\"display: inline-flex; align-items: center; margin: 5px; height: 70px;\">\n    <a href=\"https://chainstack.grafana.net/public-dashboards/65c0fcb02f994faf845d4ec095771bd0\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px; \n       background-color: #f8f9fa; border: 1px solid #dee2e6;\">\n        Global\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/c41b6d145f5a4f7ebd70cbf0d606b2d7\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        US West\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/7b313155f59740c086db5527c4409b11\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        UK\n    </a>\n    <a href=\"https://chainstack.grafana.net/public-dashboards/f675c8f915f247c8b114ab4fbfbc40bc\" target=\"_top\" \n       style=\"text-decoration: none; color: #6c757d; font-weight: bold; margin-right: 15px; padding: 5px 10px; border-radius: 5px;\">\n        Asia\n    </a>\n</div>",
         "mode": "html"
       },
       "pluginVersion": "13.0.0-23605486576",
@@ -81,7 +81,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "#### About this dashboard\n\nReal-time and historical performance of Ethereum RPC endpoints from major providers.\n\n* Use the region buttons to see results from one location\n* Change the time range to look further back\n* Hover over the info icons to see how each metric is measured\n\n#### Data collection\n\nOur Python service on [Vercel serverless functions](https://github.com/chainstacklabs/compare-dashboard-functions) sends requests every 3 minutes from three regions: US West, EU, and Singapore.\n\nRequests that take longer than 55 seconds count as failures. They lower the success rate and are left out of the response-time charts.\n\nMost requests use a recent block. `eth_getBalance` (\u231b) and `eth_getLogs` query older blocks, 7,200\u201310,000 blocks behind the latest.\n\n\u2139\ufe0f Each provider is monitored on its first paid plan, usually called Growth.\n\n#### How we rank providers\n\nThe score combines **speed** (p95 response time) and **reliability** (success rate) across three regions. The **lower** the score, the **better**.\n\n```plaintext\nScore = ResponseTime / SuccessRate\u00b3\n```\n\n* **ResponseTime** is the average of each method's p95, every method weighted equally. `eth_subscribe` is left out: its timing follows Ethereum's block cadence, not provider speed.\n* **SuccessRate** is the share of all requests that succeeded, `eth_subscribe` included.\n* The success rate is cubed: a drop from 99% to 97% raises the score by about 6%.\n* The score is computed for each region, then averaged with every region weighted equally, so one slow region can't be hidden by fast ones.",
+        "content": "#### About this dashboard\n\nReal-time and historical performance of Ethereum RPC endpoints from major providers.\n\n* Use the region buttons to see results from one location\n* Change the time range to look further back\n* Hover over the info icons to see how each metric is measured\n\n#### Data collection\n\nOur Python service on [Vercel serverless functions](https://github.com/chainstacklabs/compare-dashboard-functions) sends requests every 3 minutes from three regions: US West, the UK, and Singapore.\n\nRequests that take longer than 55 seconds count as failures. They lower the success rate and are left out of the response-time charts.\n\nMost requests use a recent block. `eth_getBalance` (\u231b) and `eth_getLogs` query older blocks, 7,200\u201310,000 blocks behind the latest.\n\n\u2139\ufe0f Each provider is monitored on its first paid plan, usually called Growth.\n\n#### How we rank providers\n\nThe score combines **speed** (p95 response time) and **reliability** (success rate) across three regions. The **lower** the score, the **better**.\n\n```plaintext\nScore = ResponseTime / SuccessRate\u00b3\n```\n\n* **ResponseTime** is the average of each method's p95, every method weighted equally. `eth_subscribe` is left out: its timing follows Ethereum's block cadence, not provider speed.\n* **SuccessRate** is the share of all requests that succeeded, `eth_subscribe` included.\n* The success rate is cubed: a drop from 99% to 97% raises the score by about 6%.\n* The score is computed for each region, then averaged with every region weighted equally, so one slow region can't be hidden by fast ones.",
         "mode": "markdown"
       },
       "pluginVersion": "13.0.0-23605486576",
@@ -297,7 +297,7 @@
                     "options": {
                       "fra1": {
                         "index": 0,
-                        "text": "EU"
+                        "text": "UK"
                       },
                       "sin1": {
                         "index": 1,
@@ -505,7 +505,7 @@
                     "options": {
                       "fra1": {
                         "index": 0,
-                        "text": "EU"
+                        "text": "UK"
                       },
                       "sin1": {
                         "index": 1,
@@ -672,7 +672,7 @@
                     "options": {
                       "fra1": {
                         "index": 0,
-                        "text": "EU"
+                        "text": "UK"
                       },
                       "sin1": {
                         "index": 1,
@@ -979,16 +979,16 @@
               "dRPC us-west": 12
             },
             "renameByName": {
-              "Alchemy-Growth fra1": "Alchemy-Growth - EU",
+              "Alchemy-Growth fra1": "Alchemy-Growth - UK",
               "Alchemy-Growth sin1": "Alchemy-Growth - SG",
               "Alchemy-Growth us-west": "Alchemy-Growth - US West",
-              "Chainstack fra1": "Chainstack-Growth - EU",
+              "Chainstack fra1": "Chainstack-Growth - UK",
               "Chainstack sin1": "Chainstack-Growth - SG",
               "Chainstack us-west": "Chainstack-Growth - US West",
-              "Quicknode-Growth fra1": "Quicknode-Growth - EU",
+              "Quicknode-Growth fra1": "Quicknode-Growth - UK",
               "Quicknode-Growth sin1": "Quicknode-Growth - SG",
               "Quicknode-Growth us-west": "Quicknode-Growth - US West",
-              "dRPC fra1": "dRPC-Growth - EU",
+              "dRPC fra1": "dRPC-Growth - UK",
               "dRPC sin1": "dRPC-Growth - SG",
               "dRPC us-west": "dRPC-Growth - US West"
             }
@@ -1155,16 +1155,16 @@
               "dRPC us-west": 12
             },
             "renameByName": {
-              "Alchemy-Growth fra1": "Alchemy-Growth - EU",
+              "Alchemy-Growth fra1": "Alchemy-Growth - UK",
               "Alchemy-Growth sin1": "Alchemy-Growth - SG",
               "Alchemy-Growth us-west": "Alchemy-Growth - US West",
-              "Chainstack fra1": "Chainstack-Growth - EU",
+              "Chainstack fra1": "Chainstack-Growth - UK",
               "Chainstack sin1": "Chainstack-Growth - SG",
               "Chainstack us-west": "Chainstack-Growth - US West",
-              "Quicknode-Growth fra1": "Quicknode-Growth - EU",
+              "Quicknode-Growth fra1": "Quicknode-Growth - UK",
               "Quicknode-Growth sin1": "Quicknode-Growth - SG",
               "Quicknode-Growth us-west": "Quicknode-Growth - US West",
-              "dRPC fra1": "dRPC-Growth - EU",
+              "dRPC fra1": "dRPC-Growth - UK",
               "dRPC sin1": "dRPC-Growth - SG",
               "dRPC us-west": "dRPC-Growth - US West"
             }
@@ -1320,16 +1320,16 @@
               "dRPC us-west": 12
             },
             "renameByName": {
-              "Alchemy-Growth fra1": "Alchemy-Growth - EU",
+              "Alchemy-Growth fra1": "Alchemy-Growth - UK",
               "Alchemy-Growth sin1": "Alchemy-Growth - SG",
               "Alchemy-Growth us-west": "Alchemy-Growth - US West",
-              "Chainstack fra1": "Chainstack-Growth - EU",
+              "Chainstack fra1": "Chainstack-Growth - UK",
               "Chainstack sin1": "Chainstack-Growth - SG",
               "Chainstack us-west": "Chainstack-Growth - US West",
-              "Quicknode-Growth fra1": "Quicknode-Growth - EU",
+              "Quicknode-Growth fra1": "Quicknode-Growth - UK",
               "Quicknode-Growth sin1": "Quicknode-Growth - SG",
               "Quicknode-Growth us-west": "Quicknode-Growth - US West",
-              "dRPC fra1": "dRPC-Growth - EU",
+              "dRPC fra1": "dRPC-Growth - UK",
               "dRPC sin1": "dRPC-Growth - SG",
               "dRPC us-west": "dRPC-Growth - US West"
             }
@@ -2339,16 +2339,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -2434,7 +2434,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -2676,16 +2676,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -2771,7 +2771,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -3009,16 +3009,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -3104,7 +3104,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -3342,16 +3342,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -3437,7 +3437,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -3675,16 +3675,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -3770,7 +3770,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -4010,16 +4010,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -4105,7 +4105,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -4343,16 +4343,16 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -4438,7 +4438,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
@@ -4676,17 +4676,17 @@
                   "dRPC - us-west": 12
                 },
                 "renameByName": {
-                  "Alchemy-Growth - fra1": "Alchemy-Growth - EU",
+                  "Alchemy-Growth - fra1": "Alchemy-Growth - UK",
                   "Alchemy-Growth - sin1": "Alchemy-Growth - SG",
                   "Alchemy-Growth - us-west": "Alchemy-Growth - US West",
-                  "Chainstack - fra1": "Chainstack-Growth - EU",
+                  "Chainstack - fra1": "Chainstack-Growth - UK",
                   "Chainstack - sin1": "Chainstack-Growth - SG",
                   "Chainstack - us-west": "Chainstack-Growth - US West",
-                  "Quicknode-Growth - fra1": "Quicknode-Growth - EU",
+                  "Quicknode-Growth - fra1": "Quicknode-Growth - UK",
                   "Quicknode-Growth - sin1": "Quicknode-Growth - SG",
                   "Quicknode-Growth - us-west": "Quicknode-Growth - US West",
                   "Time": "",
-                  "dRPC - fra1": "dRPC-Growth - EU",
+                  "dRPC - fra1": "dRPC-Growth - UK",
                   "dRPC - sin1": "dRPC-Growth - SG",
                   "dRPC - us-west": "dRPC-Growth - US West"
                 }
@@ -4772,7 +4772,7 @@
                         "options": {
                           "fra1": {
                             "index": 0,
-                            "text": "EU"
+                            "text": "UK"
                           },
                           "sin1": {
                             "index": 1,
